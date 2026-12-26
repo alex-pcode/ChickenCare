@@ -32,7 +32,7 @@
         $warmRoutes = array_merge($warmRoutes, [
             route('app.crm.index'),
             route('app.crm.reports'),
-            route('app.expenses.index', 'app.feed.index', 'app.crm.*', 'app.sales.*', 'app.customers.*', 'app.flock.*', 'app.batches.*', 'app.savings.*', 'app.viability.*', 'app.account.*', 'app.import.*'),
+            route('app.expenses.index'),
             route('app.flock.index'),
             route('app.batches.index'),
             route('app.feed.index'),

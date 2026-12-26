@@ -28,6 +28,27 @@ class UiV2ShellTest extends TestCase
         $this->assertNotContains(route('app.dashboard.v2'), $this->hrefs($response, 'sidebar__link'));
     }
 
+    public function test_v2_preloads_real_pages(): void
+    {
+        $response = $this->page(User::factory()->premium()->create(), 'v2');
+
+        preg_match("/data-warm-routes='([^']*)'/", (string) $response->getContent(), $match);
+
+        $this->assertSame([
+            route('app.dashboard.v2'),
+            route('app.eggs.v2'),
+            route('app.account.index'),
+            route('app.crm.index'),
+            route('app.crm.reports'),
+            route('app.expenses.index'),
+            route('app.flock.index'),
+            route('app.batches.index'),
+            route('app.feed.index'),
+            route('app.savings.index'),
+            route('app.viability.index'),
+        ], json_decode($match[1] ?? '', true));
+    }
+
     public function test_v2_marks_everything_the_new_styles_apply_to(): void
     {
         $this->page(User::factory()->premium()->create(), 'v2')
