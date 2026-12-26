@@ -28,7 +28,7 @@ class ViabilityController extends Controller
             );
         }
 
-        if ($this->isHtmx($request) && $results !== null) {
+        if ($this->isHtmx($request) && ! $this->isHistoryRestore($request) && $results !== null) {
             return view('viability.partials.results', compact('results'));
         }
 

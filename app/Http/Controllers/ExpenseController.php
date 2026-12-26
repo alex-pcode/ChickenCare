@@ -44,7 +44,7 @@ class ExpenseController extends Controller
             ->firstWhere(fn ($c) => $c['total'] > 0)['value'] ?? null;
         $categoryItems = $this->topCategoryItems($request->user(), $topCategory);
 
-        if ($this->isHtmx($request) && ! $request->hasHeader('HX-Boosted')) {
+        if ($this->isHtmx($request) && ! $this->isHistoryRestore($request) && ! $request->hasHeader('HX-Boosted')) {
             return view('expenses.partials.records-table', [
                 'expenses' => $expenses,
                 'sort' => $sort,

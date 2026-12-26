@@ -25,13 +25,11 @@ class CrmController extends Controller
         $data['heroStats'] = $reportsService->monthlySalesSummary($request->user());
 
         if ($this->isHtmx($request)) {
-            $target = $request->header('HX-Target');
-
-            if ($target === 'crm-customers-table') {
+            if ($this->htmxTargetIs($request, 'crm-customers-table')) {
                 return view('crm.partials.customers-table', $data);
             }
 
-            if ($target === 'crm-tab-content') {
+            if ($this->htmxTargetIs($request, 'crm-tab-content')) {
                 return view("crm.partials.tab-{$tab}", $data);
             }
         }
@@ -43,7 +41,7 @@ class CrmController extends Controller
     {
         $data = $this->loadReportsData($request, $reportsService);
 
-        if ($this->isHtmx($request) && $request->header('HX-Target') === 'crm-reports-content') {
+        if ($this->isHtmx($request) && $this->htmxTargetIs($request, 'crm-reports-content')) {
             if (($data['reportView'] ?? 'overview') === 'customer') {
                 return view('crm.partials.tab-reports-customer', $data);
             }

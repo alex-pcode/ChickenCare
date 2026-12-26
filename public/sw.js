@@ -1,4 +1,4 @@
-const SW_VERSION = '2026-12-26-1';
+const SW_VERSION = '2026-12-26-2';
 const CACHE_PREFIX = 'chickencare-sw-';
 const PRECACHE_NAME = `${CACHE_PREFIX}precache-v${SW_VERSION}`;
 const ASSET_CACHE_NAME = `${CACHE_PREFIX}assets-v${SW_VERSION}`;
@@ -110,8 +110,15 @@ function isJsonRequest(request) {
     return accept.includes('application/json');
 }
 
+// On Back htmx asks for the page again, without HX-Boosted, and swaps it into the body
+function isHistoryRestoreRequest(request) {
+    return request.headers.get('HX-History-Restore-Request') === 'true';
+}
+
 function isHtmxFragmentRequest(request) {
-    return request.headers.get('HX-Request') === 'true' && request.headers.get('HX-Boosted') !== 'true';
+    return request.headers.get('HX-Request') === 'true'
+        && request.headers.get('HX-Boosted') !== 'true'
+        && !isHistoryRestoreRequest(request);
 }
 
 function isAppHtmlRequest(request, url) {
@@ -123,7 +130,7 @@ function isAppHtmlRequest(request, url) {
         return true;
     }
 
-    if (request.headers.get('HX-Boosted') === 'true') {
+    if (request.headers.get('HX-Boosted') === 'true' || isHistoryRestoreRequest(request)) {
         return true;
     }
 

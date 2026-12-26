@@ -269,12 +269,14 @@ class EggsV2Test extends TestCase
     public function test_calendar_requests_return_only_the_board(): void
     {
         $user = User::factory()->create();
-        $headers = ['HX-Request' => 'true', 'HX-Target' => 'eggs-v2'];
+        foreach (['eggs-v2', 'div#eggs-v2'] as $target) {
+            $headers = ['HX-Request' => 'true', 'HX-Target' => $target];
 
-        $this->actingAs($user)->get(route('app.eggs.v2', ['day' => '2026-06-03']), $headers)
-            ->assertOk()->assertViewIs('eggs.v2.board')->assertSee('Wednesday, 3 June');
-        $this->actingAs($user)->get(route('app.eggs.v2'), [...$headers, 'HX-History-Restore-Request' => 'true'])
-            ->assertViewIs('eggs.v2.index');
+            $this->actingAs($user)->get(route('app.eggs.v2', ['day' => '2026-06-03']), $headers)
+                ->assertOk()->assertViewIs('eggs.v2.board')->assertSee('Wednesday, 3 June');
+            $this->actingAs($user)->get(route('app.eggs.v2'), [...$headers, 'HX-History-Restore-Request' => 'true'])
+                ->assertViewIs('eggs.v2.index');
+        }
     }
 
     public function test_saving_a_day_sets_its_total(): void

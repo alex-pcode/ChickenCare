@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\HtmxHeaders;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -28,6 +29,14 @@ class AppServiceProvider extends ServiceProvider
 
         Request::macro('isHtmx', function (): bool {
             return $this->hasHeader('HX-Request');
+        });
+
+        Request::macro('htmxTargetIs', function (string $id): bool {
+            return HtmxHeaders::targetIs($this, $id);
+        });
+
+        Request::macro('isHistoryRestore', function (): bool {
+            return HtmxHeaders::isHistoryRestore($this);
         });
 
         Blade::directive('usd', fn ($expr) => "<?php echo \\App\\Support\\Money::usd($expr); ?>");

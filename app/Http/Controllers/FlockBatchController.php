@@ -35,7 +35,7 @@ class FlockBatchController extends Controller
 
         $batches = $query->orderBy($sort, $dir)->paginate(10)->appends($request->query());
 
-        if ($this->isHtmx($request) && ! $request->hasHeader('HX-Boosted')) {
+        if ($this->isHtmx($request) && ! $this->isHistoryRestore($request) && ! $request->hasHeader('HX-Boosted')) {
             return view('batches.partials.batches-table', compact('batches', 'sort', 'dir'));
         }
 

@@ -2,7 +2,7 @@
     $min = now()->subDays(90)->format('Y-m-d');
     $max = now()->format('Y-m-d');
     // The old eggs page loads this into its own box, everything else into #modal-container
-    $container = request()->header('HX-Target') === 'backfill-modal' ? 'backfill-modal' : 'modal-container';
+    $container = request()->htmxTargetIs('backfill-modal') ? 'backfill-modal' : 'modal-container';
 @endphp
 
 <x-v2.dialog id="backfill-dialog" :title="__('eggs.backfill.modal_title')" :container="$container">

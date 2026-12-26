@@ -31,7 +31,7 @@ class CustomerController extends Controller
 
         $customers = $query->orderBy('name')->get();
 
-        if ($this->isHtmx($request) && ! $request->hasHeader('HX-Boosted')) {
+        if ($this->isHtmx($request) && ! $this->isHistoryRestore($request) && ! $request->hasHeader('HX-Boosted')) {
             return view('customers.partials.table', compact('customers'));
         }
 

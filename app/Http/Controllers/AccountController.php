@@ -36,7 +36,7 @@ class AccountController extends Controller
             $data = [...$data, ...$this->farmTabData($user)];
         }
 
-        if ($this->isHtmx($request) && ! $request->hasHeader('HX-Boosted')) {
+        if ($this->isHtmx($request) && ! $this->isHistoryRestore($request) && ! $request->hasHeader('HX-Boosted')) {
             return view("account.partials.tab-{$tab}", $data);
         }
 

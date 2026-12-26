@@ -71,6 +71,9 @@ class PwaFoundationTest extends TestCase
         $this->assertStringContainsString('caches.keys()', $serviceWorker);
         $this->assertStringContainsString("self.addEventListener('fetch'", $serviceWorker);
         $this->assertStringContainsString("request.headers.get('HX-Boosted') === 'true'", $serviceWorker);
+        $this->assertStringContainsString("request.headers.get('HX-History-Restore-Request') === 'true'", $serviceWorker);
+        $this->assertStringContainsString('&& !isHistoryRestoreRequest(request);', $serviceWorker);
+        $this->assertStringContainsString("request.headers.get('HX-Boosted') === 'true' || isHistoryRestoreRequest(request)", $serviceWorker);
         $this->assertStringContainsString("const OFFLINE_HTML_PATH = '/offline';", $serviceWorker);
         $this->assertStringContainsString("event.data?.type === 'SKIP_WAITING'", $serviceWorker);
     }

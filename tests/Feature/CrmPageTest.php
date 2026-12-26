@@ -295,4 +295,29 @@ class CrmPageTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Select a Customer');
     }
+
+    public function test_crm_fragments_are_served_for_both_target_formats(): void
+    {
+        $this->actingAs(User::factory()->premium()->create());
+
+        $cases = [
+            ['app.crm.index', ['tab' => 'customers'], 'crm-customers-table', 'crm.partials.customers-table'],
+            ['app.crm.index', ['tab' => 'customers'], 'crm-tab-content', 'crm.partials.tab-customers'],
+            ['app.crm.index', ['tab' => 'quick-sale'], 'crm-tab-content', 'crm.partials.tab-quick-sale'],
+            ['app.crm.reports', ['view' => 'overview'], 'crm-reports-content', 'crm.partials.tab-reports-overview'],
+            ['app.crm.reports', ['view' => 'customer'], 'crm-reports-content', 'crm.partials.tab-reports-customer'],
+        ];
+
+        foreach (['v1', 'v2'] as $version) {
+            config(['app.ui_version' => $version]);
+
+            foreach ($cases as [$route, $query, $id, $view]) {
+                foreach ([$id, "div#{$id}"] as $target) {
+                    $this->get(route($route, $query), ['HX-Request' => 'true', 'HX-Target' => $target])
+                        ->assertOk()
+                        ->assertViewIs($view);
+                }
+            }
+        }
+    }
 }

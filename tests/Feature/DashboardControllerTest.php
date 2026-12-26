@@ -199,4 +199,33 @@ class DashboardControllerTest extends TestCase
         $response->assertSee('Nema nedavnih aktivnosti');
         $response->assertDontSee('dashboard.recent_activity.empty_title', false);
     }
+
+    public function test_recent_activity_partial_is_served_for_both_target_formats_in_both_versions(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        foreach (['v1', 'v2'] as $version) {
+            config(['app.ui_version' => $version]);
+
+            foreach (['dashboard-activity', 'div#dashboard-activity'] as $target) {
+                $this->get('/app', ['HX-Request' => 'true', 'HX-Target' => $target])
+                    ->assertOk()
+                    ->assertViewIs('dashboard.partials.recent-activity');
+            }
+        }
+    }
+
+    public function test_back_to_the_dashboard_gets_the_full_page_in_both_versions(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        foreach (['v1' => 'dashboard.index', 'v2' => 'dashboard.v2.index'] as $version => $view) {
+            config(['app.ui_version' => $version]);
+
+            $this->get('/app', ['HX-Request' => 'true', 'HX-History-Restore-Request' => 'true'])
+                ->assertOk()
+                ->assertViewIs($view)
+                ->assertSee('<html', false);
+        }
+    }
 }

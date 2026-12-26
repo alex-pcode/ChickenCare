@@ -18,7 +18,7 @@ class DashboardController extends Controller
     public function index(Request $request, DashboardService $dashboardService, SetupProgressService $setupProgressService, DashboardV2Controller $dashboardV2): View
     {
         $user = $request->user();
-        if ($this->isHtmx($request) && $request->header('HX-Target') === 'dashboard-activity') {
+        if ($this->isHtmx($request) && $this->htmxTargetIs($request, 'dashboard-activity')) {
             return view('dashboard.partials.recent-activity', [
                 'recentActivity' => $dashboardService->getRecentActivity($user),
             ]);

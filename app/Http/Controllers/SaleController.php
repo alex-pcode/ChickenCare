@@ -21,7 +21,7 @@ class SaleController extends Controller
             ->orderBy('sale_date', 'desc')
             ->paginate(15);
 
-        if ($this->isHtmx($request) && $request->has('page')) {
+        if ($this->isHtmx($request) && ! $this->isHistoryRestore($request) && $request->has('page')) {
             return view('sales.partials.table', compact('sales'));
         }
 

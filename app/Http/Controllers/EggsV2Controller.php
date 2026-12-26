@@ -28,7 +28,7 @@ class EggsV2Controller extends Controller
     public function index(Request $request): View
     {
         $day = $this->date($request->query('day'), 'Y-m-d');
-        $isPartial = $request->header('HX-Target') === 'eggs-v2' && ! $request->hasHeader('HX-History-Restore-Request');
+        $isPartial = $this->htmxTargetIs($request, 'eggs-v2') && ! $this->isHistoryRestore($request);
 
         return view($isPartial ? 'eggs.v2.board' : 'eggs.v2.index', [
             ...$this->eggsService->getPage($request->user(), $this->calendarView($request->query('view')), $day),

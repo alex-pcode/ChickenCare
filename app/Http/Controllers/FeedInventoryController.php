@@ -33,7 +33,7 @@ class FeedInventoryController extends Controller
             ->orderBy($sort === 'opened_date' ? DB::raw('COALESCE(opened_date, created_at)') : $sort, $dir)
             ->paginate(5);
 
-        if ($this->isHtmx($request) && ! $request->hasHeader('HX-Boosted')) {
+        if ($this->isHtmx($request) && ! $this->isHistoryRestore($request) && ! $request->hasHeader('HX-Boosted')) {
             return view('feed.partials.records-table', compact('feeds', 'sort', 'dir'));
         }
 

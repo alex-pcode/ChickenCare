@@ -119,8 +119,13 @@ class UiV2AccountAuthTest extends TestCase
             ->assertSee('name="end_date"', false)
             ->assertSee('name="average"', false);
 
-        $this->v2($user)->get(route('app.eggs.backfill-form'), [...self::HTMX, 'HX-Target' => 'backfill-modal'])->assertOk()
-            ->assertSee("getElementById('backfill-modal').innerHTML", false);
+        $this->v2($user)->get(route('app.eggs.backfill-form'), [...self::HTMX, 'HX-Target' => 'div#modal-container'])->assertOk()
+            ->assertSee("getElementById('modal-container').innerHTML", false);
+
+        foreach (['backfill-modal', 'div#backfill-modal'] as $target) {
+            $this->v2($user)->get(route('app.eggs.backfill-form'), [...self::HTMX, 'HX-Target' => $target])->assertOk()
+                ->assertSee("getElementById('backfill-modal').innerHTML", false);
+        }
     }
 
     public function test_free_users_get_the_v2_premium_message(): void

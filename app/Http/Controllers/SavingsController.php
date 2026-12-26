@@ -24,7 +24,7 @@ class SavingsController extends Controller
         $summary = $service->financialSummary($user, $period);
         $analysis = $service->costAnalysis($user, $period, $summary['eggPrice']);
 
-        if ($this->isHtmx($request) && !$request->hasHeader('HX-Boosted')) {
+        if ($this->isHtmx($request) && ! $this->isHistoryRestore($request) && ! $request->hasHeader('HX-Boosted')) {
             return view('savings.partials.financial-summary', compact('summary', 'period', 'analysis'));
         }
 

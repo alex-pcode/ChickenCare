@@ -31,7 +31,7 @@ class EggEntryController extends Controller
             ->orderBy('date', 'desc')
             ->paginate(5);
 
-        if ($this->isHtmx($request) && $request->has('page')) {
+        if ($this->isHtmx($request) && ! $this->isHistoryRestore($request) && $request->has('page')) {
             return view('eggs.partials.table', compact('entries'));
         }
 

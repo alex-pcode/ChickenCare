@@ -19,7 +19,7 @@ class SalesReportController extends Controller
 
         $report = $reportService->getSalesReport($request->user(), $from, $to);
 
-        if ($this->isHtmx($request) && !$request->hasHeader('HX-Boosted')) {
+        if ($this->isHtmx($request) && ! $this->isHistoryRestore($request) && ! $request->hasHeader('HX-Boosted')) {
             return view('sales.partials.report-results', compact('report'));
         }
 
