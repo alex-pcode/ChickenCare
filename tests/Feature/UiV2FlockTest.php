@@ -51,6 +51,10 @@ class UiV2FlockTest extends TestCase
             $response->assertSee(__('flock.overview.cards.'.$card));
         }
 
+        foreach (['🐔', '⏳', '🪺', '🐓', '🐥'] as $icon) {
+            $response->assertSee('<span class="fv2-stats__icon" aria-hidden="true">'.$icon.'</span>', false);
+        }
+
         $response->assertSee(trans_choice('flock.overview.labels.laying_batches', 0, ['count' => 0]))
             ->assertSee('id="flock-overview-container"', false)
             ->assertSee('id="event-form-container"', false)

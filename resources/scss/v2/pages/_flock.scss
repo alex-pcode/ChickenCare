@@ -41,6 +41,7 @@
 
         > div { min-width: 0; }
         dt { color: var(--muted); overflow-wrap: break-word; }
+        .fv2-stats__icon { display: block; margin-bottom: 0.25rem; font-size: 1.75rem; line-height: 1.2; }
         dd { font-size: clamp(1.625rem, 6cqi, 2.5rem); font-weight: $font-weight-bold; line-height: 1.15; letter-spacing: -0.03em; }
 
         small {
