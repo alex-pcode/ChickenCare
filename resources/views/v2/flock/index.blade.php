@@ -62,8 +62,8 @@
                 @include('flock.partials.overview-stats', ['overviewStats' => $overviewStats])
                 @if ($lastRecount && $lastRecount->affected_birds && $overviewStats['totalBirds'] > 0)
                     <x-v2.panel.fact :label="__('flock.hero.comparison.recount_label')" :value="number_format($lastRecount->affected_birds)"
-                        :note="$lastRecount->date->translatedFormat('d. M Y.')" />
-                    <x-v2.panel.fact :label="__('flock.hero.comparison.system_label')" :value="number_format($overviewStats['totalBirds'])">
+                        :note="$lastRecount->date->translatedFormat('d. M Y.')" image="images/v2/stat-recount.webp" />
+                    <x-v2.panel.fact :label="__('flock.hero.comparison.system_label')" :value="number_format($overviewStats['totalBirds'])" image="images/v2/stat-system.webp">
                         <x-slot:change><x-v2.change :before="$lastRecount->affected_birds" :after="$overviewStats['totalBirds']" /></x-slot:change>
                     </x-v2.panel.fact>
                 @endif

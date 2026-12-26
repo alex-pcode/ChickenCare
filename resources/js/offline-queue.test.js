@@ -135,3 +135,102 @@ test('queue processor moves non-retryable responses into the failed bucket', asy
     assert.equal(failedItems.length, 1);
     assert.equal(failedItems[0].lastError, 'HTTP 403');
 });
+
+const savedRow = () => new Response('<tr></tr>', { status: 200, headers: { 'Content-Type': 'text/html' } });
+
+test('queue processor sends the oldest save first, whatever its id', async () => {
+    const store = createMemoryQueueStore([
+        baseQueueItem({ id: 'a', createdAt: '2026-04-26T12:00:02.000Z', fields: [['count', '8']] }),
+        baseQueueItem({ id: 'b', createdAt: '2026-04-26T12:00:01.000Z', fields: [['count', '3']] }),
+    ]);
+    const counts = [];
+    const processor = createQueueProcessor({
+        store,
+        fetchImpl: async (url, { body }) => {
+            counts.push(body.get('count'));
+
+            return savedRow();
+        },
+        refreshCsrfToken: async () => ({ token: 'fresh-token' }),
+        translations,
+    });
+
+    await processor.replayPending('node-test');
+
+    assert.deepEqual(counts, ['3', '8']);
+});
+
+test('queue processor waits while another tab is sending the oldest save', async () => {
+    const store = createMemoryQueueStore([
+        baseQueueItem({ id: 'a', lockedBy: 'other-tab', lockExpiresAt: Date.now() + 10_000 }),
+        baseQueueItem({ id: 'b', createdAt: '2026-04-26T12:00:01.000Z' }),
+    ]);
+    let fetchCount = 0;
+    let retries = 0;
+    const processor = createQueueProcessor({
+        store,
+        fetchImpl: async () => {
+            fetchCount += 1;
+
+            return savedRow();
+        },
+        refreshCsrfToken: async () => ({ token: 'fresh-token' }),
+        scheduleRetry: () => {
+            retries += 1;
+        },
+        translations,
+    });
+
+    await processor.replayPending('node-test');
+
+    assert.equal(fetchCount, 0);
+    assert.equal(retries, 1);
+    assert.equal((await store.listQueued()).length, 2);
+});
+
+test('queue processor keeps the save when the server cannot be reached', async () => {
+    const store = createMemoryQueueStore([baseQueueItem()]);
+    let retries = 0;
+    const processor = createQueueProcessor({
+        store,
+        fetchImpl: async () => savedRow(),
+        refreshCsrfToken: async () => ({ retry: true, reason: 'Failed to fetch' }),
+        scheduleRetry: () => {
+            retries += 1;
+        },
+        translations,
+    });
+
+    await processor.replayPending('node-test');
+
+    const [item] = await store.listQueued();
+
+    assert.equal(item.lastError, 'Failed to fetch');
+    assert.equal(item.lockedBy, null);
+    assert.equal(retries, 1);
+    assert.equal((await store.listFailed()).length, 0);
+});
+
+test('queue processor stops after a server error instead of trying again at once', async () => {
+    const store = createMemoryQueueStore([baseQueueItem()]);
+    let fetchCount = 0;
+    const processor = createQueueProcessor({
+        store,
+        fetchImpl: async () => {
+            fetchCount += 1;
+
+            if (fetchCount > 5) {
+                throw new Error('looping');
+            }
+
+            return new Response('boom', { status: 500 });
+        },
+        refreshCsrfToken: async () => ({ token: 'fresh-token' }),
+        translations,
+    });
+
+    await processor.replayPending('node-test');
+
+    assert.equal(fetchCount, 1);
+    assert.equal((await store.listQueued()).length, 1);
+});

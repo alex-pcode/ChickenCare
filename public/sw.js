@@ -1,4 +1,4 @@
-const SW_VERSION = '2026-07-04-1';
+const SW_VERSION = '2026-12-26-1';
 const CACHE_PREFIX = 'chickencare-sw-';
 const PRECACHE_NAME = `${CACHE_PREFIX}precache-v${SW_VERSION}`;
 const ASSET_CACHE_NAME = `${CACHE_PREFIX}assets-v${SW_VERSION}`;
@@ -169,7 +169,8 @@ async function handleAppHtmlRequest(request) {
     const cachedResponse = await cache.match(cacheKey);
 
     try {
-        const networkResponse = await withTimeout(fetch(request), HTML_NETWORK_TIMEOUT_MS);
+        // Only stop waiting for a slow server when there is a saved page to show instead
+        const networkResponse = await (cachedResponse ? withTimeout(fetch(request), HTML_NETWORK_TIMEOUT_MS) : fetch(request));
 
         if (shouldPersistHtmlFallback(request, networkResponse)) {
             await cache.put(cacheKey, networkResponse.clone());
@@ -274,16 +275,29 @@ async function replayQueuedItems(reason) {
             return;
         }
 
-        await replayQueuedItem(item);
+        if (!(await replayQueuedItem(item))) {
+            // The browser runs a background sync again later when it fails
+            if (reason === 'background-sync') {
+                throw new Error('ChickenCare offline items are still waiting for the server.');
+            }
+
+            return;
+        }
     }
 }
 
+// Returns false when the server can't be reached or is failing, so the rest should wait
 async function replayQueuedItem(item) {
     const freshToken = await fetchFreshCsrfToken();
 
+    if (freshToken?.retry) {
+        await releaseQueuedItem(item, freshToken.reason);
+        return false;
+    }
+
     if (!freshToken?.token) {
         await failQueuedItem(item, freshToken?.reason || localizedQueueMessage('sessionExpired'));
-        return;
+        return true;
     }
 
     let outcome = await sendQueuedRequest(item, freshToken.token);
@@ -293,7 +307,7 @@ async function replayQueuedItem(item) {
 
         if (!retryToken?.token) {
             outcome = {
-                type: 'failed',
+                type: retryToken?.retry ? 'retry' : 'failed',
                 reason: retryToken?.reason || localizedQueueMessage('csrfRetryFailed'),
             };
         } else {
@@ -311,15 +325,16 @@ async function replayQueuedItem(item) {
     if (outcome.type === 'success') {
         await completeQueuedItem(item.id);
         await notifyWindowClients({ type: 'OFFLINE_QUEUE_SYNCED' });
-        return;
+        return true;
     }
 
     if (outcome.type === 'retry') {
         await releaseQueuedItem(item, outcome.reason);
-        return;
+        return false;
     }
 
     await failQueuedItem(item, outcome.reason);
+    return true;
 }
 
 async function sendQueuedRequest(item, csrfToken) {
@@ -353,6 +368,10 @@ async function fetchFreshCsrfToken() {
             },
         });
 
+        if (response.status >= 500) {
+            return { retry: true, reason: `HTTP ${response.status}` };
+        }
+
         if (!response.ok || response.redirected) {
             return { reason: localizedQueueMessage('sessionExpired') };
         }
@@ -372,6 +391,7 @@ async function fetchFreshCsrfToken() {
         return { token: payload.token };
     } catch (error) {
         return {
+            retry: true,
             reason: error instanceof Error ? error.message : localizedQueueMessage('networkError'),
         };
     }
@@ -454,6 +474,14 @@ function openOfflineQueueDatabase() {
     });
 }
 
+// Same rule as nextInLine() in resources/js/offline-queue.js: one at a time, oldest first
+function nextInLine(items, ownerId, now) {
+    const oldest = items.reduce((first, item) => (!first || item.createdAt < first.createdAt ? item : first), null);
+    const isFree = oldest && (!oldest.lockExpiresAt || oldest.lockExpiresAt <= now || oldest.lockedBy === ownerId);
+
+    return isFree ? oldest : null;
+}
+
 async function claimQueuedItem(ownerId) {
     const database = await openOfflineQueueDatabase();
 
@@ -463,26 +491,17 @@ async function claimQueuedItem(ownerId) {
         const now = Date.now();
         let claimedItem = null;
 
-        store.openCursor().onsuccess = (event) => {
-            const cursor = event.target.result;
+        store.getAll().onsuccess = (event) => {
+            const item = nextInLine(event.target.result, ownerId, now);
 
-            if (!cursor || claimedItem) {
-                return;
-            }
-
-            const value = cursor.value;
-
-            if (!value.lockExpiresAt || value.lockExpiresAt <= now || value.lockedBy === ownerId) {
+            if (item) {
                 claimedItem = {
-                    ...value,
+                    ...item,
                     lockedBy: ownerId,
                     lockExpiresAt: now + OFFLINE_QUEUE_LOCK_MS,
                 };
-                cursor.update(claimedItem);
-                return;
+                store.put(claimedItem);
             }
-
-            cursor.continue();
         };
 
         transaction.oncomplete = () => {

@@ -5,6 +5,7 @@ const DB_VERSION = 1;
 const QUEUED_STORE = 'queued';
 const FAILED_STORE = 'failed';
 const LOCK_LEASE_MS = 15_000;
+const RETRY_DELAY_MS = 30_000;
 
 const QUEUE_SOURCE_DEFINITIONS = {
     eggs: {
@@ -98,6 +99,15 @@ function createQueueId() {
     }
 
     return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+// Saves are replayed one at a time, oldest first: saving a day again corrects it, so the
+// last save has to arrive last. While someone else is sending the oldest, nothing is next.
+function nextInLine(items, ownerId, now) {
+    const oldest = items.reduce((first, item) => (!first || item.createdAt < first.createdAt ? item : first), null);
+    const isFree = oldest && (!oldest.lockExpiresAt || oldest.lockExpiresAt <= now || oldest.lockedBy === ownerId);
+
+    return isFree ? oldest : null;
 }
 
 function isFormElement(element) {
@@ -306,26 +316,17 @@ function createIndexedDbQueueStore(indexedDb = globalThis.indexedDB) {
                 const now = Date.now();
                 let claimedItem = null;
 
-                store.openCursor().onsuccess = (event) => {
-                    const cursor = event.target.result;
+                store.getAll().onsuccess = (event) => {
+                    const item = nextInLine(event.target.result, ownerId, now);
 
-                    if (!cursor || claimedItem) {
-                        return;
-                    }
-
-                    const value = cursor.value;
-
-                    if (!value.lockExpiresAt || value.lockExpiresAt <= now || value.lockedBy === ownerId) {
+                    if (item) {
                         claimedItem = {
-                            ...value,
+                            ...item,
                             lockedBy: ownerId,
                             lockExpiresAt: now + leaseMs,
                         };
-                        cursor.update(claimedItem);
-                        return;
+                        store.put(claimedItem);
                     }
-
-                    cursor.continue();
                 };
 
                 transaction.oncomplete = () => {
@@ -472,7 +473,7 @@ export function createMemoryQueueStore(initialQueued = [], initialFailed = []) {
 
         async claim(ownerId, leaseMs = LOCK_LEASE_MS) {
             const now = Date.now();
-            const nextItem = queued.find((item) => !item.lockExpiresAt || item.lockExpiresAt <= now || item.lockedBy === ownerId);
+            const nextItem = nextInLine(queued, ownerId, now);
 
             if (!nextItem) {
                 return null;
@@ -593,13 +594,24 @@ export function createQueueProcessor(options) {
     const registerSync = options.registerSync || (async () => {});
     const notify = options.notify || (() => {});
     const dispatchFailedItemsChanged = options.dispatchFailedItemsChanged || (() => {});
+    const onSynced = options.onSynced || (() => {});
+    const scheduleRetry = options.scheduleRetry || (() => {});
     const translations = options.translations || resolveQueueTranslations();
     const ownerId = options.ownerId || createQueueId();
 
     let activeReplay = null;
 
+    // Returns false when the server can't be reached or is failing, so the rest should wait
     async function replayClaimedItem(item) {
         const freshToken = await refreshCsrfToken();
+
+        if (freshToken?.retry) {
+            await store.release(item, {
+                attemptCount: item.attemptCount + 1,
+                lastError: freshToken.reason,
+            });
+            return false;
+        }
 
         if (!freshToken?.token) {
             await store.fail(item, {
@@ -609,7 +621,7 @@ export function createQueueProcessor(options) {
             });
             notify('error', translations.reviewFailed);
             dispatchFailedItemsChanged();
-            return;
+            return true;
         }
 
         const send = async (csrfToken) => {
@@ -640,7 +652,7 @@ export function createQueueProcessor(options) {
 
             if (!retryToken?.token) {
                 outcome = {
-                    type: 'failed',
+                    type: retryToken?.retry ? 'retry' : 'failed',
                     reason: retryToken?.reason || translations.csrfRetryFailed,
                 };
             } else {
@@ -658,7 +670,8 @@ export function createQueueProcessor(options) {
         if (outcome.type === 'success') {
             await store.complete(item.id);
             notify('success', translations.synced);
-            return;
+            onSynced();
+            return true;
         }
 
         if (outcome.type === 'retry') {
@@ -666,7 +679,7 @@ export function createQueueProcessor(options) {
                 attemptCount: item.attemptCount + 1,
                 lastError: outcome.reason,
             });
-            return;
+            return false;
         }
 
         await store.fail(item, {
@@ -676,6 +689,7 @@ export function createQueueProcessor(options) {
         });
         notify('error', translations.reviewFailed);
         dispatchFailedItemsChanged();
+        return true;
     }
 
     return {
@@ -697,11 +711,20 @@ export function createQueueProcessor(options) {
                     const item = await store.claim(ownerId);
 
                     if (!item) {
+                        // Another tab is sending, or was closed while doing so
+                        if ((await store.listQueued()).length > 0) {
+                            scheduleRetry();
+                        }
+
                         break;
                     }
 
                     processed += 1;
-                    await replayClaimedItem(item, reason);
+
+                    if (!(await replayClaimedItem(item, reason))) {
+                        scheduleRetry();
+                        break;
+                    }
                 }
 
                 return processed;
@@ -790,6 +813,10 @@ export function createOfflineQueueManager(options = {}) {
                 },
             });
 
+            if (response.status >= 500) {
+                return { retry: true, reason: `HTTP ${response.status}` };
+            }
+
             if (!response.ok || response.redirected) {
                 return { reason: translations.sessionExpired };
             }
@@ -811,9 +838,26 @@ export function createOfflineQueueManager(options = {}) {
             return { token: payload.token };
         } catch (error) {
             return {
+                retry: true,
                 reason: error instanceof Error ? error.message : translations.networkError,
             };
         }
+    };
+
+    // Shows the saved entry on a v2 page (v2-refresh.js)
+    const refreshPage = () => {
+        documentObject.dispatchEvent(new CustomEvent('v2:refresh', { detail: { synced: true } }));
+    };
+
+    let retryTimer = null;
+
+    const scheduleRetry = () => {
+        windowObject.clearTimeout(retryTimer);
+        retryTimer = windowObject.setTimeout(() => {
+            if (navigatorObject.onLine) {
+                void processor.replayPending('retry');
+            }
+        }, RETRY_DELAY_MS);
     };
 
     const processor = createQueueProcessor({
@@ -823,6 +867,8 @@ export function createOfflineQueueManager(options = {}) {
         registerSync,
         notify,
         dispatchFailedItemsChanged,
+        onSynced: refreshPage,
+        scheduleRetry,
         translations,
         ownerId: `page-${createQueueId()}`,
     });
@@ -935,6 +981,7 @@ export function createOfflineQueueManager(options = {}) {
     const handleServiceWorkerMessage = (event) => {
         if (event.data?.type === 'OFFLINE_QUEUE_SYNCED') {
             notify('success', translations.synced);
+            refreshPage();
             return;
         }
 

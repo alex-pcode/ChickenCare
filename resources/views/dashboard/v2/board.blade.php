@@ -1,5 +1,5 @@
 @php($justSaved = $justSaved ?? false)
-<div class="dv2" id="dashboard-v2">
+<div class="dv2" id="dashboard-v2" data-refresh-synced>
     @include('dashboard.v2.partials.overview')
 
     @include('dashboard.v2.partials.logger')

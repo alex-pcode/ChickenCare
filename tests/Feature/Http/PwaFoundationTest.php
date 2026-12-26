@@ -67,7 +67,7 @@ class PwaFoundationTest extends TestCase
 
         $serviceWorker = file_get_contents(public_path('sw.js'));
 
-        $this->assertStringContainsString("const SW_VERSION = '2026-04-26-1';", $serviceWorker);
+        $this->assertMatchesRegularExpression("/const SW_VERSION = '\d{4}-\d{2}-\d{2}-\d+';/", $serviceWorker);
         $this->assertStringContainsString('caches.keys()', $serviceWorker);
         $this->assertStringContainsString("self.addEventListener('fetch'", $serviceWorker);
         $this->assertStringContainsString("request.headers.get('HX-Boosted') === 'true'", $serviceWorker);

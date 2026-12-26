@@ -50,8 +50,9 @@ class UiV2FlockTest extends TestCase
             $response->assertSee(__('flock.overview.cards.'.$card));
         }
 
-        foreach (['🐔', '⏳', '🪺', '🐓', '🐥'] as $icon) {
-            $response->assertSee('<span class="fv2-stats__icon" aria-hidden="true">'.$icon.'</span>', false);
+        foreach (['laying', 'not-laying', 'brooding', 'roosters', 'chicks', 'recount', 'system'] as $icon) {
+            $response->assertSee('images/v2/stat-'.$icon.'.webp', false);
+            $this->assertFileExists(public_path('images/v2/stat-'.$icon.'.webp'));
         }
 
         // One band across the panel: the figures, then the last count against the system's

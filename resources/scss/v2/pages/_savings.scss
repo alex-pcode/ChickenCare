@@ -54,6 +54,14 @@
 
 @container (max-width: 26rem) {
     .ui-v2 .sv2-summary__head .v2-field { flex: 1 1 100%; }
+
+    // Keeps the minus sign on the same line as its amount. The arrow only repeats it.
+    .ui-v2 .sv2-net .v2-panel__value {
+        font-size: 1.5rem;
+        white-space: nowrap;
+
+        > [aria-hidden] { display: none; }
+    }
 }
 
 .ui-v2 .sv2-dates {
@@ -87,8 +95,43 @@
 
 .ui-v2 .sv2-none { align-self: center; color: var(--muted); }
 
-.ui-v2 .sv2-lifetime .v2-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+// ---------- Lifetime impact: the picture above its number on phones, beside it from there up ----------
 
-@container (min-width: 48rem) {
-    .ui-v2 .sv2 .sv2-lifetime .v2-figures { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ui-v2 .sv2-lifetime {
+    .v2-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; }
+
+    .v2-figure { text-align: center; text-wrap: balance; }
+
+    .v2-figure__image {
+        width: 6rem;
+        height: 6rem;
+        margin: 0 auto 0.5rem;
+    }
+}
+
+@container (min-width: 34rem) {
+    .ui-v2 .sv2-lifetime {
+        .v2-figures { gap: 2rem 1.5rem; }
+
+        .v2-figure {
+            position: relative;
+            justify-content: center;
+            min-height: 6.5rem;
+            padding-inline-start: 7.5rem;
+            text-align: start;
+        }
+
+        .v2-figure__image {
+            position: absolute;
+            inset-block: 0;
+            inset-inline-start: 0;
+            width: 6.5rem;
+            height: 6.5rem;
+            margin: auto 0;
+        }
+    }
+}
+
+@container (min-width: 60rem) {
+    .ui-v2 .sv2-lifetime .v2-figures { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

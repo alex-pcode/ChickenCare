@@ -10,6 +10,9 @@ body:has(> .app-layout.ui-v2) { background-color: #f7f6ff; }
   box-shadow: none;
 }
 
+/* The same column as $page-gutter in _shell.scss */
+.ui-v2 .fp-skeleton__content { padding-inline: max(1.5rem, calc((100% - 100rem) / 2)); }
+
 .ui-v2 .fp-skeleton__navbar {
   background: transparent;
   border-bottom: 0;

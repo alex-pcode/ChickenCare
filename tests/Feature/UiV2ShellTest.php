@@ -82,6 +82,19 @@ class UiV2ShellTest extends TestCase
         $this->assertCount($premium ? 10 : 3, $this->texts($new, 'sidebar__link'));
     }
 
+    public function test_every_menu_link_has_its_picture(): void
+    {
+        $response = $this->page(User::factory()->premium()->create(), 'v2');
+
+        foreach (['dashboard', 'eggs', 'account', 'flock', 'batches', 'crm', 'expenses', 'feed', 'savings', 'viability'] as $icon) {
+            $path = 'images/v2/nav-'.$icon.'.webp';
+
+            // Once in the sidebar, once in the dock or its sheet
+            $this->assertSame(2, substr_count((string) $response->getContent(), $path), $path);
+            $this->assertFileExists(public_path($path));
+        }
+    }
+
     /**
      * @return array<string, array{bool}>
      */
@@ -157,12 +170,14 @@ class UiV2ShellTest extends TestCase
     }
 
     /**
+     * The words only: v1 has emoji where v2 has pictures.
+     *
      * @return array<int, string>
      */
     private function texts(TestResponse $response, string $class): array
     {
         return array_map(
-            fn (\DOMElement $node): string => trim(preg_replace('/\s+/u', ' ', $node->textContent)),
+            fn (\DOMElement $node): string => trim(preg_replace('/[^\p{L}\p{N}\p{P}]+/u', ' ', $node->textContent)),
             $this->elements($response, $class),
         );
     }

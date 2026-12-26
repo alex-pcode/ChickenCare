@@ -51,6 +51,8 @@
 .ui-v2 .xv2-categories .v2-card__heading { flex: 1 1 12rem; } // keeps the total beside it
 
 .ui-v2 .xv2-total {
+    display: flex;
+    flex-direction: column-reverse;
     text-align: end;
 
     dd {
@@ -67,9 +69,8 @@
     .ui-v2 .xv2-categories .v2-card__actions { width: 100%; }
 
     .ui-v2 .xv2-categories .xv2-total {
-        display: flex;
         flex: 1;
-        flex-direction: row-reverse;
+        flex-direction: row;
         align-items: baseline;
         justify-content: space-between;
         gap: 1rem;

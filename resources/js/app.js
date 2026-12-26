@@ -744,7 +744,8 @@ window.ChickenCare.prefetch.initialize();
 
 document.getElementById('fp-skeleton')?.remove();
 
-if ('requestIdleCallback' in window) {
+// Not on signed-out pages: a late answer would put the old session cookie back and undo a quick sign-in
+if ('requestIdleCallback' in window && document.querySelector('.app-layout')) {
     const prewarmSkeletons = ['/app/__skeleton', '/app/eggs/__skeleton', '/app/account/__skeleton'];
 
     window.requestIdleCallback(() => {

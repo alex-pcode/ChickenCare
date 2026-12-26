@@ -291,6 +291,16 @@
     align-items: center;
     gap: 0.5rem;
 
+    // The field's visible box, behind the taller field itself
+    &::before {
+        content: '';
+        grid-area: 1 / 2;
+        height: 3.75rem;
+        border-radius: $radius-lg;
+    }
+
+    &:has(&__count:focus-visible)::before { outline: 3px solid var(--link); }
+
     &__btn {
         display: grid;
         place-items: center;
@@ -311,11 +321,16 @@
         &:disabled { opacity: 0.4; cursor: default; transform: none; }
     }
 
+    // Safari never makes the line shorter than the font's own height and would cut the
+    // digits off, so the field is as tall as that line and gives the extra space back
     .dv2 &__count {
+        grid-area: 1 / 2;
         width: 100%;
         min-width: 0;
-        height: 3.75rem;
+        height: 5.75rem;
+        margin-block: -1rem;
         padding: 0 0 0.5rem; // the digits sit low in their line
+        outline: 0;
         border: 0;
         border-radius: $radius-lg;
         background: transparent;
@@ -841,7 +856,8 @@
     .dv2-logger__controls { grid-template-columns: minmax(0, 1fr); }
     .dv2-stepper { grid-template-columns: 4rem 1fr 4rem; }
     .dv2-stepper__btn { width: 4rem; height: 4rem; }
-    .dv2 .dv2-stepper__count { height: 4rem; background: color-mix(in srgb, var(--tint) 45%, transparent); }
+    .dv2-stepper::before { height: 4rem; background: color-mix(in srgb, var(--tint) 45%, transparent); }
+    .dv2 .dv2-stepper__count { margin-block: -0.875rem; }
     .dv2-week { padding: 1rem 0.75rem 1.125rem; }
     .dv2-week__head { padding-inline: 0.375rem; }
     .dv2-week__head p { order: 3; flex-basis: 100%; }

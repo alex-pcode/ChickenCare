@@ -2,7 +2,7 @@
 
 <x-v2.figures class="sv2-lifetime" heading-id="savings-lifetime-heading" :title="__('savings.lifetime.title')">
     @foreach ($cards as $card => $key)
-        <x-v2.figure :label="__('savings.lifetime.cards.'.$card.'.title')">
+        <x-v2.figure :label="__('savings.lifetime.cards.'.$card.'.title')" :image="'images/v2/lifetime-'.$card.'.webp'">
             {{ number_format($lifetime[$key]) }}
             <span class="sv2-meta">{{ __('savings.lifetime.cards.'.$card.'.label') }}</span>
         </x-v2.figure>

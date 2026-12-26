@@ -36,6 +36,18 @@ body:has(> .app-layout.ui-v2) {
     }
 }
 
+// ---------- Page column ----------
+
+// Top bar, messages and content share one centred column, so they stay together on
+// wide screens. As wide as .dv2; the first-paint skeleton has the same sum.
+$page-width: 100rem;
+$page-gutter: max(#{$space-6}, calc((100% - #{$page-width}) / 2));
+
+.ui-v2 .app-layout__content:not(.app-layout__content--narrow) { padding-inline: $page-gutter; }
+
+// Keeps the column from shifting between pages with and without a scrollbar
+html:has(> body > .app-layout.ui-v2) { scrollbar-gutter: stable; }
+
 // ---------- Sidebar ----------
 
 .ui-v2 {
@@ -218,6 +230,7 @@ body:has(> .app-layout.ui-v2) {
     background: transparent;
     border-bottom: 0;
     padding-block: $space-3 0;
+    padding-inline: $page-gutter;
 
     &__title {
         min-width: 0;
@@ -291,6 +304,16 @@ body:has(> .app-layout.ui-v2) {
         }
     }
 
+    &__icon,
+    &__emoji {
+        display: grid;
+        place-items: center;
+        width: 1.75rem;
+        height: 1.75rem;
+        margin-bottom: 2px;
+        object-fit: contain;
+    }
+
     // Two lines rather than a cut-off word ("Kontrolna tabla" at 360px)
     &__label {
         font-size: 0.6875rem;
@@ -326,6 +349,13 @@ body:has(> .app-layout.ui-v2) {
             color: var(--text);
         }
 
+        &__icon {
+            flex: none;
+            width: 1.75rem;
+            height: 1.75rem;
+            object-fit: contain;
+        }
+
         &__item {
             min-width: 0;
             min-height: 3.25rem;
@@ -351,7 +381,7 @@ body:has(> .app-layout.ui-v2) {
 // ---------- Messages ----------
 
 .ui-v2 .flash {
-    margin: $space-4 $space-6 0;
+    margin: $space-4 $page-gutter 0;
     padding: $space-3 $space-4;
     border: 0;
     border-radius: 1.125rem;

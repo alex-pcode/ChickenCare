@@ -112,9 +112,11 @@ class EggsV2Test extends TestCase
 
         $this->actingAs($user)->get(route('app.eggs.v2', ['view' => '2026-06']))
             ->assertSeeInOrder(['dv2-change--up', '+20%', 'compared with the month before'], false);
-        $this->actingAs($user)->get(route('app.eggs.v2', ['view' => '2026-05']))
-            ->assertSee('Your eggs<span class="dv2-sr">, May 2026</span>', false)
-            ->assertDontSee('dv2-change', false);
+
+        // The top panel always shows this month's change, so look at the calendar's own
+        $response = $this->actingAs($user)->get(route('app.eggs.v2', ['view' => '2026-05']))
+            ->assertSee('Your eggs<span class="dv2-sr">, May 2026</span>', false);
+        $this->assertNull($response->viewData('calendar')['percent']);
     }
 
     public function test_year_adds_up_months_sizes_and_colours(): void

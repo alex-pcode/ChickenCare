@@ -95,11 +95,12 @@ return [
     |
     | The interface shown to anyone who has not picked one themselves: "v1" or
     | "v2". Visiting any page with ?ui=v2 or ?ui=v1 stores a personal choice
-    | in the cookie below, which takes priority over this default.
+    | in the cookie below, which takes priority over this default. The old
+    | interface ("v1") is kept as a draft and is not linked from anywhere.
     |
     */
 
-    'ui_version' => env('APP_UI_VERSION', 'v1'),
+    'ui_version' => env('APP_UI_VERSION', 'v2'),
 
     'ui_cookie' => 'chickencare_ui',
 

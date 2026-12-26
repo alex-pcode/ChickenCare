@@ -37,7 +37,7 @@ class LandingPageV2Test extends TestCase
         $response->assertDontSee('>Log in<', false);
     }
 
-    public function test_preview_is_hidden_from_search_engines_and_v1_is_unchanged(): void
+    public function test_fixed_address_is_hidden_from_search_engines_and_v1_is_unchanged(): void
     {
         $this->get(route('landing.v2'))->assertHeader('X-Robots-Tag', 'noindex');
 
@@ -45,5 +45,20 @@ class LandingPageV2Test extends TestCase
             ->assertOk()
             ->assertViewIs('welcome')
             ->assertHeaderMissing('X-Robots-Tag');
+    }
+
+    public function test_homepage_is_the_new_one_when_v2_is_on(): void
+    {
+        config(['app.ui_version' => 'v2']);
+
+        $this->get(route('landing'))
+            ->assertOk()
+            ->assertViewIs('landing.v2')
+            ->assertHeaderMissing('X-Robots-Tag')
+            ->assertSee('href="'.route('landing').'" class="lv2-brand"', false);
+
+        $this->withCookie('chickencare_ui', 'v1')->get(route('landing'))
+            ->assertOk()
+            ->assertViewIs('welcome');
     }
 }

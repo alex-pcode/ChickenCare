@@ -6,10 +6,8 @@
     'roosters' => 'roosters',
     'chicks' => 'chicks',
 ]))
-@php($icons = ['laying' => '🐔', 'not_laying' => '⏳', 'brooding' => '🪺', 'roosters' => '🐓', 'chicks' => '🐥'])
 
 @foreach ($kinds as $card => $key)
-    <x-v2.panel.fact :label="__('flock.overview.cards.'.$card)" :note="$overviewStats[$key]['label']">
-        <span class="fv2-stats__icon" aria-hidden="true">{{ $icons[$card] }}</span> {{ $overviewStats[$key]['total'] }}
-    </x-v2.panel.fact>
+    <x-v2.panel.fact :label="__('flock.overview.cards.'.$card)" :value="$overviewStats[$key]['total']" :note="$overviewStats[$key]['label']"
+        :image="'images/v2/stat-'.str_replace('_', '-', $card).'.webp'" />
 @endforeach

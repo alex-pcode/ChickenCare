@@ -12,11 +12,36 @@ class UiVersionTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
-    public function test_v1_is_the_default(): void
+    /**
+     * phpunit.xml keeps v1 on for the tests of the old pages. These run as the app ships.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['app.ui_version' => 'v2']);
+    }
+
+    public function test_v2_is_the_shipped_default(): void
+    {
+        $this->assertStringContainsString("env('APP_UI_VERSION', 'v2')", file_get_contents(config_path('app.php')));
+        $this->assertStringContainsString('APP_UI_VERSION=v2', file_get_contents(base_path('.env.example')));
+    }
+
+    public function test_v2_shows_without_a_personal_choice(): void
     {
         $this->get('/login')->assertOk()->assertCookieMissing('chickencare_ui');
 
-        $this->assertUiVersion('v1');
+        $this->assertUiVersion('v2');
+    }
+
+    public function test_v2_shows_when_the_setting_is_not_a_known_version(): void
+    {
+        config(['app.ui_version' => 'v3']);
+
+        $this->get('/login')->assertOk();
+
+        $this->assertUiVersion('v2');
     }
 
     public function test_query_turns_v2_on_and_remembers_it(): void
@@ -66,13 +91,61 @@ class UiVersionTest extends TestCase
 
     public function test_default_can_be_switched_and_a_personal_choice_still_wins(): void
     {
-        config(['app.ui_version' => 'v2']);
+        config(['app.ui_version' => 'v1']);
 
         $this->get('/login')->assertOk();
-        $this->assertUiVersion('v2');
-
-        $this->withCookie('chickencare_ui', 'v1')->get('/login')->assertOk();
         $this->assertUiVersion('v1');
+
+        $this->withCookie('chickencare_ui', 'v2')->get('/login')->assertOk();
+        $this->assertUiVersion('v2');
+    }
+
+    public function test_signing_in_opens_the_v2_dashboard(): void
+    {
+        $user = User::factory()->create();
+
+        $this->withCookie('chickencare_ui', 'v2')
+            ->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(route('app.dashboard', absolute: false));
+
+        $this->withCookie('chickencare_ui', 'v2')->get(route('app.dashboard'))
+            ->assertOk()
+            ->assertViewIs('dashboard.v2.index')
+            ->assertViewHas('playWelcomeAnimation', true);
+    }
+
+    public function test_importing_past_eggs_opens_the_v2_eggs_page(): void
+    {
+        $this->actingAs(User::factory()->create())->withCookie('chickencare_ui', 'v2');
+
+        $this->post(route('app.eggs.backfill'), [
+            'start_date' => now()->subDays(3)->toDateString(),
+            'end_date' => now()->toDateString(),
+            'average' => 10,
+        ], ['HX-Request' => 'true'])->assertHeader('HX-Redirect', route('app.eggs.index'));
+
+        $this->flushHeaders()->get(route('app.eggs.index'))
+            ->assertOk()
+            ->assertViewIs('eggs.v2.index');
+    }
+
+    public function test_premium_warning_still_shows_on_the_v2_dashboard(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->withCookie('chickencare_ui', 'v2')
+            ->followingRedirects()
+            ->get(route('app.expenses.index'))
+            ->assertOk()
+            ->assertViewIs('dashboard.v2.index')
+            ->assertSee(__('premium.redirect_warning'));
+    }
+
+    public function test_old_dashboard_and_eggs_stay_when_v2_is_off(): void
+    {
+        $this->actingAs(User::factory()->create())->withCookie('chickencare_ui', 'v1');
+
+        $this->get(route('app.dashboard'))->assertOk()->assertViewIs('dashboard.index');
+        $this->get(route('app.eggs.index'))->assertOk()->assertViewIs('eggs.index');
     }
 
     #[DataProvider('unknownVersions')]
@@ -80,7 +153,7 @@ class UiVersionTest extends TestCase
     {
         $this->get('/login?'.$query)->assertOk()->assertCookieMissing('chickencare_ui');
 
-        $this->assertUiVersion('v1');
+        $this->assertUiVersion('v2');
     }
 
     /**

@@ -11,12 +11,17 @@
 // Elements with an id and `data-refresh-keep` (a row being edited) are carried over untouched.
 // Keep forms outside the refreshed parts. Each part gets a `v2:refreshed` event and a
 // `data-refreshed` attribute; charts declared with data-v2-chart redraw themselves.
+// `data-refresh-synced` (with an id) is for boards whose own saves already return them whole: they
+// are only fetched again after an offline save was sent, and not while something is being typed there.
 // On these pages a JSON 422 is not swapped into the page, it arrives as htmx:responseError.
 
 const REGIONS = '[data-refresh][id]';
 let latest = 0;
 
 const regions = () => [...document.querySelectorAll(REGIONS)];
+
+const syncedBoards = () => [...document.querySelectorAll('[data-refresh-synced][id]')]
+    .filter((board) => !board.contains(document.activeElement) || !document.activeElement.matches('input, select, textarea'));
 
 const sourceOf = (region) =>
     region.dataset.refreshSrc ?? region.querySelector(':scope > [data-refresh-src]')?.dataset.refreshSrc ?? window.location.href;
@@ -83,9 +88,9 @@ function replaceContent(region, source) {
     }
 }
 
-async function refresh() {
+async function refresh(synced = false) {
     const run = ++latest;
-    const wanted = regions().map((region) => ({ id: region.id, url: sourceOf(region) }));
+    const wanted = [...regions(), ...(synced ? syncedBoards() : [])].map((region) => ({ id: region.id, url: sourceOf(region) }));
     let pages;
 
     try {
@@ -103,7 +108,7 @@ async function refresh() {
 
     // Sorted, paged or switched in the meantime: what was fetched no longer fits
     if (wanted.some(({ id, url }) => document.getElementById(id) && sourceOf(document.getElementById(id)) !== url)) {
-        return refresh();
+        return refresh(synced);
     }
 
     wanted.forEach(({ id, url }) => {
@@ -147,4 +152,10 @@ window.addEventListener('htmx:beforeSwap', (event) => {
 });
 
 // For saves made with fetch() rather than htmx: document.dispatchEvent(new CustomEvent('v2:refresh'))
-document.addEventListener('v2:refresh', () => regions().length && refresh());
+document.addEventListener('v2:refresh', (event) => {
+    const synced = event.detail?.synced === true;
+
+    if (regions().length > 0 || (synced && syncedBoards().length > 0)) {
+        void refresh(synced);
+    }
+});

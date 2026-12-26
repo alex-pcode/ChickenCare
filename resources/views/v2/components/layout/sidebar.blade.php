@@ -1,18 +1,18 @@
 @php
     $menuLinks = [
-        ['route' => 'app.dashboard.v2', 'pattern' => ['app.dashboard', 'app.dashboard.v2'], 'label' => __('navigation.menu.dashboard'), 'emoji' => '🏠'],
-        ['route' => 'app.eggs.v2', 'pattern' => 'app.eggs.*', 'label' => __('navigation.menu.eggs'), 'emoji' => '🥚', 'icon' => 'images/hen-on-eggs.webp'],
-        ['route' => 'app.account.index', 'pattern' => 'app.account.*', 'label' => __('navigation.menu.account'), 'emoji' => '⚙️'],
+        ['route' => 'app.dashboard.v2', 'pattern' => ['app.dashboard', 'app.dashboard.v2'], 'label' => __('navigation.menu.dashboard'), 'icon' => 'images/v2/nav-dashboard.webp'],
+        ['route' => 'app.eggs.v2', 'pattern' => 'app.eggs.*', 'label' => __('navigation.menu.eggs'), 'icon' => 'images/v2/nav-eggs.webp'],
+        ['route' => 'app.account.index', 'pattern' => 'app.account.*', 'label' => __('navigation.menu.account'), 'icon' => 'images/v2/nav-account.webp'],
     ];
 
     $premiumLinks = [
-        ['route' => 'app.flock.index', 'pattern' => 'app.flock.*', 'label' => __('navigation.premium.flock'), 'emoji' => '🐔'],
-        ['route' => 'app.batches.index', 'pattern' => 'app.batches.*', 'label' => __('navigation.premium.batches'), 'emoji' => '📦'],
-        ['route' => 'app.crm.index', 'pattern' => 'app.crm.*', 'label' => __('navigation.premium.crm'), 'emoji' => '💼'],
-        ['route' => 'app.expenses.index', 'pattern' => 'app.expenses.*', 'label' => __('navigation.premium.expenses'), 'emoji' => '💰'],
-        ['route' => 'app.feed.index', 'pattern' => 'app.feed.*', 'label' => __('navigation.premium.feed'), 'emoji' => '🌾'],
-        ['route' => 'app.savings.index', 'pattern' => 'app.savings.*', 'label' => __('navigation.premium.savings'), 'emoji' => '📈'],
-        ['route' => 'app.viability.index', 'pattern' => 'app.viability.*', 'label' => __('navigation.premium.viability'), 'emoji' => '🧮'],
+        ['route' => 'app.flock.index', 'pattern' => 'app.flock.*', 'label' => __('navigation.premium.flock'), 'icon' => 'images/v2/nav-flock.webp'],
+        ['route' => 'app.batches.index', 'pattern' => 'app.batches.*', 'label' => __('navigation.premium.batches'), 'icon' => 'images/v2/nav-batches.webp'],
+        ['route' => 'app.crm.index', 'pattern' => 'app.crm.*', 'label' => __('navigation.premium.crm'), 'icon' => 'images/v2/nav-crm.webp'],
+        ['route' => 'app.expenses.index', 'pattern' => 'app.expenses.*', 'label' => __('navigation.premium.expenses'), 'icon' => 'images/v2/nav-expenses.webp'],
+        ['route' => 'app.feed.index', 'pattern' => 'app.feed.*', 'label' => __('navigation.premium.feed'), 'icon' => 'images/v2/nav-feed.webp'],
+        ['route' => 'app.savings.index', 'pattern' => 'app.savings.*', 'label' => __('navigation.premium.savings'), 'icon' => 'images/v2/nav-savings.webp'],
+        ['route' => 'app.viability.index', 'pattern' => 'app.viability.*', 'label' => __('navigation.premium.viability'), 'icon' => 'images/v2/nav-viability.webp'],
     ];
 @endphp
 
@@ -38,20 +38,12 @@
             <a href="{{ route($link['route']) }}"
                class="sidebar__link {{ request()->routeIs($link['pattern']) ? 'sidebar__link--active' : '' }}"
                @if(request()->routeIs($link['pattern'])) aria-current="page" @endif>
-                @if(!empty($link['icon']))
                 <img src="{{ asset($link['icon']) }}" class="sidebar__icon-img" alt="" aria-hidden="true" width="28" height="28" />
-                @else
-                <span class="sidebar__emoji" role="img" aria-hidden="true">{{ $link['emoji'] }}</span>
-                @endif
                 {{ $link['label'] }}
             </a>
             @else
             <span class="sidebar__link" aria-disabled="true">
-                @if(!empty($link['icon']))
                 <img src="{{ asset($link['icon']) }}" class="sidebar__icon-img" alt="" aria-hidden="true" width="28" height="28" />
-                @else
-                <span class="sidebar__emoji" role="img" aria-hidden="true">{{ $link['emoji'] }}</span>
-                @endif
                 {{ $link['label'] }}
             </span>
             @endif
@@ -66,12 +58,12 @@
             <a href="{{ route($link['route']) }}"
                class="sidebar__link {{ request()->routeIs($link['pattern']) ? 'sidebar__link--active' : '' }}"
                @if(request()->routeIs($link['pattern'])) aria-current="page" @endif>
-                <span class="sidebar__emoji" role="img" aria-hidden="true">{{ $link['emoji'] }}</span>
+                <img src="{{ asset($link['icon']) }}" class="sidebar__icon-img" alt="" aria-hidden="true" width="28" height="28" />
                 {{ $link['label'] }}
             </a>
             @else
             <span class="sidebar__link" aria-disabled="true">
-                <span class="sidebar__emoji" role="img" aria-hidden="true">{{ $link['emoji'] }}</span>
+                <img src="{{ asset($link['icon']) }}" class="sidebar__icon-img" alt="" aria-hidden="true" width="28" height="28" />
                 {{ $link['label'] }}
             </span>
             @endif

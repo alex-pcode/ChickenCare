@@ -5,6 +5,7 @@
     'format' => null,
     'precision' => null,
     'unit' => null,
+    'image' => null,
 ])
 
 @php
@@ -18,7 +19,10 @@
 @endphp
 
 <div {{ $attributes->class('v2-figure') }}>
-    <dt class="v2-figure__label">{{ $label }}</dt>
+    <dt class="v2-figure__label">
+        @if ($image)<img src="{{ asset($image) }}" class="v2-figure__image" alt="" width="80" height="80" loading="lazy">@endif
+        {{ $label }}
+    </dt>
     <dd class="v2-figure__value">
         @if (trim($slot) !== '')
             {{ $slot }}

@@ -1,6 +1,6 @@
 <header class="lv2-nav" @keydown.escape.window="menuOpen = false">
     <div class="lv2-nav__inner">
-        <a href="{{ route('landing.v2') }}" class="lv2-brand">
+        <a href="{{ route(request()->routeIs('landing.v2') ? 'landing.v2' : 'landing') }}" class="lv2-brand">
             <span class="lv2-brand__tile"><img src="{{ asset('images/cute-chicken-icon.webp') }}" alt="" width="40" height="49"></span>
             <span>ChickenCare</span>
         </a>

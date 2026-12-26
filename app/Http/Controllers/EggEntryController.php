@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\UseUiVersion;
 use App\Http\Requests\BackfillEggEntriesRequest;
 use App\Http\Requests\StoreEggEntryRequest;
 use App\Http\Requests\UpdateEggEntryRequest;
@@ -19,8 +20,12 @@ class EggEntryController extends Controller
 {
     use HandlesHtmx;
 
-    public function index(Request $request, EggStatsService $eggStatsService)
+    public function index(Request $request, EggStatsService $eggStatsService, EggsV2Controller $eggsV2)
     {
+        if (UseUiVersion::isV2()) {
+            return $eggsV2->index($request);
+        }
+
         $entries = $request->user()
             ->eggEntries()
             ->orderBy('date', 'desc')

@@ -111,6 +111,7 @@
 
     .ui-v2 .xf2-records .v2-table .v2-row--editing {
         .v2-input { min-width: 0; padding-inline: 0.5rem; }
+        .v2-input--select { padding-inline-end: 1.5rem; background-position: right 0.5rem center; }
         input[type='number'] { min-width: 4.5rem; }
         input[type='text'] { min-width: 6rem; }
         .xf2-amount { flex-direction: column; }

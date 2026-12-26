@@ -25,7 +25,7 @@
     ]);
 @endphp
 
-<div class="dv2 ev2" id="eggs-v2">
+<div class="dv2 ev2" id="eggs-v2" data-refresh-synced>
     <div class="ev2-main">
         @include('eggs.v2.partials.day')
         @include('eggs.v2.partials.calendar')

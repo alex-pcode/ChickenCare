@@ -87,6 +87,19 @@ class UiV2BatchesTest extends TestCase
         $this->v2($user)->get(route('app.batches.index'), self::HTMX)->assertViewMissing('activeTotals');
     }
 
+    public function test_the_panel_figures_have_their_pictures(): void
+    {
+        $user = User::factory()->premium()->create();
+        FlockBatch::factory()->for($user)->create();
+
+        $response = $this->v2($user)->get(route('app.batches.index'))->assertOk();
+
+        foreach (['batches', 'birds', 'hens', 'brooding', 'roosters', 'chicks'] as $icon) {
+            $response->assertSee('images/v2/stat-'.$icon.'.webp', false);
+            $this->assertFileExists(public_path('images/v2/stat-'.$icon.'.webp'));
+        }
+    }
+
     public function test_an_account_without_batches_has_no_figures(): void
     {
         $this->v2(User::factory()->premium()->create())->get(route('app.batches.index'))

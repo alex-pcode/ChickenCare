@@ -1,21 +1,21 @@
 @php
     $primaryLinks = [
-        ['route' => 'app.dashboard.v2', 'pattern' => ['app.dashboard', 'app.dashboard.v2'], 'label' => __('navigation.menu.dashboard'), 'emoji' => '🏠'],
-        ['route' => 'app.eggs.v2', 'pattern' => 'app.eggs.*', 'label' => __('navigation.menu.eggs'), 'emoji' => '🥚'],
+        ['route' => 'app.dashboard.v2', 'pattern' => ['app.dashboard', 'app.dashboard.v2'], 'label' => __('navigation.menu.dashboard'), 'icon' => 'images/v2/nav-dashboard.webp'],
+        ['route' => 'app.eggs.v2', 'pattern' => 'app.eggs.*', 'label' => __('navigation.menu.eggs'), 'icon' => 'images/v2/nav-eggs.webp'],
     ];
 
     $premiumPrimaryLinks = [
-        ['route' => 'app.crm.index', 'pattern' => 'app.crm.*', 'label' => __('navigation.premium.crm'), 'emoji' => '💼'],
-        ['route' => 'app.expenses.index', 'pattern' => 'app.expenses.*', 'label' => __('navigation.premium.expenses'), 'emoji' => '💰'],
+        ['route' => 'app.crm.index', 'pattern' => 'app.crm.*', 'label' => __('navigation.premium.crm'), 'icon' => 'images/v2/nav-crm.webp'],
+        ['route' => 'app.expenses.index', 'pattern' => 'app.expenses.*', 'label' => __('navigation.premium.expenses'), 'icon' => 'images/v2/nav-expenses.webp'],
     ];
 
     $secondaryLinks = [
-        ['route' => 'app.flock.index', 'pattern' => 'app.flock.*', 'label' => __('navigation.premium.flock'), 'emoji' => '🐔'],
-        ['route' => 'app.batches.index', 'pattern' => 'app.batches.*', 'label' => __('navigation.premium.batches'), 'emoji' => '📦'],
-        ['route' => 'app.feed.index', 'pattern' => 'app.feed.*', 'label' => __('navigation.premium.feed'), 'emoji' => '🌾'],
-        ['route' => 'app.savings.index', 'pattern' => 'app.savings.*', 'label' => __('navigation.premium.savings'), 'emoji' => '📈'],
-        ['route' => 'app.viability.index', 'pattern' => 'app.viability.*', 'label' => __('navigation.premium.viability'), 'emoji' => '🧮'],
-        ['route' => 'app.account.index', 'pattern' => 'app.account.*', 'label' => __('navigation.menu.account'), 'emoji' => '⚙️'],
+        ['route' => 'app.flock.index', 'pattern' => 'app.flock.*', 'label' => __('navigation.premium.flock'), 'icon' => 'images/v2/nav-flock.webp'],
+        ['route' => 'app.batches.index', 'pattern' => 'app.batches.*', 'label' => __('navigation.premium.batches'), 'icon' => 'images/v2/nav-batches.webp'],
+        ['route' => 'app.feed.index', 'pattern' => 'app.feed.*', 'label' => __('navigation.premium.feed'), 'icon' => 'images/v2/nav-feed.webp'],
+        ['route' => 'app.savings.index', 'pattern' => 'app.savings.*', 'label' => __('navigation.premium.savings'), 'icon' => 'images/v2/nav-savings.webp'],
+        ['route' => 'app.viability.index', 'pattern' => 'app.viability.*', 'label' => __('navigation.premium.viability'), 'icon' => 'images/v2/nav-viability.webp'],
+        ['route' => 'app.account.index', 'pattern' => 'app.account.*', 'label' => __('navigation.menu.account'), 'icon' => 'images/v2/nav-account.webp'],
     ];
 
     $isPremium = auth()->user()->isPremium();
@@ -30,7 +30,7 @@
             <a href="{{ route($link['route']) }}"
                class="mobile-dock__item {{ request()->routeIs($link['pattern']) ? 'mobile-dock__item--active' : '' }}"
                @if(request()->routeIs($link['pattern'])) aria-current="page" @endif>
-                <span class="mobile-dock__emoji" role="img" aria-hidden="true">{{ $link['emoji'] }}</span>
+                <img src="{{ asset($link['icon']) }}" class="mobile-dock__icon" alt="" aria-hidden="true" width="28" height="28">
                 <span class="mobile-dock__label">{{ $link['label'] }}</span>
             </a>
             @endif
@@ -75,7 +75,7 @@
                         <a href="{{ route($link['route']) }}"
                            class="mobile-dock-sheet__item {{ request()->routeIs($link['pattern']) ? 'mobile-dock-sheet__item--active' : '' }}"
                            @if(request()->routeIs($link['pattern'])) aria-current="page" @endif>
-                            <span class="mobile-dock-sheet__emoji" role="img" aria-hidden="true">{{ $link['emoji'] }}</span>
+                            <img src="{{ asset($link['icon']) }}" class="mobile-dock-sheet__icon" alt="" aria-hidden="true" width="28" height="28">
                             <span>{{ $link['label'] }}</span>
                         </a>
                         @endif

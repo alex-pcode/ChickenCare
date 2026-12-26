@@ -163,7 +163,7 @@
                     @foreach ($recentSales as $sale)
                         @php($eggs = $sale['dozen_count'] * 12 + $sale['individual_count'])
                         <tr>
-                            <x-v2.table.td kind="main">{{ $sale['customer_name'] }}</x-v2.table.td>
+                            <x-v2.table.td kind="main">{{ $sale['customer_name'] === 'Walk-in / No Customer' ? __('ui_v2.crm.walk_in') : $sale['customer_name'] }}</x-v2.table.td>
                             <x-v2.table.td class="crmr-nowrap">{{ $sale['sale_date'] }}</x-v2.table.td>
                             <x-v2.table.td><strong>{{ $eggs }}</strong><span class="crmr-compact"> {{ mb_strtolower(__('crm.reports.eggs')) }}</span>@if ($eggs >= 12) <small>({{ __('ui_v2.crm.dozen_breakdown', ['dozen' => $sale['dozen_count'], 'individual' => $sale['individual_count']]) }})</small>@endif</x-v2.table.td>
                             <x-v2.table.td kind="num">@if ($sale['total_amount'] === 0.0)<x-v2.badge>{{ __('crm.reports.free_badge') }}</x-v2.badge>@else${{ number_format($sale['total_amount'], 2) }}@endif</x-v2.table.td>

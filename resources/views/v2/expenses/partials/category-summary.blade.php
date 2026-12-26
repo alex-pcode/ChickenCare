@@ -3,8 +3,8 @@
 <x-v2.card id="xv2-categories" class="xv2-categories" data-refresh :title="__('expenses.summary.title')" :subtitle="__('expenses.summary.subtitle')">
     <x-slot:actions>
         <dl class="xv2-total">
-            <dd>@usd($stats['grandTotal'])</dd>
             <dt>{{ __('expenses.summary.total') }}</dt>
+            <dd>@usd($stats['grandTotal'])</dd>
         </dl>
     </x-slot:actions>
 

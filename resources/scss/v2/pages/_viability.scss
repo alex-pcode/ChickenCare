@@ -245,7 +245,7 @@
 
 .ui-v2 .vv2-bar {
     position: fixed;
-    right: 1rem;
+    right: max(1rem, calc((100% - #{$sidebar-width} - 100rem) / 2)); // the page column's edge on wide screens
     bottom: 1rem;
     z-index: 20;
     display: flex;

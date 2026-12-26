@@ -13,12 +13,10 @@
     {{-- Active batches only, whatever the list below is filtered to --}}
     @if (($activeTotals?->batches ?? 0) > 0)
         <x-slot:facts id="bl2-facts" data-refresh>
-            <x-v2.panel.fact :label="__('ui_v2.batches.active_batches')" :value="number_format($activeTotals->batches)" />
-            <x-v2.panel.fact :label="__('ui_v2.batches.birds')" :value="number_format($activeTotals->birds)" />
-            @foreach (['hens' => '🐔', 'brooding' => '🪺', 'roosters' => '🐓', 'chicks' => '🐥'] as $kind => $icon)
-                <x-v2.panel.fact :label="__('ui_v2.batches.'.$kind)">
-                    <span class="bl2-icon" aria-hidden="true">{{ $icon }}</span> {{ number_format($activeTotals->{$kind}) }}
-                </x-v2.panel.fact>
+            <x-v2.panel.fact :label="__('ui_v2.batches.active_batches')" :value="number_format($activeTotals->batches)" image="images/v2/stat-batches.webp" />
+            <x-v2.panel.fact :label="__('ui_v2.batches.birds')" :value="number_format($activeTotals->birds)" image="images/v2/stat-birds.webp" />
+            @foreach (['hens', 'brooding', 'roosters', 'chicks'] as $kind)
+                <x-v2.panel.fact :label="__('ui_v2.batches.'.$kind)" :value="number_format($activeTotals->{$kind})" :image="'images/v2/stat-'.$kind.'.webp'" />
             @endforeach
         </x-slot:facts>
     @endif

@@ -43,11 +43,20 @@ class UseUiVersion
         return $response;
     }
 
+    /**
+     * Whether the current request is shown in v2. For pages whose v2 needs other
+     * data than the old view; everything else is picked by the view paths alone.
+     */
+    public static function isV2(): bool
+    {
+        return View::shared('uiVersion') === 'v2';
+    }
+
     private function currentVersion(Request $request): string
     {
         return $this->validVersion($request->cookie(config('app.ui_cookie', 'chickencare_ui')))
             ?? $this->validVersion(config('app.ui_version'))
-            ?? 'v1';
+            ?? 'v2';
     }
 
     private function validVersion(mixed $version): ?string

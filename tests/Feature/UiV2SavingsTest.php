@@ -53,7 +53,10 @@ class UiV2SavingsTest extends TestCase
 
         foreach (['gone', 'given', 'eaten', 'saw', 'saved', 'raised'] as $card) {
             $response->assertSee(__('savings.lifetime.cards.'.$card.'.title'))
-                ->assertSee(__('savings.lifetime.cards.'.$card.'.label'));
+                ->assertSee(__('savings.lifetime.cards.'.$card.'.label'))
+                ->assertSee('images/v2/lifetime-'.$card.'.webp', false);
+
+            $this->assertFileExists(public_path('images/v2/lifetime-'.$card.'.webp'));
         }
     }
 

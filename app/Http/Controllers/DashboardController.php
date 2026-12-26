@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\UseUiVersion;
 use App\Services\DashboardService;
 use App\Services\SetupProgressService;
 use App\Traits\HandlesHtmx;
@@ -14,13 +15,19 @@ class DashboardController extends Controller
 {
     use HandlesHtmx;
 
-    public function index(Request $request, DashboardService $dashboardService, SetupProgressService $setupProgressService): View
+    public function index(Request $request, DashboardService $dashboardService, SetupProgressService $setupProgressService, DashboardV2Controller $dashboardV2): View
     {
         $user = $request->user();
         if ($this->isHtmx($request) && $request->header('HX-Target') === 'dashboard-activity') {
             return view('dashboard.partials.recent-activity', [
                 'recentActivity' => $dashboardService->getRecentActivity($user),
             ]);
+        }
+
+        // Same address, not a redirect: signing in and the installed app both open
+        // /app, and the service worker can't keep a redirected page for offline.
+        if (UseUiVersion::isV2()) {
+            return $dashboardV2->index($request);
         }
 
         $summary = $dashboardService->getSummary($user);

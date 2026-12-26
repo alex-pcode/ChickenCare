@@ -6,7 +6,7 @@
     'options' => [],
     'value' => '',
     'required' => false,
-    'placeholder' => '-- Select --',
+    'placeholder' => __('ui_v2.flock.select'),
 ])
 
 @php
