@@ -48,6 +48,7 @@
         $fpRoute = request()->route()?->getName() ?? '';
         $fpVariant = match (true) {
             $fpRoute === 'app.dashboard' => 'dashboard',
+            in_array($fpRoute, ['app.dashboard.v2', 'app.eggs.v2'], true) => 'dashboard-v2',
             str_starts_with($fpRoute, 'app.eggs') => 'eggs',
             str_starts_with($fpRoute, 'app.account') => 'account',
             str_starts_with($fpRoute, 'app.flock') => 'flock',
@@ -67,7 +68,7 @@
             <x-layout.navbar :title="$__env->yieldContent('title', __('dashboard.page.title'))" />
             <x-ui.flash />
             <x-ui.pwa-banner />
-            <div class="app-layout__content has-loading-skeleton{{ request()->routeIs('app.dashboard') ? '' : ' app-layout__content--narrow' }}" id="main-content" data-loading-skeleton="page-shell">
+            <div class="app-layout__content has-loading-skeleton{{ request()->routeIs('app.dashboard', 'app.dashboard.v2', 'app.eggs.v2') ? '' : ' app-layout__content--narrow' }}" id="main-content" data-loading-skeleton="page-shell">
                 @yield('content')
             </div>
         </main>

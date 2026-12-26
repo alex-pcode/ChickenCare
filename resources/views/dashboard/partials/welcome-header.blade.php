@@ -1,4 +1,5 @@
 @php($skel = $skel ?? false)
+@php($playWelcomeAnimation = $playWelcomeAnimation ?? false)
 
 <div class="dashboard-hero">
     @if (! $skel)
@@ -10,11 +11,38 @@
         @if ($skel)
             <x-ui.skel block="block" style="width:100%;height:14rem;border-radius:1rem;" />
         @else
+            {{-- The waving WebP plays once per load. To avoid replaying it on every
+                 dashboard visit, default to the animated source but synchronously
+                 downgrade to a static last-frame poster unless this is the first
+                 view after login ($playWelcomeAnimation) or the client cooldown has
+                 elapsed. The inline script runs during parse, before the animation
+                 starts, so a downgrade shows no wave. --}}
             <img
+                id="dashboard-welcome-image"
                 src="/images/cute-chicken-waving-.webp"
+                data-still-src="/images/cute-chicken-waving-still.webp"
+                data-play-welcome="{{ $playWelcomeAnimation ? '1' : '0' }}"
                 alt="{{ __('dashboard.welcome.heading', ['name' => $displayName]) }}"
                 class="dashboard-hero__image dashboard-hero__image--animated"
             >
+            <script>
+                (function () {
+                    var img = document.getElementById('dashboard-welcome-image');
+                    if (!img) { return; }
+                    var COOLDOWN_MS = 6 * 60 * 60 * 1000; // replay at most every 6h for long-lived sessions
+                    var KEY = 'dashboardWelcomeShownAt';
+                    var forcePlay = img.dataset.playWelcome === '1';
+                    var last = 0;
+                    try { last = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch (e) {}
+                    var cooldownElapsed = (Date.now() - last) > COOLDOWN_MS;
+                    if (forcePlay || cooldownElapsed) {
+                        try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+                        // leave the animated src in place so it plays from the first frame
+                    } else {
+                        img.src = img.dataset.stillSrc;
+                    }
+                })();
+            </script>
         @endif
     </div>
 

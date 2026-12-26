@@ -5,8 +5,10 @@ use App\Http\Controllers\BatchEventController;
 use App\Http\Controllers\CrmController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DashboardV2Controller;
 use App\Http\Controllers\DeathRecordController;
 use App\Http\Controllers\EggEntryController;
+use App\Http\Controllers\EggsV2Controller;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\FeedInventoryController;
 use App\Http\Controllers\FlockBatchController;
@@ -22,6 +24,7 @@ use App\Http\Controllers\ViabilityController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('landing');
+Route::get('/v2', [LandingController::class, 'v2'])->name('landing.v2');
 Route::get('/costs', [LandingController::class, 'costs'])->name('costs');
 Route::get('/privacy', [LandingController::class, 'privacy'])->name('privacy');
 Route::view('/offline', 'app.offline')->name('offline');
@@ -34,6 +37,9 @@ require __DIR__.'/auth.php';
 Route::middleware(['auth'])->prefix('app')->name('app.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/__skeleton', [DashboardController::class, 'skeleton'])->name('skeleton.dashboard');
+
+    Route::get('/v2', [DashboardV2Controller::class, 'index'])->name('dashboard.v2');
+    Route::post('/v2/eggs', [DashboardV2Controller::class, 'storeEggs'])->name('dashboard.v2.eggs');
 
     Route::get('eggs/__skeleton', [EggEntryController::class, 'skeleton'])->name('skeleton.eggs');
     Route::get('account/__skeleton', [AccountController::class, 'skeleton'])->name('skeleton.account');
@@ -52,6 +58,13 @@ Route::middleware(['auth'])->prefix('app')->name('app.')->group(function () {
     Route::get('/components', function () {
         return view('app.components-showcase');
     })->name('components');
+
+    Route::get('eggs/v2', [EggsV2Controller::class, 'index'])->name('eggs.v2');
+    Route::post('eggs/v2/day', [EggsV2Controller::class, 'storeDay'])->name('eggs.v2.day');
+    Route::post('eggs/v2/fill', [EggsV2Controller::class, 'fill'])->name('eggs.v2.fill');
+    Route::post('eggs/v2/groups', [EggsV2Controller::class, 'storeGroup'])->name('eggs.v2.groups.store');
+    Route::put('eggs/v2/groups/{egg}', [EggsV2Controller::class, 'updateGroup'])->name('eggs.v2.groups.update');
+    Route::delete('eggs/v2/groups/{egg}', [EggsV2Controller::class, 'destroyGroup'])->name('eggs.v2.groups.destroy');
 
     Route::get('eggs/backfill-form', [EggEntryController::class, 'backfillForm'])->name('eggs.backfill-form');
     Route::post('eggs/backfill', [EggEntryController::class, 'backfill'])->name('eggs.backfill');

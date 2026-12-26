@@ -451,6 +451,12 @@
   background-color: $glass-bg;
   border-bottom: 1px solid rgba($color-neutral-200, 0.6);
   min-height: 56px;
+  // `view-transition-name` (set below) makes the navbar a stacking context,
+  // trapping the user-menu dropdown inside it. Without an explicit z-index the
+  // whole navbar paints beneath the positioned page content, hiding the open
+  // dropdown. Sit above content/cards but below the mobile sidebar overlay (99).
+  position: relative;
+  z-index: 50;
 
   &__toggle {
     display: none;

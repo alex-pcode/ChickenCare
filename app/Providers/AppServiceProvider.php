@@ -2,8 +2,11 @@
 
 namespace App\Providers;
 
+use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -27,6 +30,12 @@ class AppServiceProvider extends ServiceProvider
             return $this->hasHeader('HX-Request');
         });
 
-        \Illuminate\Support\Facades\Blade::directive('usd', fn ($expr) => "<?php echo \\App\\Support\\Money::usd($expr); ?>");
+        Blade::directive('usd', fn ($expr) => "<?php echo \\App\\Support\\Money::usd($expr); ?>");
+
+        // Flag each fresh login so the dashboard plays its welcome animation once.
+        // Consumed (pulled) on the first dashboard render after login.
+        Event::listen(Login::class, function (Login $event): void {
+            session()->put('play_welcome_animation', true);
+        });
     }
 }

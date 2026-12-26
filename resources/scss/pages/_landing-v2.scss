@@ -1,0 +1,1350 @@
+@use '../variables' as *;
+@use '../mixins' as *;
+
+// ==========================================================================
+// Homepage v2. Self-contained: everything lives under .lv2 / .lv2-*
+// Palette comes from the brand violet plus the mascot (yolk, comb, shell).
+// ==========================================================================
+
+$violet: $color-indigo-600;
+$violet-deep: #3f36cf;
+$plum: $color-indigo-darkest;
+$ink: #1a1440;
+$yolk: #ffc83d;
+$yolk-text: #ffd977; // small yellow text on violet, 4.5:1 or better
+$stamp: #a82513;
+$spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+$settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+.lv2 {
+    --paper: #f7f6ff;
+    --text: #{$ink};
+    --muted: #575078;
+    --card: #ffffff;
+    --tint: #e8e5ff;
+    --link: #{$violet};
+    --sunny: #{$yolk};
+    --sunny-text: #{$ink};
+
+    background: var(--paper);
+    color: var(--text);
+    font-size: 1.125rem;
+    line-height: 1.55;
+    // clip, not hidden: hidden would break the sticky nav
+    overflow-x: clip;
+
+    .dark & {
+        --paper: #120e2b;
+        --text: #f1efff;
+        --muted: #b6b0d8;
+        --card: #1e1844;
+        --tint: #261f57;
+        --link: #a5a0ff;
+        --sunny: #2a2160;
+        --sunny-text: #f1efff;
+    }
+
+    h1, h2, h3 {
+        font-weight: $font-weight-bold;
+        line-height: 1.04;
+        letter-spacing: -0.03em;
+        text-wrap: balance;
+    }
+
+    h3 {
+        font-size: 1.625rem;
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+    }
+
+    p { text-wrap: pretty; }
+
+    a:hover { text-decoration: none; }
+
+    section[id] { scroll-margin-top: 4.5rem; }
+
+    :focus-visible {
+        outline: 3px solid $yolk;
+        outline-offset: 3px;
+    }
+}
+
+.lv2-wrap {
+    width: min(100% - 2.5rem, 77.5rem);
+    margin-inline: auto;
+}
+
+.lv2-title {
+    font-size: clamp(2.25rem, 5.4vw, 4.25rem);
+}
+
+.lv2-lead {
+    max-width: 38rem;
+    margin-top: 1rem;
+    font-size: 1.25rem;
+}
+
+// ---------- Buttons ----------
+
+.lv2 .lv2-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.5rem;
+    padding: 0.75rem 1.75rem;
+    border: 0;
+    border-radius: $radius-pill;
+    background: $yolk;
+    color: $ink;
+    font-size: 1.125rem;
+    font-weight: $font-weight-bold;
+    line-height: 1.2;
+    text-align: center;
+    box-shadow: 0 4px 0 #c98a00;
+    transition: transform 140ms $settle, box-shadow 140ms $settle;
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 0 #c98a00;
+    }
+
+    &:active {
+        transform: translateY(4px);
+        box-shadow: 0 0 0 #c98a00;
+    }
+
+    &--small {
+        min-height: 2.75rem;
+        padding: 0.5rem 1.25rem;
+        font-size: 1rem;
+        box-shadow: none;
+
+        &:hover, &:active { box-shadow: none; }
+    }
+
+    &--ink {
+        background: $ink;
+        color: #fff;
+        box-shadow: 0 4px 0 #00000055;
+
+        &:hover { box-shadow: 0 6px 0 #00000055; }
+        &:active { box-shadow: none; }
+
+        .dark & {
+            background: $yolk;
+            color: $ink;
+        }
+    }
+
+    &--ghost {
+        background: transparent;
+        color: var(--text);
+        box-shadow: inset 0 0 0 2px currentColor;
+
+        &:hover, &:active { box-shadow: inset 0 0 0 2px currentColor; }
+    }
+}
+
+// ---------- Nav ----------
+
+.lv2-nav {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: $violet;
+    color: #fff;
+
+    // .lv2 prefix: outranks the global `.dark a` tint
+    .lv2 & a { color: inherit; }
+
+    &__inner {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        width: min(100% - 2.5rem, 77.5rem);
+        min-height: 4.5rem;
+        margin-inline: auto;
+    }
+
+    .lv2 & a.lv2-btn { color: $ink; white-space: nowrap; }
+
+    &__links {
+        display: flex;
+        gap: 2rem;
+        margin-left: auto;
+        margin-right: 1rem;
+        font-size: 1rem;
+        font-weight: $font-weight-medium;
+
+        a {
+            padding-block: 0.625rem;
+            box-shadow: inset 0 0 0 $yolk;
+            transition: box-shadow 160ms $settle;
+
+            &:hover { box-shadow: inset 0 -3px 0 $yolk; }
+        }
+    }
+
+    &__toggle {
+        display: none;
+        place-items: center;
+        flex: none;
+        width: 2.75rem;
+        height: 2.75rem;
+        border: 0;
+        background: none;
+        color: inherit;
+    }
+}
+
+.lv2 .lv2-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #fff;
+    font-size: 1.375rem;
+    font-weight: $font-weight-bold;
+    letter-spacing: -0.02em;
+
+    &__tile {
+        display: block;
+        width: 2.75rem;
+        height: 2.75rem;
+        overflow: hidden;
+        border-radius: $radius-lg;
+        background: $yolk;
+
+        img { display: block; width: 4.25rem; max-width: none; height: auto; margin-top: -0.25rem; }
+    }
+}
+
+// ---------- The egg ----------
+
+.lv2-egg {
+    --shell: #f3c79c;
+    --shell-lit: #ffe9d2;
+    --shell-dark: #cf8f5c;
+
+    aspect-ratio: 0.79;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background:
+        radial-gradient(circle at 34% 24%, #ffffffb0 0, #ffffff00 22%),
+        radial-gradient(circle at 38% 34%, var(--shell-lit) 0, var(--shell) 48%, var(--shell-dark) 100%);
+
+    &--brown { --shell: #d99363; --shell-lit: #f4c39b; --shell-dark: #a65f35; }
+    &--pale { --shell: #f4e9da; --shell-lit: #fffaf2; --shell-dark: #cbb596; }
+    &--blue { --shell: #b9d6d3; --shell-lit: #e4f4f1; --shell-dark: #7faaa8; }
+    &--gold { --shell: #ffc83d; --shell-lit: #ffe9a6; --shell-dark: #d98f00; }
+}
+
+// Red ink, like the producer code printed on a shop egg
+.lv2-stamp {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: $stamp;
+    line-height: 1;
+    transform: rotate(-7deg);
+
+    strong {
+        font-weight: $font-weight-bold;
+        letter-spacing: -0.05em;
+        font-variant-numeric: lining-nums;
+    }
+
+    &__label {
+        font-weight: $font-weight-semibold;
+    }
+}
+
+// ---------- Hero ----------
+
+.lv2-hero {
+    padding: 2.25rem max(1.25rem, 50% - 38.75rem) 4.5rem;
+    overflow: hidden;
+    background: $violet;
+    color: #fff;
+
+    &__copy {
+        display: grid;
+        grid-template-columns: auto minmax(0, 23rem);
+        align-items: end;
+        justify-content: space-between;
+        gap: 1.5rem 3rem;
+    }
+
+    h1 { font-size: clamp(2.75rem, min(5.4vw, 10.5svh), 5rem); }
+
+    &__lead { font-size: 1.375rem; line-height: 1.4; }
+
+    &__cta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem 1.25rem;
+        margin-top: 1.25rem;
+        font-size: 1rem;
+        color: #dcd9ff;
+
+        .lv2-btn { padding-inline: 2.25rem; font-size: 1.25rem; }
+    }
+}
+
+// The dashboard is the perch, the phone stands in front of it
+.lv2-app {
+    position: relative;
+    margin-top: 6.75rem;
+
+    &__window {
+        position: relative;
+        animation: lv2-rise 700ms $settle both;
+    }
+
+    &__screen {
+        display: block;
+        width: 100%;
+        border: 0.5rem solid $plum;
+        border-radius: 1.5rem;
+        background: #fff;
+        box-shadow: 0 2.5rem 4rem -1.5rem #1a1440b3;
+    }
+
+    &__hens {
+        position: absolute;
+        left: 4%;
+        bottom: calc(100% - 3px);
+        display: flex;
+        gap: 1.25rem;
+
+        img {
+            width: auto;
+            height: 5.25rem;
+            animation: lv2-hop 460ms $spring both;
+
+            &:nth-child(1) { animation-delay: 620ms; }
+            &:nth-child(2) { animation-delay: 740ms; }
+            &:nth-child(3) { animation-delay: 860ms; }
+        }
+    }
+
+    &__phone {
+        position: absolute;
+        right: 3%;
+        bottom: -2rem;
+        width: 21.5%;
+        overflow: hidden;
+        border: 0.5rem solid $ink;
+        border-radius: 2rem;
+        background: #fff;
+        box-shadow: 0 2rem 3rem -1rem #1a1440cc;
+        animation: lv2-rise 700ms 180ms $settle both;
+
+        img { display: block; width: 100%; }
+    }
+}
+
+@keyframes lv2-rise {
+    from { transform: translateY(4rem); opacity: 0; }
+}
+
+@keyframes lv2-hop {
+    from { transform: translateY(-4rem); opacity: 0; }
+}
+
+.lv2-underline {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+    color: $yolk;
+
+    svg {
+        position: absolute;
+        left: 0;
+        bottom: -0.16em;
+        width: 100%;
+        height: 0.17em;
+    }
+}
+
+// ---------- Calculator ----------
+
+.lv2-calc {
+    display: flex;
+    flex-direction: column;
+    background: $violet;
+    color: #fff;
+
+    &__main {
+        flex: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        align-items: center;
+        gap: 2rem;
+        width: min(100% - 2.5rem, 77.5rem);
+        margin-inline: auto;
+        padding-block: 3rem 1rem;
+    }
+
+    h2 { font-size: clamp(2.5rem, min(5.4vw, 9svh), 4.75rem); }
+
+    &__lead { margin-top: 1rem; font-size: 1.25rem; color: #dcd9ff; }
+
+    &__stage {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        justify-self: center;
+        width: min(100%, 27rem, 50svh);
+    }
+
+    &__egg {
+        display: grid;
+        place-items: center;
+        width: 72%;
+        justify-self: end;
+        box-shadow: 0 2.5rem 2rem -1.75rem #1a144099;
+
+        .lv2-stamp {
+            opacity: 0;
+
+            strong { font-size: clamp(3.5rem, min(7vw, 10.6svh), 6rem); }
+            &__label { font-size: 1.25rem; }
+        }
+    }
+
+    &__mascot {
+        position: absolute;
+        z-index: 1;
+        left: 0;
+        bottom: 3.75rem;
+        width: 37%;
+        height: 58%;
+
+        img {
+            position: absolute;
+            // right-aligned, so wider poses never cover the price
+            inset: auto 0 0 auto;
+            width: auto;
+            max-width: none;
+            height: 100%;
+            opacity: 0;
+            transform: translateY(8%) scale(0.94);
+            transform-origin: 50% 100%;
+            transition: opacity 120ms linear, transform 320ms $spring;
+
+            &.is-on { opacity: 1; transform: none; }
+            &:first-child { height: 80%; }
+        }
+    }
+
+    &__verdict {
+        width: max-content;
+        max-width: min(27rem, 100vw - 2.5rem);
+        min-height: 1.5em;
+        margin-top: 1.5rem;
+        font-size: 1.25rem;
+        font-weight: $font-weight-semibold;
+        text-align: center;
+    }
+}
+
+.lv2-sentence {
+    max-width: 36rem;
+    margin-top: 1.75rem;
+    font-size: clamp(1.25rem, 2vw, 1.625rem);
+    font-weight: $font-weight-medium;
+    line-height: 1.6;
+
+    select {
+        appearance: none;
+        max-width: 100%;
+        field-sizing: content;
+        padding: 0 1.1em 0 0;
+        border: 0;
+        border-bottom: 3px solid $yolk;
+        border-radius: 0;
+        background: no-repeat right 0.1em center / 0.65em url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23ffc83d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6.5l4.5-5'/%3E%3C/svg%3E");
+        color: $yolk-text;
+        font-weight: $font-weight-semibold;
+        line-height: 1.35;
+        cursor: pointer;
+    }
+
+    option {
+        background: #fff;
+        color: $ink;
+    }
+}
+
+// ---------- Perch: a range input dressed as a roost ----------
+
+.lv2-perch {
+    --thumb: 3.5rem;
+
+    padding-bottom: 1.25rem;
+
+    &__track {
+        position: relative;
+        width: min(100% - 2.5rem, 77.5rem);
+        margin-inline: auto;
+    }
+
+    &__hens {
+        position: relative;
+        height: clamp(4.5rem, 14svh, 7.5rem);
+
+        img {
+            position: absolute;
+            bottom: -2px;
+            left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--i) / 11);
+            width: auto;
+            max-width: none;
+            height: 100%;
+            opacity: 0;
+            transform: translate(-50%, -70%) scaleX(var(--flip, 1));
+            transition: transform 420ms $spring, opacity 120ms linear;
+
+            &.is-flipped { --flip: -1; }
+
+            &.is-on {
+                opacity: 1;
+                transform: translate(-50%, 0) scaleX(var(--flip, 1));
+            }
+        }
+    }
+
+    // The beam runs off both edges of the screen
+    &__beam {
+        width: 100vw;
+        height: 1.75rem;
+        margin-left: calc(50% - 50vw);
+        background: linear-gradient(#c9824f 0 22%, #a2592f 22% 82%, #7c3f1e 82%);
+    }
+
+    input {
+        position: absolute;
+        inset: auto 0 0;
+        appearance: none;
+        width: 100%;
+        height: 1.75rem;
+        margin: 0;
+        background: none;
+        cursor: grab;
+        touch-action: pan-y;
+
+        &:active { cursor: grabbing; }
+        &:focus-visible { outline-offset: 0.75rem; border-radius: 1rem; }
+
+        @mixin thumb {
+            box-sizing: border-box;
+            width: var(--thumb);
+            height: 4.25rem;
+            border: 0;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            background:
+                radial-gradient(circle at 34% 24%, #ffffffd0 0, #ffffff00 24%),
+                radial-gradient(circle at 38% 34%, #ffe9a6 0, $yolk 50%, #d98f00 100%);
+            box-shadow: 0 0 0 4px $violet, 0 0 0 7px #fff;
+        }
+
+        &::-webkit-slider-thumb { appearance: none; @include thumb; }
+        &::-moz-range-thumb { @include thumb; }
+    }
+
+    &__foot {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0.5rem 2rem;
+        width: min(100% - 2.5rem, 77.5rem);
+        margin: 2rem auto 0;
+        font-size: 1rem;
+        color: #dcd9ff;
+
+        .lv2 & a {
+            color: #fff;
+            text-decoration: underline;
+            text-underline-offset: 0.2em;
+        }
+    }
+
+    &__hint {
+        position: absolute;
+        bottom: 2.5rem;
+        left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--i) / 11 + 2.75rem);
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        color: $yolk-text;
+        font-size: 1.125rem;
+        font-weight: $font-weight-semibold;
+        line-height: 1.2;
+        transition: opacity 160ms linear;
+
+        &.is-done { opacity: 0; }
+
+        svg { flex: none; width: 2.5rem; margin-top: 0.375rem; }
+    }
+}
+
+// Entrance: the egg rolls in, then gets stamped
+.lv2-calc.is-ready {
+    .lv2-calc__egg { animation: lv2-roll 900ms $settle both; }
+    .lv2-stamp { animation: lv2-stamp 260ms 820ms $settle both; }
+    .lv2-perch__hens img { transition-delay: calc(var(--i) * 28ms); }
+}
+
+@keyframes lv2-roll {
+    from { transform: translateX(60vw) rotate(300deg); }
+    70% { transform: translateX(-2%) rotate(-9deg); }
+    to { transform: none; }
+}
+
+@keyframes lv2-stamp {
+    from { opacity: 0; transform: rotate(-7deg) scale(1.7); }
+    to { opacity: 1; transform: rotate(-7deg) scale(1); }
+}
+
+// ---------- Problems ----------
+
+.lv2-problems {
+    padding-block: clamp(3.5rem, 5vw, 4.5rem) clamp(4rem, 6vw, 5.5rem);
+
+    .lv2-lead { max-width: none; color: var(--muted); }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        // picture, problem, detail, answer: shared rows, so all three line up
+        grid-template-rows: repeat(4, auto);
+        column-gap: 2rem;
+        margin-top: 2.5rem;
+    }
+}
+
+.lv2-problem {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+
+    &__stage {
+        display: flex;
+        align-items: end;
+        justify-content: center;
+        height: 15rem;
+        overflow: hidden;
+        border-radius: 1.75rem;
+        background: var(--tint);
+
+        img { width: auto; height: 87%; margin-bottom: -0.25rem; }
+
+        &--blue { background: #cfe3f7; .dark & { background: #20406a; } }
+        &--green { background: #dcefd3; .dark & { background: #1f3b2b; } }
+    }
+
+    h3 { margin-top: 1.75rem; }
+
+    &__text { margin-top: 0.625rem; color: var(--muted); }
+}
+
+.lv2-fix {
+    position: relative;
+    margin-top: 1.25rem;
+    padding: 1.25rem 0 0 2.125rem;
+    border-top: 2px solid var(--tint);
+    font-weight: $font-weight-semibold;
+    line-height: 1.45;
+
+    // same egg marker as the plan features
+    &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 1.4rem;
+        width: 1.05rem;
+        height: 1.33rem;
+        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        background: $yolk;
+    }
+}
+
+.lv2-sums {
+    align-items: center;
+    justify-content: space-evenly;
+    padding-inline: 1rem;
+
+    p { display: grid; grid-template-rows: 3rem auto; gap: 0.5rem; }
+
+    span {
+        align-self: end;
+        max-width: 8.5rem;
+        font-size: 1.0625rem;
+        font-weight: $font-weight-medium;
+        line-height: 1.35;
+    }
+
+    s, strong {
+        justify-self: start;
+        font-size: clamp(4.25rem, 6vw, 5.375rem);
+        font-weight: $font-weight-bold;
+        line-height: 1;
+        letter-spacing: -0.06em;
+    }
+
+    s {
+        position: relative;
+        color: color-mix(in srgb, var(--text) 42%, var(--tint));
+        text-decoration: none;
+    }
+
+    svg {
+        position: absolute;
+        inset: 18% auto auto -6%;
+        width: 112%;
+        height: 68%;
+        color: $color-error;
+
+        .dark & { color: #ff6b5b; }
+    }
+
+    path {
+        stroke-dasharray: 1;
+        transition: stroke-dashoffset 620ms 250ms $settle;
+    }
+
+    &:not(.is-seen) path { stroke-dashoffset: 1; }
+
+    strong { color: var(--link); }
+}
+
+// ---------- Daily count ----------
+
+.lv2-daily {
+    padding-block: clamp(4rem, 8vw, 6.5rem);
+    background: var(--sunny);
+    color: var(--sunny-text);
+
+    &__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        align-items: center;
+        gap: 3rem 4.5rem;
+    }
+
+    &__copy {
+        h2 { font-size: clamp(2.25rem, 4.6vw, 3.75rem); }
+        > p { margin-top: 1rem; max-width: 27rem; font-size: 1.25rem; }
+    }
+
+    &__log {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem 2rem;
+        margin-top: 2rem;
+
+        p {
+            display: flex;
+            align-items: baseline;
+            gap: 0.75rem;
+            min-width: 11.5rem;
+        }
+
+        strong {
+            font-size: 4.5rem;
+            line-height: 1;
+            letter-spacing: -0.05em;
+            font-variant-numeric: lining-nums tabular-nums;
+        }
+    }
+}
+
+.lv2-week {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.5rem;
+    max-width: 27rem;
+    margin-top: 2rem;
+
+    &__day {
+        display: grid;
+        grid-template-rows: 6.5rem auto;
+        position: relative;
+        text-align: center;
+        font-size: 1rem;
+        font-weight: $font-weight-semibold;
+
+        i {
+            align-self: end;
+            grid-row: 1;
+            height: calc(var(--h) * 6.5rem);
+            min-height: 0.25rem;
+            border-radius: $radius-base $radius-base 0.125rem 0.125rem;
+            background: color-mix(in srgb, currentColor 26%, transparent);
+            transition: height 420ms $spring;
+        }
+
+        span { grid-row: 2; padding-top: 0.375rem; }
+        b { font-size: 0.875rem; }
+
+        &--today i { background: $violet; .dark & { background: $yolk; } }
+    }
+}
+
+.lv2-carton {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(0.5rem, 1.2vw, 0.875rem);
+    padding: clamp(0.875rem, 2vw, 1.5rem);
+    border-radius: 2.25rem;
+    background: #8d86b8;
+    box-shadow: inset 0 -0.75rem 0 #736ca0, 0 1.75rem 2.5rem -1.5rem #1a144080;
+
+    &__well {
+        position: relative;
+        display: grid;
+        place-items: center;
+        aspect-ratio: 0.95;
+        border: 0;
+        border-radius: 42%;
+        background: radial-gradient(circle at 50% 38%, #4c4575 0, #655e92 62%, #7a73a6 100%);
+
+        &:hover .lv2-egg:not(.is-in) { opacity: 0.35; transform: none; }
+    }
+
+    .lv2-egg {
+        width: 66%;
+        opacity: 0;
+        transform: translateY(-55%) rotate(-14deg);
+        transition: transform 340ms $spring, opacity 120ms linear;
+
+        &.is-in { opacity: 1; transform: none; }
+    }
+}
+
+// ---------- Features ----------
+
+.lv2-features { padding-block: clamp(4rem, 9vw, 7.5rem); }
+
+.lv2-bento {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 1.25rem;
+    margin-top: 2.5rem;
+}
+
+.lv2-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.75rem;
+    overflow: hidden;
+    padding: clamp(1.5rem, 2.6vw, 2.25rem);
+    border-radius: 1.75rem;
+    background: var(--card);
+
+    &__copy p { margin-top: 0.625rem; max-width: 30rem; color: var(--muted); }
+
+    &--savings {
+        grid-column: 1 / -1;
+        background: $plum;
+        color: #fff;
+
+        .lv2-card__copy {
+            display: grid;
+            grid-template-columns: auto minmax(0, 32rem);
+            align-items: end;
+            justify-content: space-between;
+            gap: 0.75rem 3rem;
+
+            h3 { font-size: clamp(2rem, 3.6vw, 3rem); }
+            p { margin: 0; color: #cfcaf5; }
+        }
+    }
+
+    &--expenses { grid-column: span 6; background: var(--tint); }
+
+    &--flock {
+        grid-column: span 6;
+
+        background: #dcefd3;
+
+        .dark & { background: #1f3b2b; }
+
+        .lv2-card__copy { padding-right: 47%; }
+    }
+
+    &__coop {
+        position: absolute;
+        top: 1rem;
+        right: 0.75rem;
+        width: 47%;
+    }
+
+    &--feed { grid-column: span 7; }
+    &--sales { grid-column: span 5; background: var(--tint); }
+}
+
+.lv2-shot {
+    display: block;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: $radius-xl;
+    background: #fff;
+    cursor: zoom-in;
+    transition: transform 240ms $settle;
+
+    &:hover { transform: scale(1.015); }
+
+    img { display: block; width: 100%; }
+
+    &--tiles { border-radius: 0; background: none; }
+}
+
+.lv2-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+
+    &--three { grid-template-columns: repeat(3, 1fr); }
+    &--four { grid-template-columns: repeat(4, 1fr); }
+
+    img { border-radius: $radius-lg; }
+}
+
+// ---------- Lists with egg bullets ----------
+
+.lv2-eggs {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+
+    li {
+        position: relative;
+        padding-left: 1.625rem;
+
+        &::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.42em;
+            width: 0.72rem;
+            height: 0.92rem;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            background: $yolk;
+        }
+    }
+}
+
+// ---------- Who it's for ----------
+
+.lv2-keepers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    // heading, intro, list, picture: shared rows, so both sides line up
+    grid-template-rows: repeat(4, auto);
+}
+
+.lv2-keeper {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 33rem);
+    justify-content: center;
+    row-gap: 0;
+    padding: clamp(3rem, 5vw, 4.5rem) clamp(1.25rem, 4vw, 4rem) 0;
+    overflow: hidden;
+
+    h2 { font-size: clamp(2rem, 3.4vw, 2.875rem); }
+    p { margin-top: 0.875rem; font-size: 1.25rem; }
+
+    .lv2-eggs {
+        gap: 0.625rem;
+        margin-top: 1.5rem;
+        font-size: 1.1875rem;
+        font-weight: $font-weight-medium;
+    }
+
+    img {
+        justify-self: center;
+        width: auto;
+        height: clamp(16rem, 26vw, 23rem);
+        margin: 2.5rem 0 -0.5rem;
+    }
+
+    &--family {
+        background: #cfe3f7;
+        color: $ink;
+
+        // yellow is too faint on pale blue
+        li::before { background: $violet; }
+    }
+
+    &--business { background: $color-primary-dark; color: #fff; }
+
+    .dark &--family {
+        background: #20406a;
+        color: #fff;
+
+        li::before { background: $yolk; }
+    }
+}
+
+// ---------- Reviews ----------
+
+.lv2-reviews {
+    padding-block: clamp(4rem, 9vw, 7.5rem) clamp(3rem, 6vw, 5rem);
+
+    .lv2-lead { color: var(--muted); }
+
+    &__row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+        margin-top: 3rem;
+    }
+}
+
+.lv2-review {
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    justify-items: center;
+    text-align: center;
+
+    blockquote {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 100%;
+        padding: 1.75rem;
+        border-radius: 1.75rem;
+        background: var(--tint);
+        font-size: 1.25rem;
+        font-weight: $font-weight-semibold;
+        line-height: 1.35;
+        text-wrap: balance;
+
+        &::after {
+            content: '';
+            position: absolute;
+            top: calc(100% - 1px);
+            left: 50%;
+            width: 2rem;
+            height: 1.375rem;
+            background: inherit;
+            clip-path: polygon(0 0, 100% 0, 30% 100%);
+        }
+    }
+
+    img { width: auto; height: 14rem; margin-top: 2rem; }
+
+    figcaption {
+        margin-top: 1rem;
+        font-size: 1rem;
+        color: var(--muted);
+
+        strong { display: block; color: var(--text); font-size: 1.25rem; }
+    }
+}
+
+// ---------- Pricing ----------
+
+.lv2-pricing {
+    padding-block: clamp(3rem, 6vw, 5rem) clamp(4rem, 9vw, 7.5rem);
+
+    .lv2-lead { color: var(--muted); }
+}
+
+.lv2-plans {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    margin-top: 2rem;
+}
+
+// Eggs grow with the plan and sit on the cards' top edge
+.lv2-plan {
+    --size: 9rem;
+
+    display: grid;
+    grid-template-rows: 15.5rem auto 1fr auto auto;
+
+    position: relative;
+    padding: 0 1.75rem 1.75rem;
+
+    // the card itself starts under the egg
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 14.75rem 0 0;
+        z-index: 0;
+        border-radius: 1.75rem;
+        background: var(--card);
+    }
+
+    > * { position: relative; }
+
+    &:nth-child(2) { --size: 11.25rem; }
+
+    &--lifetime {
+        --size: 13.5rem;
+        --card: #{$violet};
+        --text: #fff;
+        --muted: #dcd9ff;
+
+        color: #fff;
+
+        .dark & { --card: #{$violet}; --text: #fff; --muted: #dcd9ff; }
+    }
+
+    &__egg {
+        display: grid;
+        place-items: center;
+        align-self: end;
+        justify-self: center;
+        width: calc(var(--size) * 0.79);
+
+        .lv2-stamp strong { font-size: calc(var(--size) * 0.27); }
+        .lv2-stamp__label { margin-top: 0.2em; font-size: 1.0625rem; }
+    }
+
+    h3 { margin-top: 1.5rem; font-size: 1.875rem; }
+
+    .lv2-eggs { margin-block: 1rem 1.75rem; }
+
+    &__note { margin-top: 0.875rem; font-size: 1rem; text-align: center; color: var(--muted); }
+}
+
+// ---------- Closing ----------
+
+.lv2-closing {
+    padding-top: clamp(4rem, 9vw, 7rem);
+    background: $violet;
+    color: #fff;
+    text-align: center;
+
+    h2 { font-size: clamp(3.5rem, 12vw, 10rem); letter-spacing: -0.05em; }
+
+    p {
+        max-width: 40rem;
+        margin: 2.75rem auto 2.25rem;
+        font-size: 1.25rem;
+
+        strong { color: $yolk; }
+    }
+
+    &__flock {
+        display: flex;
+        justify-content: center;
+        gap: clamp(0.25rem, 3vw, 3rem);
+        margin-top: 3.5rem;
+        border-bottom: 1.5rem solid #a2592f;
+
+        img {
+            width: auto;
+            height: clamp(4rem, 11vw, 9rem);
+            margin-bottom: -2px;
+
+            &:nth-child(even) { transform: scaleX(-1); }
+        }
+    }
+}
+
+.lv2-footer {
+    background: $plum;
+    color: #cfcaf5;
+    font-size: 1rem;
+
+    &__inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 2rem;
+        width: min(100% - 2.5rem, 77.5rem);
+        margin-inline: auto;
+        padding-block: 1.5rem;
+    }
+
+    nav { display: flex; flex-wrap: wrap; gap: 0 1.75rem; }
+
+    .lv2 & a {
+        padding-block: 0.625rem;
+        color: #fff;
+
+        &:hover { text-decoration: underline; }
+    }
+}
+
+// ---------- Smaller screens ----------
+
+// Short laptops: more app above the fold
+@media (min-width: $breakpoint-mobile) and (max-height: 780px) {
+    .lv2-hero { padding-top: 1rem; }
+    .lv2-app { margin-top: 5rem; }
+    .lv2-app__hens img { height: 4rem; }
+}
+
+@media (max-width: 1023px) {
+    .lv2-card--expenses, .lv2-card--flock, .lv2-card--feed, .lv2-card--sales { grid-column: 1 / -1; }
+    .lv2-card--savings .lv2-card__copy { grid-template-columns: 1fr; }
+
+    // Picture on the left, words on the right
+    .lv2-problems__grid { display: grid; grid-template: none / minmax(0, 1fr); row-gap: 2.5rem; }
+    .lv2-problem {
+        grid-row: auto;
+        grid-template: 1fr auto auto 1fr / minmax(0, 5fr) minmax(0, 6fr);
+        column-gap: 2rem;
+
+        > * { grid-column: 2; }
+        &__stage { grid-area: 1 / 1 / -1 / 2; }
+        h3 { align-self: end; margin-top: 0; }
+    }
+
+    .lv2-hero__copy { grid-template-columns: minmax(0, 1fr); }
+    .lv2-hero h1 { font-size: clamp(2.75rem, 7.6vw, 4.75rem); }
+}
+
+@include mobile {
+    .lv2 { font-size: 1.0625rem; }
+    .lv2 .lv2-brand { gap: 0.5rem; font-size: 1.1875rem; }
+
+    .lv2-nav {
+        &__toggle { display: grid; margin-right: -0.5rem; }
+        &__inner { gap: 0.5rem; min-height: 4rem; }
+        .lv2 & a.lv2-btn { margin-left: auto; padding-inline: 1.125rem; }
+
+        &__links {
+            position: absolute;
+            inset: 100% 0 auto;
+            display: none;
+            flex-direction: column;
+            gap: 0;
+            margin: 0;
+            padding: 0.5rem 1.25rem 1.5rem;
+            background: $violet;
+            font-size: 1.375rem;
+
+            &.is-open { display: flex; }
+        }
+    }
+
+    // One phone, cut off by the section edge
+    .lv2-hero {
+        padding: 1.25rem 1.25rem 0;
+
+        &__copy { grid-template-columns: minmax(0, 1fr); gap: 1.125rem; }
+        h1 { font-size: clamp(2.375rem, 11.4vw, 3.25rem); }
+        &__lead { font-size: 1.1875rem; }
+        &__cta .lv2-btn { width: 100%; }
+    }
+
+    .lv2-app {
+        height: 29rem;
+        margin-top: 5.5rem;
+
+        &__window {
+            position: absolute;
+            inset: 0 auto auto 0;
+            width: 100%;
+            z-index: 1;
+        }
+        &__screen { display: none; }
+        &__hens { left: 50%; translate: -50% 0; gap: 0.75rem; img { height: 4.25rem; } }
+        &__phone { position: relative; inset: auto; width: min(18.5rem, 100%); margin-inline: auto; }
+    }
+
+    .lv2-calc {
+        &__main { grid-template-columns: 1fr; gap: 2rem; padding-block: 3.5rem 1rem; }
+        &__stage { width: 15.5rem; }
+        &__verdict { margin-top: 1rem; font-size: 1.125rem; }
+        &__mascot { bottom: 3rem; }
+    }
+
+    .lv2-perch {
+        --thumb: 3rem;
+
+        &__hens { height: 4.5rem; }
+        &__foot { margin-top: 1.75rem; }
+    }
+
+    .lv2-problems__grid { row-gap: 3rem; }
+    .lv2-problem {
+        grid-template: none / minmax(0, 1fr);
+
+        > *, &__stage { grid-area: auto; }
+        &__stage { height: 14rem; }
+        h3 { margin-top: 1.25rem; }
+    }
+    .lv2-sums s, .lv2-sums strong { font-size: clamp(4rem, 20vw, 5.25rem); }
+
+    .lv2-daily__grid, .lv2-keepers, .lv2-reviews__row, .lv2-plans { grid-template-columns: 1fr; }
+    .lv2-reviews__row { gap: 2rem; }
+
+    // Hen on the left, talking to the right
+    .lv2-review {
+        grid-template: 'hen says' 1fr 'hen name' auto / 6.5rem minmax(0, 1fr);
+        gap: 0.625rem 1.5rem;
+        text-align: left;
+        justify-items: start;
+
+        blockquote {
+            grid-area: says;
+            padding: 1.125rem 1.25rem;
+            font-size: 1.125rem;
+
+            &::after {
+                top: 50%;
+                left: -1.125rem;
+                width: 1.25rem;
+                height: 1.5rem;
+                clip-path: polygon(100% 0, 100% 100%, 0 60%);
+            }
+        }
+
+        img { grid-area: hen; align-self: center; width: 100%; height: auto; margin: 0; }
+        figcaption { grid-area: name; margin: 0; padding-left: 1.25rem; }
+    }
+
+    .lv2-keepers { grid-template-rows: none; }
+    .lv2-keeper { grid-row: auto; grid-template-rows: none; img { height: 15rem; margin-top: 2rem; } }
+    .lv2-card { border-radius: 1.5rem; }
+
+    .lv2-card--flock .lv2-card__copy { padding: 0; }
+
+    .lv2-card__coop {
+        position: static;
+        width: 13rem;
+        margin: -0.25rem auto -0.75rem;
+    }
+
+    .lv2-tiles--four { grid-template-columns: repeat(2, 1fr); }
+
+    .lv2-plan {
+        grid-template-rows: auto;
+        padding-top: 0;
+        &::before { top: calc(var(--size) - 0.75rem); }
+
+        &__egg { height: var(--size); }
+    }
+}
+
+@media (max-width: 350px) {
+    .lv2-brand > span:last-child { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lv2 *, .lv2 *::before, .lv2 *::after {
+        animation-duration: 1ms !important;
+        animation-delay: 0ms !important;
+        transition-duration: 1ms !important;
+        transition-delay: 0ms !important;
+    }
+}

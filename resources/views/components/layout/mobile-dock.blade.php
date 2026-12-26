@@ -1,6 +1,6 @@
 @php
     $primaryLinks = [
-        ['route' => 'app.dashboard', 'pattern' => 'app.dashboard', 'label' => __('navigation.menu.dashboard'), 'emoji' => '🏠'],
+        ['route' => 'app.dashboard', 'pattern' => ['app.dashboard', 'app.dashboard.v2'], 'label' => __('navigation.menu.dashboard'), 'emoji' => '🏠'],
         ['route' => 'app.eggs.index', 'pattern' => 'app.eggs.*', 'label' => __('navigation.menu.eggs'), 'emoji' => '🥚'],
     ];
 

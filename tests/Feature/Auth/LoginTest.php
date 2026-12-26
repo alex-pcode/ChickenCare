@@ -42,6 +42,26 @@ class LoginTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_dashboard_plays_welcome_animation_only_on_first_view_after_login(): void
+    {
+        $user = User::factory()->create();
+
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+        // First dashboard view after login: animation is forced on.
+        $first = $this->get('/app/');
+        $first->assertOk();
+        $first->assertSee('data-play-welcome="1"', false);
+
+        // Subsequent views: the flag has been consumed, so no forced replay.
+        $second = $this->get('/app/');
+        $second->assertOk();
+        $second->assertSee('data-play-welcome="0"', false);
+    }
+
     public function test_guest_locale_cookie_carries_into_authenticated_dashboard_after_login(): void
     {
         $user = User::factory()->create(['locale' => null]);

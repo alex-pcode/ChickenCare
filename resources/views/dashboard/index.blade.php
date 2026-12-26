@@ -11,6 +11,7 @@
         'recentActivity' => $summary['recent_activity'] ?? collect(),
         'progress' => $progress,
         'skel' => $skel,
+        'playWelcomeAnimation' => $playWelcomeAnimation ?? false,
     ])
 
     @if (! $skel)

@@ -1,0 +1,836 @@
+@use '../variables' as *;
+
+// ==========================================================================
+// Eggs v2: one day beside a month of eggs. Sits inside .dv2, so it shares the
+// dashboard's colours, number buttons, stepper, buttons and panels.
+// ==========================================================================
+
+$violet: $color-indigo-600;
+$violet-ground: #3a31bd;
+$ink: #1a1440;
+$yolk: #ffc83d;
+$shell-text: #3d1c0b;
+$egg-shape: 50% 50% 50% 50% / 60% 60% 40% 40%;
+
+.ev2-main, .ev2-now, .ev2-row { display: grid; gap: 1.25rem; }
+
+// The board is replaced whole. Without this the browser holds on to what was
+// below it, and the page jumps past the calendar when the view changes.
+html:has(#eggs-v2) { overflow-anchor: none; }
+
+.ev2 .ev2-arrow {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--tint);
+    color: var(--text);
+    transition: filter 140ms linear;
+
+    &:hover { filter: brightness(0.94); }
+    .dark &:hover { filter: brightness(1.2); }
+    &.is-off { opacity: 0.35; filter: none; }
+}
+
+.ev2-textbtn {
+    min-height: 2.75rem;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    background: transparent;
+    color: var(--link);
+    font: inherit;
+    font-weight: $font-weight-semibold;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+
+    &:hover { text-decoration-thickness: 2px; }
+}
+
+.dv2 .ev2-input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--line);
+    border-radius: $radius-lg;
+    background: var(--field, var(--card));
+    box-shadow: none;
+    color: var(--field-text, var(--text));
+    font: inherit;
+    font-size: 1rem;
+
+    &[type='number'] { width: 6rem; font-weight: $font-weight-bold; }
+    &::placeholder { color: var(--field-muted, var(--muted)); opacity: 1; }
+}
+
+// ---------- The selected day ----------
+
+.ev2-day {
+    // The panel is violet in both themes, so everything inside follows along
+    --text: #fff;
+    --muted: #e3e0ff;
+    --link: #fff;
+    --tint: #ffffff29;
+    --line: #ffffff33;
+    --card: #{$violet};
+    --field: #fff;
+    --field-text: #{$ink};
+    --field-muted: #615b80;
+
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    scroll-margin-top: 1rem;
+    border-radius: 1.75rem;
+    background: $violet;
+    color: #fff;
+
+    :focus-visible { outline-color: $yolk; }
+
+    .dv2-stepper__btn:hover, .ev2-arrow:hover, .dv2-quick button:not([aria-pressed='true']):hover { filter: none; background: #ffffff40; }
+
+    .dv2-logger__title { color: #fff; font-size: 1.875rem; }
+
+    &__date {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        min-height: 2.75rem;
+        margin-bottom: 0.5rem;
+
+        p { margin-right: auto; color: var(--muted); }
+    }
+
+    // Beside the question where the panel is short, above it where it is a tall column
+    .dv2-logger__form { grid-template: 'head' auto 'controls' auto / minmax(0, 1fr); }
+
+    .dv2-logger__head {
+        display: grid;
+        grid-template: 'date date' auto 'title hen' 1fr 'hint hen' 1fr / minmax(0, 1fr) auto;
+        column-gap: 1rem;
+    }
+
+    &__date { grid-area: date; }
+    .dv2-logger__title { grid-area: title; align-self: end; }
+    .dv2-logger__hint { grid-area: hint; }
+
+    &__hen {
+        grid-area: hen;
+        width: 11rem;
+        height: auto;
+        margin-block: -0.75rem -0.5rem;
+    }
+}
+
+// The yearly goal, filling with yolk while eggs are counted
+.ev2-progress {
+    // One column, so the goal sits between the count and Save
+    .dv2-logger__controls:has(> &) { grid-template-columns: minmax(0, 1fr); }
+
+    &__line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        min-height: 1.625rem;
+        font-variant-numeric: lining-nums;
+
+        > :empty { display: none; }
+    }
+
+    &__track {
+        display: flex;
+        height: 0.875rem;
+        margin-block: 0.25rem;
+        overflow: hidden;
+        border-radius: $radius-pill;
+        background: #ffffff2e;
+    }
+
+    &__saved {
+        background: $yolk;
+        transition: width 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    // A day is a sliver of a year, so it never gets thinner than this
+    &__new {
+        flex: none;
+        min-width: 0.625rem;
+        background: #fff;
+        transition: width 200ms ease-out;
+    }
+
+    &__gain {
+        padding: 0.0625rem 0.625rem;
+        border-radius: $radius-pill;
+        background: #fff;
+        color: $ink;
+        font-weight: $font-weight-bold;
+
+        &.is-saved { background: $yolk; animation: ev2-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    }
+}
+
+@keyframes ev2-pop {
+    from { transform: scale(0.4); }
+}
+
+@keyframes ev2-hop {
+    0%, 60%, 100% { transform: none; }
+    30% { transform: translateY(-0.875rem) rotate(-3deg); }
+    80% { transform: translateY(-0.375rem) rotate(2deg); }
+}
+
+.ev2-day__hen.is-happy { animation: ev2-hop 750ms ease-out 150ms; }
+
+.ev2-groups {
+    margin-top: auto;
+    padding: 1rem 1.75rem 1.125rem;
+    background: $violet-ground;
+
+    &__title { font-size: 1.125rem; font-weight: $font-weight-bold; }
+
+    &__list {
+        margin-top: 0.375rem !important;
+        list-style: none;
+
+        > li { padding-block: 0.5rem; border-bottom: 1px solid var(--line); }
+    }
+
+    &__add {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.125rem;
+        padding-inline: 0;
+    }
+
+    #ev2-group-errors:not(:empty) { margin-bottom: 0.75rem; }
+}
+
+.ev2-group {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+
+    p { flex: 1; min-width: 0; line-height: 1.35; }
+
+    &__note { display: block; overflow-wrap: anywhere; }
+    .ev2-textbtn { margin-right: -0.5rem; }
+}
+
+.ev2-swatch {
+    display: inline-block;
+    flex: none;
+    width: 1.0625rem;
+    height: 1.3125rem;
+    border: 1px solid #0000002e;
+    border-radius: $egg-shape;
+    background: transparent;
+
+    .ev2-group > & { width: 1.5rem; height: 1.875rem; }
+    .ev2-group > &:not([class*='--']) { border: 2px dashed var(--muted); }
+
+    &--white { background: #fdfdfb; }
+    &--cream { background: #f3e3c0; }
+    &--brown { background: #b06a3f; }
+    &--blue { background: #9fcbd6; }
+    &--green { background: #b2c99a; }
+    &--speckled { background: radial-gradient(circle at 30% 35%, #7a5233 0 12%, transparent 14%), radial-gradient(circle at 65% 28%, #7a5233 0 9%, transparent 11%), radial-gradient(circle at 60% 66%, #7a5233 0 13%, transparent 15%), radial-gradient(circle at 28% 70%, #7a5233 0 8%, transparent 10%), #ecd9bb; }
+}
+
+.ev2-form {
+    display: grid;
+    gap: 0.875rem;
+    padding-block: 0.5rem;
+
+    label, legend { font-weight: $font-weight-semibold; }
+    legend, div > label[for$='-notes'] { display: block; margin-bottom: 0.375rem; padding: 0; }
+    fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+
+    &__count { display: flex; align-items: center; gap: 0.75rem; }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.75rem;
+
+        p { flex-basis: 100%; font-weight: $font-weight-semibold; }
+    }
+
+    &__delete { margin-left: auto; }
+}
+
+.ev2-details {
+    > fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+    > fieldset > .ev2-textbtn { padding-inline: 0; }
+
+    // Save comes last, after everything it saves
+    .dv2-logger__controls:has(> &) { grid-template-columns: minmax(0, 1fr); }
+}
+
+.ev2-chips { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+
+.ev2-chip {
+    position: relative;
+    cursor: pointer;
+
+    input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+    span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4375rem;
+        min-height: 2.75rem;
+        padding: 0.25rem 0.875rem;
+        border-radius: $radius-pill;
+        background: var(--tint);
+        font-weight: $font-weight-medium;
+    }
+
+    &:hover span { background: #ffffff40; }
+    input:checked + span { background: #fff; color: $ink; font-weight: $font-weight-semibold; }
+    input:focus-visible + span { outline: 3px solid $yolk; outline-offset: 2px; }
+}
+
+.ev2-form .ev2-check {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    font-weight: $font-weight-normal;
+    cursor: pointer;
+
+    input { flex: none; width: 1.375rem; height: 1.375rem; margin: 0; accent-color: $yolk; }
+}
+
+// ---------- The month ----------
+
+.ev2-calendar__head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+
+    .dv2-title { margin-right: auto; font-size: 1.625rem; }
+    nav { display: flex; gap: 0.375rem; }
+}
+
+// What the calendar shows, with its facts alongside where they fit
+.ev2-calendar__top {
+    display: grid;
+    grid-template: 'view' auto 'facts' minmax(5.5rem, auto) 'move' auto / minmax(0, 1fr);
+    gap: 1rem 2.5rem;
+}
+
+.ev2-calendar__bar { grid-area: view; }
+
+// The dates of a range, or the arrows of a month
+.ev2-calendar__move {
+    display: flex;
+    grid-area: move;
+    align-items: center;
+    min-height: 2.75rem;
+
+    nav { display: flex; gap: 0.375rem; margin-left: auto; }
+}
+
+.dv2 .ev2-view {
+    width: auto;
+    max-width: 100%;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.125rem 2.5rem 0.125rem 0.875rem;
+    border: 0;
+    border-radius: 1rem;
+    background: var(--tint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23625ce0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.75rem center / 1.25rem;
+    box-shadow: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 1.375rem;
+    font-weight: $font-weight-bold;
+    letter-spacing: -0.02em;
+    font-variant-numeric: lining-nums;
+    appearance: none; // as wide as its longest option, whichever is chosen
+    cursor: pointer;
+
+    .dark & { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9b4ff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+
+    option, optgroup { background: var(--card); color: var(--text); font-size: 1rem; font-weight: $font-weight-normal; }
+}
+
+// Equal columns, each read the same way: what, how many, and a note
+.ev2-facts {
+    display: grid;
+    grid-area: facts;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    column-gap: var(--facts-gap);
+
+    --facts-gap: 2rem;
+
+    > div { position: relative; }
+
+    // In the middle of the gap, so every column keeps the same width
+    > div + div::before {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        left: calc(var(--facts-gap) / -2);
+        border-left: 1px solid var(--line);
+    }
+
+    dt { color: var(--muted); }
+
+    dd {
+        font-size: 1.875rem;
+        font-weight: $font-weight-bold;
+        line-height: 1.2;
+        letter-spacing: -0.03em;
+        font-variant-numeric: lining-nums;
+    }
+
+    dd.ev2-facts__note {
+        display: flex;
+        align-items: center;
+        min-height: 1.75rem;
+        color: var(--muted);
+        font-size: 0.9375rem;
+        font-weight: $font-weight-normal;
+        letter-spacing: normal;
+    }
+}
+
+.ev2-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.25rem;
+    flex: 1;
+    align-content: space-between; // the weeks share any height the day panel adds
+    margin-top: 1rem;
+
+    &__weekday {
+        padding-bottom: 0.25rem;
+        color: var(--muted);
+        font-size: 0.9375rem;
+        text-align: center;
+    }
+}
+
+// Every view fills the same height, so what surrounds the calendar never moves.
+// It has room for the tallest: six weeks, with the offer to fill in empty days.
+.ev2-calendar { min-height: var(--calendar-height, 52rem); }
+
+.ev2 .ev2-cell {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.1875rem;
+    min-height: 5.125rem;
+    padding: 0.25rem 0.125rem 0.5rem;
+    border-radius: 1rem;
+    color: var(--muted);
+    text-decoration: none;
+    transition: background-color 140ms linear;
+
+    &:hover:not(.is-future) { background: color-mix(in srgb, var(--tint) 55%, transparent); }
+
+    &.is-selected { background: var(--tint); box-shadow: inset 0 0 0 2px var(--link); color: var(--text); }
+    &.is-future { min-height: 0; }
+
+    &.is-today .ev2-cell__number {
+        background: $violet;
+        color: #fff;
+        font-weight: $font-weight-bold;
+    }
+}
+
+.ev2-cell__number {
+    min-width: 1.625rem;
+    padding-inline: 0.25rem;
+    border-radius: $radius-pill;
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+    text-align: center;
+    font-variant-numeric: lining-nums;
+}
+
+.ev2-cell__note {
+    position: absolute;
+    top: 0.5rem;
+    right: calc(50% - 1.5rem);
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    background: var(--link);
+}
+
+.ev2-shell {
+    display: grid;
+    place-items: center;
+    width: 2.625rem;
+    height: 3.125rem;
+    padding-top: 0.25rem;
+    border-radius: $egg-shape;
+    box-shadow: inset -0.1875rem -0.375rem 0.5rem #7a3d1433, inset 0.1875rem 0.25rem 0.375rem #ffffff8c;
+    color: $shell-text;
+    font-size: 1.125rem;
+    font-weight: $font-weight-bold;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: lining-nums;
+
+    // One brown, light to dark: fewer to more eggs than this month's usual
+    &--1 { background: #fcefdf; }
+    &--2 { background: #f8dcbc; }
+    &--3 { background: #efbf91; }
+    &--4 { background: #dd9f6b; }
+    &--5 { background: #c98554; }
+
+    &--0, &--missing, &--open {
+        box-shadow: none;
+        color: var(--text);
+    }
+
+    &--0 { border: 2px solid var(--muted); }
+    &--missing { border: 2px dashed var(--muted); }
+    &--open { color: var(--muted); font-weight: $font-weight-normal; }
+
+    .ev2-cell:hover &--open { border: 2px dashed var(--muted); }
+    .ev2-cell.is-new & { animation: dv2-lay 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+}
+
+// Six weeks in the height of five
+.ev2 .ev2-grid--long {
+    .ev2-cell { gap: 0.125rem; min-height: 0; padding-block: 0.125rem 0.375rem; }
+    .ev2-shell { width: 1.9375rem; height: 2.25rem; padding-top: 0.125rem; font-size: 1rem; }
+}
+
+// Seven days, one bar each
+.ev2 .ev2-grid--week {
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: stretch;
+
+    .ev2-cell { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; }
+
+    .ev2-shell {
+        align-self: end;
+        width: 3rem;
+        height: 3.625rem;
+        font-size: 1.375rem;
+        transform-origin: bottom;
+    }
+
+    // A day with eggs is a bar like the months below, in its egg colour
+    .ev2-shell[style] {
+        place-items: start center;
+        width: min(5rem, 84%);
+        min-height: 2.75rem;
+        padding-top: 0.75rem;
+        border-radius: 1rem 1rem 0.375rem 0.375rem;
+        box-shadow: none;
+    }
+}
+
+.ev2-calendar__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.75rem;
+    margin-top: auto;
+    padding-top: 0.875rem;
+}
+
+.ev2-scale {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+
+    .ev2-shell { width: 1.125rem; height: 1.375rem; padding: 0; }
+    span:first-child { margin-right: 0.25rem; }
+    span:last-child { margin-left: 0.25rem; }
+}
+
+.ev2-key-note::before {
+    content: '';
+    display: inline-block;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    margin-right: 0.5rem;
+    border-radius: 50%;
+    background: var(--link);
+    vertical-align: middle;
+}
+
+.ev2-fill {
+    flex-basis: 100%;
+
+    summary {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+        color: var(--link);
+        font-weight: $font-weight-semibold;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.2em;
+        cursor: pointer;
+        list-style: none;
+
+        &::-webkit-details-marker { display: none; }
+        &:hover { text-decoration-thickness: 2px; }
+    }
+
+    form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.875rem;
+        margin-block: 0.25rem 0.625rem;
+        color: var(--text);
+    }
+
+    label { font-weight: $font-weight-semibold; }
+    #ev2-fill-errors { flex-basis: 100%; }
+}
+
+// ---------- How it's going now ----------
+
+.ev2-compare {
+    gap: 0.75rem;
+
+    header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+
+    &__months {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        flex: 1;
+        align-items: start; // both numbers on one line, even when a label wraps
+        align-content: center;
+        gap: 0.5rem;
+        text-align: center;
+
+        > span { align-self: center; font-size: 1.5rem; }
+    }
+
+    strong {
+        display: block;
+        font-size: 1.875rem;
+        line-height: 1.2;
+        letter-spacing: -0.03em;
+        font-variant-numeric: lining-nums;
+    }
+}
+
+.ev2 .ev2-figures {
+    --facts-gap: 3.5rem;
+
+    flex: 1;
+}
+
+// ---------- The year ----------
+
+.ev2-months {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    flex: 1;
+    gap: 0.25rem;
+    min-height: 13rem;
+    margin-top: 1rem !important;
+    list-style: none;
+}
+
+.ev2 .ev2-month {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    height: 100%;
+    padding: 0.375rem 0.125rem 0.25rem;
+    border-radius: 0.875rem;
+    color: var(--muted);
+    text-align: center;
+    text-decoration: none;
+    transition: background-color 140ms linear;
+
+    &__plot {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        min-height: 0;
+        padding-top: 1.625rem; // room for the number above the tallest bar
+        border-bottom: 1px solid var(--line);
+    }
+
+    &__eggs {
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        color: var(--text);
+        font-weight: $font-weight-semibold;
+        font-variant-numeric: lining-nums;
+    }
+
+    &__bar {
+        position: relative;
+        width: 58%;
+        max-width: 2.25rem;
+        border-radius: 4px 4px 0 0;
+        background: var(--eggs);
+    }
+
+    &__name { padding-top: 0.25rem; font-size: 0.9375rem; }
+
+    &:hover:not(.is-future) { background: color-mix(in srgb, var(--tint) 55%, transparent); }
+    &.is-selected { background: var(--tint); color: var(--text); font-weight: $font-weight-semibold; }
+}
+
+.ev2-goal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-top: 1rem !important;
+}
+
+// ---------- Sizes and colours ----------
+
+.ev2-mix {
+    h3 { margin-top: 1rem; font-weight: $font-weight-semibold; }
+
+    &__kinds {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+        column-gap: 3rem;
+    }
+
+    ul { list-style: none; }
+
+    li {
+        display: grid;
+        grid-template-columns: 7rem minmax(0, 1fr) 5.5rem;
+        align-items: center;
+        gap: 0.75rem;
+        padding-block: 0.25rem;
+    }
+
+    &__name { display: flex; align-items: center; gap: 0.5rem; }
+
+    &__bar span {
+        display: block;
+        min-width: 3px;
+        height: 0.75rem;
+        border-radius: 0 4px 4px 0;
+        background: var(--eggs);
+    }
+
+    &__eggs {
+        font-weight: $font-weight-semibold;
+        text-align: right;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums lining-nums;
+
+        .dv2-muted { display: inline-block; width: 2.5rem; font-weight: $font-weight-normal; }
+    }
+}
+
+// ---------- Sizes ----------
+
+@container (min-width: 56rem) {
+    .ev2-main, .ev2-now { grid-template-columns: minmax(20rem, 25rem) minmax(0, 1fr); }
+
+    // An open form makes the day much taller; the calendar shouldn't stretch along
+    .ev2-main:has(.is-describing) .ev2-calendar { align-self: start; }
+
+    .ev2-day .dv2-logger__form { padding: 1.25rem 1.75rem 1.5rem; }
+    .ev2-day .dv2-logger__controls { grid-template-columns: minmax(0, 1fr); }
+    .ev2-day .dv2-logger__head { grid-template: 'date' auto 'hen' auto 'title' auto 'hint' auto / minmax(0, 1fr); }
+    .ev2-day__hen { justify-self: center; width: min(100%, 14rem); margin-block: -1.25rem 0.25rem; }
+}
+
+// Room for the facts beside the dropdown. The arrows fit under it without adding height.
+@mixin facts-beside {
+    .ev2-calendar { --calendar-height: 48rem; }
+
+    .ev2-calendar__top {
+        grid-template: 'view facts' auto 'move facts' minmax(2.75rem, auto) / max-content minmax(0, 1fr);
+        gap: 0.25rem 1.5rem;
+    }
+
+    // One line for every view, so the calendar below doesn't move
+    .ev2-facts { --facts-gap: 1.5rem; }
+    .ev2-calendar .ev2-facts__note { white-space: nowrap; }
+}
+
+@container (min-width: 43rem) and (max-width: 55.99rem) { @include facts-beside; }
+@container (min-width: 69rem) { @include facts-beside; }
+
+// Wider, the dropdown is title enough
+@container (min-width: 40.01rem) {
+    .ev2-calendar__title {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+@container (min-width: 84rem) {
+    .ev2 .ev2-grid:not(.ev2-grid--long) .ev2-cell { min-height: 6rem; }
+    .ev2-cell .ev2-shell { width: 3rem; height: 3.625rem; font-size: 1.25rem; }
+}
+
+@container (max-width: 40rem) {
+    .ev2-day { border-radius: 1.5rem; }
+    .ev2-day .dv2-logger__title { font-size: 1.625rem; }
+    .ev2-day__hen { width: 8.5rem; margin-right: -0.5rem; }
+    .ev2-groups { padding-inline: 1.125rem; }
+    .ev2-calendar.dv2-panel { padding-inline: 0.75rem; }
+    .ev2-calendar__top, .ev2-calendar__foot { padding-inline: 0.375rem !important; }
+    .ev2-calendar__head .dv2-title { font-size: 1.375rem; }
+    .ev2-facts { --facts-gap: 1.5rem; }
+    .ev2-facts dd:not(.ev2-facts__note) { font-size: 1.625rem; }
+    .ev2-facts dd.ev2-facts__note { font-size: 0.875rem; }
+
+    .ev2 .ev2-figures { --facts-gap: 1.75rem; }
+    .ev2-compare .dv2-title { font-size: 1.25rem; }
+
+    // Title and dropdown share a line
+    .ev2-calendar__bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+
+        .ev2-calendar__title { flex: none; font-size: 1.25rem; }
+    }
+
+    .dv2 .ev2-view { min-width: 0; padding-inline: 0.75rem 1.875rem; background-position: right 0.5rem center; font-size: 1.0625rem; }
+    .ev2-grid { gap: 0.125rem; }
+    .ev2 .ev2-cell { min-height: 4.5rem; }
+    .ev2-cell .ev2-shell { width: 2.25rem; height: 2.6875rem; font-size: 1.0625rem; }
+
+    // Seven days are short here. Only what is below the calendar moves for a month.
+    .ev2-calendar:has(.ev2-grid--week) { --calendar-height: 0; }
+    .ev2 .ev2-grid--week { flex: none; height: 17rem; }
+    .ev2 .ev2-grid--week .ev2-shell { width: 2.125rem; height: 2.625rem; font-size: 1.0625rem; }
+    .ev2 .ev2-grid--week .ev2-shell[style] { border-radius: 0.75rem 0.75rem 0.25rem 0.25rem; }
+
+    // Twelve bars on a phone: only the chosen month has room for its number
+    .ev2-months { gap: 0; min-height: 11rem; }
+    .ev2-month__eggs { font-size: 0.8125rem; }
+    .ev2-month:not(.is-selected) .ev2-month__eggs { visibility: hidden; }
+    .ev2 .ev2-month { padding-inline: 0; }
+    .ev2 .ev2-month__name { font-size: 0.75rem; letter-spacing: -0.01em; }
+}
+
+// The smallest phones: the longest month still fits beside the title
+@container (max-width: 19.5rem) {
+    .dv2 .ev2-view { font-size: 0.9375rem; }
+}

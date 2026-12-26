@@ -33,6 +33,8 @@
 @use 'features/crm';
 @use 'features/sales';
 @use 'features/dashboard';
+@use 'features/dashboard-v2';
+@use 'features/eggs-v2';
 @use 'features/savings';
 @use 'features/viability';
 @use 'features/account';
@@ -40,6 +42,7 @@
 
 // Pages
 @use 'pages/landing';
+@use 'pages/landing-v2';
 @use 'pages/privacy';
 
 // Dark mode overrides (must be last to win specificity)

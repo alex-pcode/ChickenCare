@@ -34,7 +34,10 @@ class DashboardController extends Controller
         $displayName = $user->name ?: explode('@', $user->email)[0] ?: 'User';
         $progress = $setupProgressService->compute($user);
 
-        return view('dashboard.index', compact('summary', 'eggChartData', 'displayName', 'progress', 'productionMetrics', 'productionChartData', 'financialOverview', 'revenueTrendData'));
+        // True only on the first dashboard view after login; pulled so it fires once.
+        $playWelcomeAnimation = (bool) $request->session()->pull('play_welcome_animation', false);
+
+        return view('dashboard.index', compact('summary', 'eggChartData', 'displayName', 'progress', 'productionMetrics', 'productionChartData', 'financialOverview', 'revenueTrendData', 'playWelcomeAnimation'));
     }
 
     public function skeleton(): Response
