@@ -313,4 +313,9 @@ return [
         'from' => 'Od datuma',
         'to' => 'Do datuma',
     ],
+    'viability' => [
+        'intro' => 'Izaberite koliko biste uložili na početku, koliko kokošaka želite i čime biste ih hranili.',
+        'intro_more' => 'Videćete koliko jaja vrede mesečno, koliko ostaje kad se plati hrana i za koliko vremena vam se ulaganje vraća.',
+        'no_birds' => 'Unesite broj kokošaka da biste videli rezultate.',
+    ],
 ];

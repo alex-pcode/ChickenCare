@@ -1,2 +1,306 @@
 @use '../../variables' as *;
 @use '../tokens' as *;
+
+// ==========================================================================
+// Viability v2: choices, live answers, results.
+// ==========================================================================
+
+.ui-v2 .vv2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    container-type: inline-size;
+
+    > * { min-width: 0; }
+
+    fieldset { min-width: 0; border: 0; padding: 0; margin: 0; }
+}
+
+// ---------- Panel ----------
+
+.ui-v2 .vv2 .v2-panel__title { max-width: 26ch; font-size: clamp(1.75rem, 3.4cqi, 2.625rem); }
+
+.ui-v2 .vv2-verdict {
+    display: flex;
+    gap: 0.3em;
+    width: fit-content;
+    margin-top: 0.375rem;
+    padding: 0.125rem 0.625rem;
+    border-radius: 999px;
+    background: #fff;
+    font-size: 0.875rem;
+    letter-spacing: 0;
+
+    &--good { color: #166534; }
+    &--bad { color: #b91c1c; }
+}
+
+@container (min-width: 62rem) {
+    .ui-v2 .vv2 .v2-panel__title { font-size: 3rem; }
+    .ui-v2 .vv2 .v2-panel__status { max-width: 42rem; font-size: 1.25rem; }
+}
+
+@container (max-width: 26rem) {
+    .ui-v2 .vv2 .v2-panel__title { font-size: 1.25rem; }
+    .ui-v2 .vv2 .v2-panel__status { margin-top: 0.5rem; font-size: 1rem; }
+    // The figures right under it already say this on a phone
+    .ui-v2 .vv2-intro-more { display: none; }
+}
+
+@container (max-width: 40rem) {
+    // Monthly profit on its own row, the other two side by side
+    .ui-v2 .vv2 .v2-panel__facts > li:first-child { grid-column: 1 / -1; }
+}
+
+// ---------- Choices ----------
+
+.ui-v2 .vv2-intro { max-width: 80ch; margin-bottom: 1rem; color: var(--muted); }
+
+.ui-v2 .vv2-note {
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--tint) 70%, transparent);
+}
+
+.ui-v2 .vv2 .vv2-choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+
+.ui-v2 .vv2-choice {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.125rem;
+    padding: 1rem 1.125rem;
+    border: 2px solid var(--line);
+    border-radius: 1.25rem;
+    cursor: pointer;
+    transition: border-color 140ms linear, background-color 140ms linear;
+
+    &:hover { border-color: var(--eggs); }
+
+    &:has(:checked) {
+        border-color: var(--eggs);
+        background: color-mix(in srgb, var(--tint) 70%, transparent);
+    }
+
+    &:has(:focus-visible) { outline: 3px solid var(--link); outline-offset: 2px; }
+
+    &__radio {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        width: 1.25rem;
+        height: 1.25rem;
+        accent-color: var(--eggs);
+        outline: none;
+    }
+
+    &__figure {
+        padding-inline-end: 2rem;
+        font-size: 1.75rem;
+        font-weight: $font-weight-bold;
+        line-height: 1.2;
+        letter-spacing: -0.03em;
+        font-variant-numeric: lining-nums;
+    }
+
+    &__title { font-weight: $font-weight-bold; }
+    &__desc { color: var(--muted); font-size: 0.9375rem; }
+    &__badge { margin-top: 0.375rem; }
+
+    // Narrow: the points run on as one short paragraph, so all of them stay readable
+    &__details {
+        margin-top: 0.5rem;
+        list-style: none;
+        font-size: 0.9375rem;
+
+        li { display: inline; }
+        li + li::before { content: ' · '; color: var(--muted); }
+    }
+}
+
+@container (min-width: 40rem) {
+    .ui-v2 .vv2 .vv2-choices--2,
+    .ui-v2 .vv2 .vv2-choices--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .ui-v2 .vv2 .vv2-choices--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .ui-v2 .vv2-choice__details {
+        li { position: relative; display: block; padding: 0.125rem 0 0.125rem 1.375rem; }
+        li + li::before { content: none; }
+        li::after { content: '✓'; position: absolute; top: 0.125rem; left: 0; color: var(--link); font-weight: $font-weight-bold; }
+    }
+}
+
+@container (min-width: 62rem) {
+    .ui-v2 .vv2 .vv2-choices--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.ui-v2 .vv2-custom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-top: 0.75rem;
+    padding: 1rem 1.125rem;
+    border: 2px dashed var(--line);
+    border-radius: 1.25rem;
+
+    &.is-selected { border-style: solid; border-color: var(--eggs); }
+
+    > div:first-child { flex: 1 1 18rem; }
+
+    &__title { font-size: 1rem; font-weight: $font-weight-bold; }
+
+    &__input {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+
+        .v2-input { width: 9rem; }
+    }
+}
+
+// ---------- Results ----------
+
+.ui-v2 .vv2-results,
+.ui-v2 .vv2-server {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    scroll-margin-top: 5rem;
+}
+
+.ui-v2 .vv2-meta {
+    display: block;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-weight: $font-weight-normal;
+    letter-spacing: 0;
+}
+
+.ui-v2 .vv2-timeline ul { padding-inline-start: 1.25rem; }
+.ui-v2 .vv2-timeline li + li { margin-top: 0.375rem; }
+
+.ui-v2 .vv2-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+
+@container (min-width: 46rem) {
+    .ui-v2 .vv2-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.ui-v2 .vv2-pair .v2-card { display: flex; flex-direction: column; }
+
+.ui-v2 .vv2-rows {
+    > div {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.25rem 1rem;
+        padding-block: 0.75rem;
+        border-top: 1px solid var(--line);
+    }
+
+    dd {
+        margin-inline-start: auto;
+        font-size: 1.25rem;
+        font-weight: $font-weight-bold;
+        font-variant-numeric: tabular-nums lining-nums;
+        text-align: end;
+    }
+
+    small { display: block; color: var(--muted); font-size: 0.875rem; font-weight: $font-weight-normal; }
+
+    &--total { margin-top: auto; }
+    &--total > div { border-top-width: 2px; }
+    &--total dt { font-weight: $font-weight-bold; }
+}
+
+.ui-v2 .vv2-good { color: var(--up); }
+.ui-v2 .vv2-bad { color: var(--down); }
+.ui-v2 .vv2-payback { font-size: 1rem; }
+
+.ui-v2 .vv2-warning {
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--spent) 18%, transparent);
+}
+
+.ui-v2 .vv2-assessment {
+    h3 { font-size: 1rem; font-weight: $font-weight-bold; }
+    > div + div { margin-top: 1rem; }
+    p { max-width: 80ch; }
+}
+
+.ui-v2 .vv2-assessment__main {
+    padding: 0.875rem 1rem;
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--tint) 70%, transparent);
+}
+
+// ---------- Answer bar ----------
+
+.ui-v2 .vv2-bar {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    max-width: calc(100% - 2rem);
+    padding: 0.625rem 0.75rem 0.625rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 1.5rem;
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 0.5rem 1.5rem #1a144033;
+
+    p { display: grid; }
+    p > span { color: var(--muted); font-size: 0.8125rem; }
+    strong { font-size: 1.125rem; font-variant-numeric: lining-nums; }
+}
+
+@media (max-width: 48rem) {
+    // Above the phone dock
+    .ui-v2 .vv2-bar {
+        right: 0.75rem;
+        bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+        left: 0.75rem;
+        justify-content: flex-start;
+        max-width: none;
+        flex-wrap: nowrap;
+        column-gap: 1rem;
+
+        .v2-btn { flex: none; width: 2.75rem; height: 2.75rem; margin-inline-start: auto; padding: 0; }
+    }
+
+    // The arrow says it; the words stay for screen readers
+    .ui-v2 .vv2-bar__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+// Four money figures: two by two until there is room for a row
+.ui-v2 .vv2 .v2-figures,
+.ui-v2 .vv2-server .v2-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.ui-v2 .vv2 .v2-figure { justify-content: flex-start; }
+
+.ui-v2 .vv2 .v2-figure__value { font-size: clamp(1.5rem, 4cqi, 2.25rem); overflow-wrap: anywhere; }
+
+@container (min-width: 62rem) {
+    .ui-v2 .vv2 .vv2-analysis .v2-figures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .ui-v2 .vv2 .vv2-server .v2-figures { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.ui-v2 .vv2 .vv2-meta .v2-badge { max-width: 100%; margin-top: 0.25rem; white-space: normal; text-align: start; }
+
+.dark .ui-v2 .vv2-choice__radio { color-scheme: dark; }
+
+@container (max-width: 30rem) {
+    .ui-v2 .vv2 .v2-panel__facts li:not(:first-child) .v2-panel__value { font-size: 1.25rem; overflow-wrap: normal; }
+}

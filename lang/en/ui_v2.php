@@ -313,4 +313,9 @@ return [
         'from' => 'Start Date',
         'to' => 'End Date',
     ],
+    'viability' => [
+        'intro' => "Choose what you'd spend to get started, how many birds you want and what you'd feed them.",
+        'intro_more' => "You'll see what the eggs are worth each month, what's left after feed, and how long it takes to earn your money back.",
+        'no_birds' => 'Enter the number of chickens to see the results.',
+    ],
 ];
