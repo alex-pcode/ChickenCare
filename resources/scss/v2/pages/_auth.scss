@@ -1,2 +1,111 @@
 @use '../../variables' as *;
 @use '../tokens' as *;
+
+// ==========================================================================
+// Sign-in pages in the v2 guest layout, and the background of every guest page.
+// ==========================================================================
+
+body:has(> .v2-guest) {
+    @include palette-light;
+    margin: 0;
+    background-color: var(--paper);
+}
+
+.dark body:has(> .v2-guest) {
+    @include palette-dark;
+}
+
+.ui-v2.v2-auth {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 1.5rem 1rem;
+    background: var(--paper);
+    line-height: 1.45;
+}
+
+.ui-v2 .auth-box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    width: min(100%, 30rem);
+
+    // The panel is narrow here, so the illustration stands above the title, centred
+    .v2-panel:not(.v2-panel--plain) .v2-panel__top {
+        grid-template: 'image' auto 'title' auto / minmax(0, 1fr);
+        justify-items: center;
+        min-height: 0;
+        padding: 1.25rem 1.125rem 1.5rem;
+        text-align: center;
+    }
+
+    .v2-panel:not(.v2-panel--plain) .v2-panel__image {
+        align-self: center;
+        max-width: 100%;
+        height: clamp(11rem, 30vh, 15rem);
+        margin: 0 0 0.75rem;
+    }
+
+    .v2-panel--plain .v2-panel__top { padding: 1.75rem 1.5rem; text-align: center; }
+
+    .v2-panel__title { font-size: 1.875rem; }
+
+    .v2-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+
+    .v2-form > .auth-submit { justify-self: stretch; }
+
+    .auth-link { justify-self: center; }
+}
+
+.ui-v2 .auth-text { overflow-wrap: break-word; }
+
+.ui-v2 .auth-check {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+
+    input { width: 1.25rem; height: 1.25rem; accent-color: $violet; }
+}
+
+.ui-v2 .auth-social {
+    display: grid;
+    gap: 1rem;
+
+    &__buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+        gap: 0.75rem;
+    }
+
+    &__icon { font-weight: $font-weight-bold; }
+
+    &__button--google &__icon { color: #c5352a; }
+    &__button--facebook &__icon { color: #1566d6; }
+
+    &__separator {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--muted);
+        font-size: 0.9375rem;
+        text-align: center;
+
+        &::before,
+        &::after {
+            content: '';
+            flex: 1;
+            min-width: 1rem;
+            height: 1px;
+            background: var(--line);
+        }
+    }
+}
+
+.dark .ui-v2 .auth-social {
+    &__button--google .auth-social__icon { color: #ff8a80; }
+    &__button--facebook .auth-social__icon { color: #8ab4ff; }
+}

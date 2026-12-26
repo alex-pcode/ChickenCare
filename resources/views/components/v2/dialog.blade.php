@@ -5,6 +5,7 @@
     'size' => 'md',
     'closeable' => true,
     'actions' => null,
+    'container' => 'modal-container',
 ])
 
 <div id="{{ $id }}" role="dialog" aria-modal="true" aria-labelledby="{{ $id }}-title"
@@ -29,7 +30,7 @@
         },
         close() {
             document.body.style.overflow = '';
-            document.getElementById('modal-container').innerHTML = '';
+            document.getElementById('{{ $container }}').innerHTML = '';
             if (this.opener?.isConnected) { this.opener.focus(); }
         },
     }"

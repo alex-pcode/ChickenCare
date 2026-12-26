@@ -5,6 +5,7 @@
     'alt' => '',
     'motion' => 'entrance',
     'headingId' => 'v2-panel-title',
+    'titleAs' => 'h2',
     'action' => null,
     'facts' => null,
     'band' => null,
@@ -13,7 +14,7 @@
 <section {{ $attributes->class(['v2-panel', 'v2-panel--plain' => ! $image])->merge($title ? ['aria-labelledby' => $headingId] : []) }}>
     <div class="v2-panel__top">
         @if ($title)
-            <h2 class="v2-panel__title" id="{{ $headingId }}">{{ $title }}</h2>
+            <{{ $titleAs }} class="v2-panel__title" id="{{ $headingId }}">{{ $title }}</{{ $titleAs }}>
         @endif
         @if (trim($slot) !== '')
             <div class="v2-panel__status" role="status">{{ $slot }}</div>

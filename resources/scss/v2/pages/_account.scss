@@ -1,2 +1,244 @@
 @use '../../variables' as *;
 @use '../tokens' as *;
+
+// ==========================================================================
+// Account v2 (tabs and their cards) and Import v2.
+// ==========================================================================
+
+.ui-v2 .av2,
+.ui-v2 .iv2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    container-type: inline-size;
+}
+
+// Keeps the three tabs on one line at 360px in Serbian
+.ui-v2 .av2 .v2-tab { padding-inline: 0.625rem; }
+
+// The wrapper for messages takes no room while there is none
+.ui-v2 .av2 #account-banner:not(:has(.av2-message, .v2-banner:not([style*='display: none']))) { display: none; }
+
+.ui-v2 .av2 #account-banner { display: grid; gap: 0.75rem; }
+
+.ui-v2 .av2-message {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+
+    &__close {
+        flex: none;
+        width: 2.75rem;
+        height: 2.75rem;
+        margin-block: -0.5rem;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: inherit;
+        font-size: 1.5rem;
+        cursor: pointer;
+    }
+}
+
+.ui-v2 .av2-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 1.25rem;
+}
+
+.ui-v2 .av2-stack { display: grid; gap: 1.25rem; min-width: 0; }
+
+@container (min-width: 56rem) {
+    .ui-v2 .av2 .av2-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ui-v2 .av2 .av2-wide { grid-column: 1 / -1; }
+}
+
+.ui-v2 .av2-email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.ui-v2 .av2-security p { margin-bottom: 1rem; overflow-wrap: anywhere; }
+
+// The sidebar hides the theme buttons' labels in its rail; here they wrap if they must
+.ui-v2 .av2 .account-theme-toggle { flex-wrap: wrap; }
+
+.ui-v2 .av2-queue {
+    list-style: none;
+
+    li {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 1rem;
+        padding-block: 0.875rem;
+        border-top: 1px solid var(--line);
+    }
+
+    div { min-width: 0; overflow-wrap: anywhere; }
+
+    h3 { font-size: 1.0625rem; font-weight: $font-weight-semibold; }
+
+    &__error { color: var(--down); }
+}
+
+.ui-v2 .av2-progress {
+    p { margin: 0; font-weight: $font-weight-semibold; }
+
+    &--over p { color: var(--up); }
+    &--over .v2-meter span { background: var(--up); }
+}
+
+.ui-v2 .av2-historical {
+    p { margin-bottom: 0.75rem; }
+}
+
+.ui-v2 .av2-plan__label { display: block; color: var(--muted); font-size: 1rem; }
+
+.ui-v2 .av2-features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    column-gap: 1.5rem;
+    margin-bottom: 1.25rem;
+    list-style: none;
+
+    li {
+        padding-block: 0.625rem;
+        border-top: 1px solid var(--line);
+    }
+}
+
+.ui-v2 .av2-backfill {
+    margin-top: 1rem;
+
+    .v2-dialog__actions { margin-top: 0.5rem; }
+
+    &__errors:empty { display: none; }
+
+    .form-errors {
+        padding: 0.75rem 1rem;
+        border-radius: $radius-lg;
+        background: var(--down-bg);
+        color: var(--down);
+        font-weight: $font-weight-semibold;
+
+        p { margin: 0; color: inherit; font-size: 1rem; }
+    }
+}
+
+// The message a free account gets in place of a premium part
+.ui-v2 .v2-premium {
+    padding: 2rem 1.5rem;
+    border-radius: 1.75rem;
+    background: var(--card);
+    color: var(--text);
+    text-align: center;
+
+    p { margin-top: 0.5rem; }
+}
+
+// ---------- Import ----------
+
+.ui-v2 .iv2-done { display: grid; gap: 0.75rem; }
+
+.ui-v2 .iv2 .iv2-notes li,
+.ui-v2 .iv2 .v2-banner li { margin-inline-start: 1.25rem; }
+
+.ui-v2 .iv2-columns,
+.ui-v2 .iv2-help {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+@container (min-width: 56rem) {
+    .ui-v2 .iv2 .iv2-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.ui-v2 .iv2-drop {
+    padding: 1.5rem 1rem;
+    border: 2px dashed color-mix(in srgb, var(--muted) 65%, transparent);
+    border-radius: 1.25rem;
+    text-align: center;
+
+    &.is-dragging { border-color: var(--link); background: var(--tint); }
+    &.has-file { border-style: solid; border-color: var(--link); }
+
+    &__empty { display: grid; justify-items: center; gap: 0.5rem; }
+}
+
+.ui-v2 .iv2-browse:focus-within {
+    outline: 3px solid var(--link);
+    outline-offset: 2px;
+}
+
+.ui-v2 .iv2-file {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    text-align: start;
+
+    > div { min-width: 0; }
+
+    &__name { font-weight: $font-weight-semibold; overflow-wrap: anywhere; }
+
+    .v2-btn { font-size: 1.5rem; }
+}
+
+.ui-v2 .iv2-preview h3 { margin-bottom: 0.75rem; font-size: 1.125rem; }
+
+.ui-v2 .iv2-warning {
+    padding: 0.75rem 1rem;
+    border-radius: $radius-lg;
+    background: var(--tint);
+}
+
+.ui-v2 .iv2-upload .v2-form > .iv2-submit { justify-self: start; min-width: 12rem; }
+
+.ui-v2 .iv2-steps {
+    display: grid;
+    gap: 1rem;
+    list-style: none;
+    counter-reset: step;
+
+    li {
+        position: relative;
+        padding-inline-start: 2.75rem;
+        counter-increment: step;
+
+        &::before {
+            content: counter(step);
+            position: absolute;
+            inset: 0 auto auto 0;
+            display: grid;
+            place-items: center;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            background: $violet;
+            color: #fff;
+            font-weight: $font-weight-bold;
+        }
+    }
+
+    h3 { font-size: 1.0625rem; font-weight: $font-weight-semibold; }
+}
+
+.ui-v2 .iv2-types {
+    list-style: none;
+
+    li {
+        display: grid;
+        padding-block: 0.625rem;
+        border-top: 1px solid var(--line);
+    }
+}
