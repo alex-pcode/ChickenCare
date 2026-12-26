@@ -1,32 +1,14 @@
 @use '../variables' as *;
 @use '../mixins' as *;
+@use '../v2/tokens' as *;
 
 // ==========================================================================
 // Dashboard v2. Self-contained: everything lives under .dv2 / .dv2-*
 // Same palette and shapes as homepage v2.
 // ==========================================================================
 
-$violet: $color-indigo-600;
-$violet-ground: #3a31bd; // the band the hen stands on
-$ink: #1a1440;
-$yolk: #ffc83d;
-$yolk-text: #ffd977; // small yellow text on violet
-$spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-$settle: cubic-bezier(0.2, 0.8, 0.2, 1);
-
 .dv2 {
-    --text: #{$ink};
-    --muted: #575078;
-    --card: #ffffff;
-    --line: #e6e3f5;
-    --tint: #e8e5ff;
-    --link: #{$violet};
-    --eggs: #{$violet};
-    --spent: #c98500;
-    --up: #{$color-success-text};
-    --up-bg: #{$color-success-bg};
-    --down: #{$color-error-text};
-    --down-bg: #fee2e2;
+    @include palette-light;
 
     container-type: inline-size;
     display: grid;
@@ -37,17 +19,7 @@ $settle: cubic-bezier(0.2, 0.8, 0.2, 1);
     line-height: 1.45;
 
     .dark & {
-        --text: #f1efff;
-        --muted: #b6b0d8;
-        --card: #1e1844;
-        --line: #352d66;
-        --tint: #2b2360;
-        --link: #a5a0ff;
-        --eggs: #8179f5;
-        --up: #4ade80;
-        --up-bg: #16a34a33;
-        --down: #fca5a5;
-        --down-bg: #dc262640;
+        @include palette-dark;
     }
 
     h2, h3, p, dl, dd, ol, ul { margin: 0; padding: 0; }
@@ -105,12 +77,12 @@ $settle: cubic-bezier(0.2, 0.8, 0.2, 1);
     line-height: 1.2;
     text-align: center;
     text-decoration: none;
-    box-shadow: 0 4px 0 #c98a00;
+    box-shadow: 0 4px 0 $yolk-edge;
     cursor: pointer;
     transition: transform 140ms $settle, box-shadow 140ms $settle, background-color 140ms linear;
 
-    &:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #c98a00; }
-    &:active { transform: translateY(4px); box-shadow: 0 0 0 #c98a00; }
+    &:hover { transform: translateY(-2px); box-shadow: 0 6px 0 $yolk-edge; }
+    &:active { transform: translateY(4px); box-shadow: 0 0 0 $yolk-edge; }
 
     &:disabled {
         background: var(--tint);
@@ -137,9 +109,9 @@ $settle: cubic-bezier(0.2, 0.8, 0.2, 1);
     &--violet {
         background: $violet;
         color: #fff;
-        box-shadow: 0 4px 0 #2f279f;
+        box-shadow: 0 4px 0 $violet-edge;
 
-        &:hover { box-shadow: 0 6px 0 #2f279f; }
+        &:hover { box-shadow: 0 6px 0 $violet-edge; }
         &:active { box-shadow: none; }
     }
 }

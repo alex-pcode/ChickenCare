@@ -1,1 +1,5 @@
-@use 'tokens' as *;
+// Styles for <x-v2.*>
+@use 'panel';
+@use 'controls';
+@use 'data';
+@use 'overlays';

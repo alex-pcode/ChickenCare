@@ -1,1 +1,491 @@
+@use '../variables' as *;
+@use '../mixins' as *;
 @use 'tokens' as *;
+
+// ==========================================================================
+// The v2 app shell: background, sidebar, top bar, dock, messages, skeletons.
+// Colours come from the palette that _base.scss puts on .ui-v2.
+// ==========================================================================
+
+// The body sits outside .ui-v2 (boosted navigation only swaps what is inside it)
+body:has(> .app-layout.ui-v2) {
+    @include palette-light;
+    background-color: var(--paper);
+}
+
+.dark body:has(> .app-layout.ui-v2) {
+    @include palette-dark;
+}
+
+.ui-v2.app-layout {
+    background-color: var(--paper);
+    color: var(--text);
+}
+
+.ui-v2.ui-v2-portal { display: contents; }
+
+.ui-v2 {
+    .sidebar,
+    .navbar,
+    .mobile-dock,
+    &.mobile-dock-sheet {
+        :focus-visible {
+            outline: 3px solid var(--link);
+            outline-offset: -1px;
+        }
+    }
+}
+
+// ---------- Sidebar ----------
+
+.ui-v2 {
+    .sidebar {
+        height: 100vh;
+        height: 100dvh;
+        background: var(--card);
+        border-right: 1px solid var(--line);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        box-shadow: none;
+
+        &__brand {
+            gap: $space-2;
+            margin: 0;
+            padding: $space-4 $space-4 $space-3;
+            border-bottom: 0;
+        }
+
+        &__brand-title {
+            background: none;
+            color: var(--text);
+            -webkit-text-fill-color: currentColor;
+            font-weight: $font-weight-bold;
+            letter-spacing: -0.03em;
+        }
+
+        &__brand-subtitle { color: var(--muted); }
+
+        &__nav {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-height: 0;
+            padding: 0 $space-3 $space-2;
+        }
+
+        &__nav > * { flex: none; }
+
+        &__section-label {
+            padding: $space-2 $space-3 $space-1;
+            color: var(--muted);
+        }
+
+        &__link {
+            gap: $space-3;
+            min-height: 2.75rem;
+            margin: 0;
+            padding: 0 $space-3;
+            border-radius: $radius-pill;
+            color: var(--text);
+            font-weight: $font-weight-medium;
+            transition: background-color 140ms linear;
+
+            &:hover {
+                background: var(--tint);
+                color: var(--text);
+            }
+
+            &--active,
+            &--active:hover {
+                background: $violet;
+                color: #fff;
+                font-weight: $font-weight-semibold;
+            }
+        }
+
+        // The mascot takes only the room the menu leaves over, so it never causes scrolling
+        &__nav > img {
+            flex: 1 1 0;
+            width: 100%;
+            min-height: 0;
+            max-height: 9rem;
+            margin: auto 0 0 -#{$space-3};
+            object-position: left bottom;
+        }
+
+        &__footer {
+            padding: $space-3;
+            border-top: 1px solid var(--line);
+        }
+
+        &__user-card {
+            gap: $space-2;
+            margin-bottom: $space-2;
+            padding: $space-2 $space-3;
+            border: 0;
+            border-radius: 1.125rem;
+            background: var(--paper);
+            color: var(--muted);
+        }
+
+        &__user-email { color: var(--text); }
+        &__user-greeting { color: var(--muted); }
+
+        &__theme {
+            margin-bottom: $space-2;
+
+            .sidebar__section-label { padding-block: 0 $space-1; }
+        }
+
+        &__logout-btn {
+            min-height: 2.75rem;
+            padding-block: $space-2;
+            border-radius: $radius-pill;
+            background: var(--down-bg);
+            color: var(--down);
+
+            &:hover {
+                background: var(--down-bg);
+                color: var(--down);
+                text-decoration: underline;
+                text-underline-offset: 0.2em;
+            }
+        }
+    }
+
+    // Collapsed rail: open for keyboard users too, and no clipped text while closed
+    .sidebar {
+        @include tablet {
+            &:focus-within { width: $sidebar-width; }
+
+            &:not(:hover):not(:focus-within) {
+                .sidebar__brand { padding-inline: 0.625rem; }
+                .sidebar__nav { padding-inline: 0.375rem; }
+                .sidebar__link { overflow: hidden; }
+                .sidebar__brand > div,
+                .sidebar__section-label,
+                .sidebar__nav-icon { visibility: hidden; }
+                .sidebar__footer { display: none; } // or it pushes the last icons out of sight
+            }
+        }
+    }
+
+    // Too little room left for the mascot to read as more than a sliver
+    @media (max-height: 860px) {
+        .sidebar__nav > img { display: none; }
+    }
+
+    // Short laptop screens with a mouse: closer rows before anything scrolls
+    @media (min-width: $breakpoint-tablet) and (max-height: 820px) and (pointer: fine) {
+        .sidebar__link { min-height: 2.125rem; }
+        .sidebar__brand { padding-block: $space-3 $space-2; }
+        .sidebar__theme > .sidebar__section-label { display: none; }
+    }
+}
+
+// ---------- Theme toggle (sidebar and account page) ----------
+
+.ui-v2 .account-theme-toggle {
+    gap: $space-1;
+    padding: $space-1;
+    border-radius: $radius-pill;
+    background: var(--paper);
+
+    &__btn {
+        min-height: 2.75rem;
+        padding-inline: $space-2;
+        border: 0;
+        border-radius: $radius-pill;
+        background: transparent;
+        color: var(--muted);
+        white-space: nowrap;
+
+        &:hover { color: var(--text); }
+
+        &--active,
+        &--active:hover {
+            background: var(--tint);
+            color: var(--text);
+            font-weight: $font-weight-semibold;
+        }
+    }
+}
+
+// ---------- Top bar ----------
+
+.ui-v2 .navbar {
+    gap: $space-3;
+    background: transparent;
+    border-bottom: 0;
+    padding-block: $space-3 0;
+
+    &__title {
+        min-width: 0;
+        color: var(--text);
+        font-weight: $font-weight-bold;
+        letter-spacing: -0.02em;
+    }
+
+    &__user-button {
+        min-height: 2.75rem;
+        padding-inline: $space-4;
+        border: 0;
+        border-radius: $radius-pill;
+        background: var(--card);
+        color: var(--text);
+
+        &:hover { background: var(--tint); }
+    }
+
+    &__dropdown {
+        padding: $space-1;
+        border: 1px solid var(--line);
+        border-radius: 1.125rem;
+        background: var(--card);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        box-shadow: 0 12px 32px rgba($plum, 0.18);
+    }
+
+    &__dropdown-item {
+        min-height: 2.75rem;
+        display: flex;
+        align-items: center;
+        border-radius: $radius-lg;
+        color: var(--text);
+        font-family: inherit;
+
+        &:hover {
+            background: var(--tint);
+            text-decoration: none;
+        }
+    }
+}
+
+// ---------- Phone dock and its sheet ----------
+
+.ui-v2 .mobile-dock {
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    padding-bottom: env(safe-area-inset-bottom);
+
+    &__bar { gap: 2px; }
+
+    &__item {
+        padding-inline: 2px;
+        border-radius: 1.125rem;
+        color: var(--muted);
+
+        &:hover {
+            background: transparent;
+            color: var(--text);
+        }
+
+        &--active,
+        &--active:hover {
+            background: var(--tint);
+            color: var(--text);
+        }
+    }
+
+    // Two lines rather than a cut-off word ("Kontrolna tabla" at 360px)
+    &__label {
+        font-size: 0.6875rem;
+        font-weight: $font-weight-semibold;
+        white-space: normal;
+        text-wrap: balance;
+    }
+}
+
+.ui-v2.mobile-dock-sheet {
+    background: transparent;
+    color: var(--text);
+
+    .mobile-dock-sheet {
+        &__overlay { background: rgba($plum, 0.6); }
+
+        &__panel {
+            border-top: 0;
+            border-radius: 1.75rem 1.75rem 0 0;
+            background: var(--card);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        &__title { color: var(--text); }
+
+        &__close {
+            display: grid;
+            place-items: center;
+            width: 2.75rem;
+            height: 2.75rem;
+            border-radius: 50%;
+            background: var(--tint);
+            color: var(--text);
+        }
+
+        &__item {
+            min-width: 0;
+            min-height: 3.25rem;
+            gap: $space-2;
+            padding-inline: $space-3;
+            border: 0;
+            border-radius: 1.125rem;
+            background: var(--paper);
+            color: var(--text);
+            overflow-wrap: anywhere;
+
+            &:hover { background: var(--tint); }
+
+            &--active,
+            &--active:hover {
+                background: $violet;
+                color: #fff;
+            }
+        }
+    }
+}
+
+// ---------- Messages ----------
+
+.ui-v2 .flash {
+    margin: $space-4 $space-6 0;
+    padding: $space-3 $space-4;
+    border: 0;
+    border-radius: 1.125rem;
+    box-shadow: none;
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+
+    &--success { background: var(--up-bg); color: var(--up); }
+    &--error { background: var(--down-bg); color: var(--down); }
+    &--warning { background: var(--tint); color: var(--text); }
+
+    @include mobile { margin-inline: $space-4; }
+}
+
+.ui-v2 .toast-container {
+    @include mobile {
+        right: $space-4;
+        bottom: calc(5.5rem + env(safe-area-inset-bottom)); // clear of the dock
+        width: min(20rem, calc(100% - #{$space-8}));
+    }
+}
+
+// Solid card underneath, so the tint reads the same over any page
+.ui-v2 .toast {
+    border: 0;
+    border-radius: 1.125rem;
+    background: var(--card);
+    box-shadow: 0 12px 32px rgba($plum, 0.28);
+    font-weight: $font-weight-semibold;
+
+    &--success { background-image: linear-gradient(var(--up-bg), var(--up-bg)); color: var(--up); }
+    &--error { background-image: linear-gradient(var(--down-bg), var(--down-bg)); color: var(--down); }
+}
+
+.ui-v2 .pwa-banner {
+    margin-top: $space-4;
+
+    &__panel {
+        border: 1px solid var(--line);
+        border-radius: 1.5rem;
+        background: var(--card);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        box-shadow: 0 12px 32px rgba($plum, 0.16);
+    }
+
+    &__title { color: var(--text); }
+    &__message { color: var(--muted); }
+
+    .btn {
+        min-height: 2.75rem;
+        border: 0;
+        border-radius: $radius-pill;
+        box-shadow: none;
+    }
+
+    .btn--primary { background: $violet; color: #fff; }
+    .btn--secondary { background: var(--tint); color: var(--text); }
+}
+
+// ---------- The old confirm dialog, on pages that have no v2 view yet ----------
+
+.ui-v2.confirm-dialog {
+    .confirm-dialog__panel {
+        border: 0;
+        border-radius: 1.75rem;
+        background: var(--card);
+        color: var(--text);
+        box-shadow: 0 24px 56px rgba($plum, 0.35);
+    }
+
+    .confirm-dialog__title { color: var(--text); }
+    .confirm-dialog__message { color: var(--muted); }
+
+    .btn {
+        min-height: 2.75rem;
+        border: 0;
+        border-radius: $radius-pill;
+        box-shadow: none;
+    }
+
+    .btn--primary { background: $violet; color: #fff; }
+    .btn--secondary { background: var(--tint); color: var(--text); }
+}
+
+// ---------- Loading skeletons: a violet panel over flat cards ----------
+
+.ui-v2 .skeleton-loader {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    gap: 1.25rem;
+
+    &::before { content: none; }
+    &:hover { background: none; box-shadow: none; transform: none; }
+
+    &__card,
+    &__panel {
+        border: 0;
+        border-radius: 1.75rem;
+        background: var(--card);
+        padding: 1.5rem;
+    }
+
+    &__block,
+    &__line { background: var(--tint); }
+
+    &__card::after,
+    &__panel::after,
+    &__block::after,
+    &__line::after {
+        background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--link) 10%, transparent), transparent);
+    }
+
+    &--page-shell .skeleton-loader__header {
+        justify-content: center;
+        min-height: 13.5rem;
+        padding: 1.5rem;
+        border-radius: 1.75rem;
+        background: $violet;
+
+        .skeleton-loader__block { background: rgba(#fff, 0.22); }
+    }
+}
+
+.ui-v2 .skel {
+    background: var(--tint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-v2 .sidebar,
+    .ui-v2 .sidebar__link { transition: none; }
+}

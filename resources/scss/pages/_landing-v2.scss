@@ -1,28 +1,16 @@
 @use '../variables' as *;
 @use '../mixins' as *;
+@use '../v2/tokens' as *;
 
 // ==========================================================================
 // Homepage v2. Self-contained: everything lives under .lv2 / .lv2-*
 // Palette comes from the brand violet plus the mascot (yolk, comb, shell).
 // ==========================================================================
 
-$violet: $color-indigo-600;
-$violet-deep: #3f36cf;
-$plum: $color-indigo-darkest;
-$ink: #1a1440;
-$yolk: #ffc83d;
-$yolk-text: #ffd977; // small yellow text on violet, 4.5:1 or better
 $stamp: #a82513;
-$spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-$settle: cubic-bezier(0.2, 0.8, 0.2, 1);
 
 .lv2 {
-    --paper: #f7f6ff;
-    --text: #{$ink};
-    --muted: #575078;
-    --card: #ffffff;
-    --tint: #e8e5ff;
-    --link: #{$violet};
+    @include palette-light;
     --sunny: #{$yolk};
     --sunny-text: #{$ink};
 
@@ -34,12 +22,7 @@ $settle: cubic-bezier(0.2, 0.8, 0.2, 1);
     overflow-x: clip;
 
     .dark & {
-        --paper: #120e2b;
-        --text: #f1efff;
-        --muted: #b6b0d8;
-        --card: #1e1844;
-        --tint: #261f57;
-        --link: #a5a0ff;
+        @include palette-dark($tint: #261f57);
         --sunny: #2a2160;
         --sunny-text: #f1efff;
     }
@@ -100,17 +83,17 @@ $settle: cubic-bezier(0.2, 0.8, 0.2, 1);
     font-weight: $font-weight-bold;
     line-height: 1.2;
     text-align: center;
-    box-shadow: 0 4px 0 #c98a00;
+    box-shadow: 0 4px 0 $yolk-edge;
     transition: transform 140ms $settle, box-shadow 140ms $settle;
 
     &:hover {
         transform: translateY(-2px);
-        box-shadow: 0 6px 0 #c98a00;
+        box-shadow: 0 6px 0 $yolk-edge;
     }
 
     &:active {
         transform: translateY(4px);
-        box-shadow: 0 0 0 #c98a00;
+        box-shadow: 0 0 0 $yolk-edge;
     }
 
     &--small {

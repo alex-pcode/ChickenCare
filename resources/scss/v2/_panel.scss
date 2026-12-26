@@ -1,0 +1,208 @@
+@use '../variables' as *;
+@use 'tokens' as *;
+
+// ---------- Violet panel ----------
+
+.ui-v2 .v2-panel {
+    // Violet in both themes, so everything inside follows along
+    --text: #fff;
+    --muted: #e3e0ff;
+    --link: #fff;
+    --tint: #ffffff29;
+    --line: #ffffff33;
+    --card: #{$violet};
+    --field: #fff;
+    --field-text: #{$ink};
+    --field-muted: #615b80;
+
+    container-type: inline-size;
+    overflow: hidden;
+    border-radius: 1.75rem;
+    background: $violet;
+    color: #fff;
+    line-height: 1.45;
+
+    :focus-visible { outline-color: $yolk; }
+
+    .v2-field__error { color: $yolk-text; }
+
+    &__top {
+        display: grid;
+        grid-template: 'title image' auto 'status image' auto 'action image' 1fr / minmax(0, 1fr) auto;
+        align-content: start;
+        column-gap: 1.5rem;
+        min-height: 13.5rem;
+        padding: 2rem 2.25rem;
+    }
+
+    &__title {
+        grid-area: title;
+        color: #fff;
+        font-size: clamp(1.75rem, 4.4cqi, 3.25rem);
+        font-weight: $font-weight-bold;
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+        text-wrap: balance;
+        overflow-wrap: break-word;
+    }
+
+    &__status {
+        grid-area: status;
+        max-width: 40rem;
+        margin-top: 0.875rem;
+        font-size: 1.1875rem;
+        overflow-wrap: break-word;
+    }
+
+    &__action {
+        grid-area: action;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        align-self: start;
+        gap: 0.75rem 1.25rem;
+        margin-top: 1.25rem;
+    }
+
+    &__image {
+        grid-area: image;
+        align-self: end;
+        width: auto;
+        max-width: 17rem;
+        height: 13rem;
+        margin-block: -0.5rem -2rem;
+        object-fit: contain;
+        object-position: bottom;
+        transform-origin: center bottom;
+        pointer-events: none;
+    }
+
+    &.v2-panel--plain .v2-panel__top {
+        grid-template: 'title' auto 'status' auto 'action' auto / minmax(0, 1fr);
+        min-height: 0;
+    }
+
+    &__facts {
+        display: grid;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        grid-template-rows: auto auto;
+        padding: 0.75rem 1.25rem;
+        background: $violet-ground;
+        list-style: none;
+
+        li, .v2-panel__fact {
+            display: grid;
+            grid-row: span 2;
+            grid-template-rows: subgrid;
+            min-width: 0;
+        }
+    }
+
+    &__fact {
+        padding: 0.625rem 1rem 0.75rem;
+        border-radius: 1.125rem;
+        color: #fff;
+        text-decoration: none;
+    }
+
+    a.v2-panel__fact {
+        transition: background-color 140ms linear;
+
+        &:hover { background: #ffffff1a; }
+    }
+
+    &__label {
+        color: #e3e0ff;
+        overflow-wrap: break-word;
+    }
+
+    &__value {
+        font-size: clamp(1.625rem, 3.2cqi, 2.5rem);
+        font-weight: $font-weight-bold;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+        font-variant-numeric: lining-nums;
+        overflow-wrap: anywhere;
+    }
+
+    &__band {
+        padding: 1.125rem 2.25rem 1.25rem;
+        background: $violet-ground;
+    }
+
+    .v2-panel__facts + .v2-panel__band { border-top: 1px solid var(--line); }
+
+    @container (max-width: 40rem) {
+        .v2-panel__top {
+            grid-template: 'title image' auto 'status status' auto 'action action' auto / minmax(0, 1fr) auto;
+            column-gap: 0.75rem;
+            min-height: 0;
+            padding: 1.25rem 1.125rem 1.375rem;
+        }
+
+        &.v2-panel--plain .v2-panel__top { grid-template: 'title' auto 'status' auto 'action' auto / minmax(0, 1fr); }
+
+        .v2-panel__title { align-self: center; font-size: 1.625rem; }
+
+        .v2-panel__image {
+            align-self: center;
+            max-width: 6.5rem;
+            height: 6.25rem;
+            margin: 0;
+        }
+
+        .v2-panel__facts {
+            grid-auto-flow: row;
+            grid-template-rows: none;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            padding: 0.5rem;
+        }
+
+        .v2-panel__fact {
+            padding: 0.5rem 0.625rem 0.625rem;
+            font-size: 0.9375rem;
+        }
+
+        .v2-panel__band { padding: 1rem 1.125rem 1.125rem; }
+    }
+
+    // ---------- Illustration movement ----------
+
+    .v2-motion-entrance { animation: v2-enter 1s $spring both; }
+
+    .v2-motion-wobble {
+        animation: v2-enter 1s $spring forwards, v2-wobble 4s ease-in-out 1s infinite;
+    }
+
+    .v2-motion-bob {
+        animation: v2-enter 1s $spring forwards, v2-bob 3s ease-in-out 1s infinite;
+    }
+
+    // `rotate`, not `transform`, so it doesn't fight the entrance
+    .v2-motion-rock {
+        animation: v2-enter 1s $spring forwards, v2-rock 8s ease-in-out 1.5s infinite;
+    }
+}
+
+@keyframes v2-enter {
+    from { opacity: 0; transform: scale(0.8) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes v2-wobble {
+    0%, 50%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(2deg); }
+    75% { transform: rotate(-2deg); }
+}
+
+@keyframes v2-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY($hover-lift-md); }
+}
+
+@keyframes v2-rock {
+    0%, 100% { rotate: 0deg; }
+    25% { rotate: -2deg; }
+    75% { rotate: 2deg; }
+}

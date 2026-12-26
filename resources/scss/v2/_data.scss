@@ -1,0 +1,353 @@
+@use '../variables' as *;
+@use 'tokens' as *;
+
+// ---------- Figures ----------
+
+.ui-v2 .v2-figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    gap: 1.125rem 1.5rem;
+}
+
+.ui-v2 .v2-figure {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; // numbers line up when a label wraps
+    min-width: 0;
+
+    &__label {
+        font-weight: $font-weight-semibold;
+        overflow-wrap: break-word;
+    }
+
+    &__value {
+        font-size: 2.25rem;
+        font-weight: $font-weight-bold;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+        font-variant-numeric: lining-nums;
+        overflow-wrap: anywhere;
+    }
+
+    &__unit {
+        margin-left: 0.25rem;
+        color: var(--muted);
+        font-size: 1.125rem;
+        letter-spacing: 0;
+    }
+
+    @media (max-width: 40rem) {
+        &__value { font-size: 1.75rem; }
+    }
+}
+
+// ---------- Comparison ----------
+
+.ui-v2 .v2-comparison {
+    min-width: 0;
+
+    &__head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 0.75rem;
+        margin-bottom: 0.75rem;
+    }
+
+    &__title {
+        color: inherit;
+        font-size: 1.125rem;
+        font-weight: $font-weight-bold;
+        overflow-wrap: break-word;
+    }
+
+    &__actions { display: flex; gap: 0.25rem; margin-left: auto; }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        gap: 0.75rem;
+
+        > div { display: flex; flex-direction: column-reverse; min-width: 0; }
+        > div:last-child { text-align: end; }
+    }
+
+    dt { color: var(--muted); overflow-wrap: break-word; }
+
+    dd {
+        font-size: clamp(1.375rem, 6vw, 2.25rem);
+        font-weight: $font-weight-bold;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+        font-variant-numeric: lining-nums;
+        overflow-wrap: anywhere;
+    }
+
+    &__arrow { color: var(--muted); font-size: 1.5rem; }
+}
+
+.ui-v2 .v2-change,
+.ui-v2 .v2-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.1875rem 0.625rem;
+    border-radius: $radius-pill;
+    background: var(--tint);
+    color: var(--text);
+    font-size: 0.9375rem;
+    font-weight: $font-weight-semibold;
+    line-height: 1.35;
+    white-space: nowrap;
+}
+
+.ui-v2 .v2-change--up,
+.ui-v2 .v2-badge--up { background: var(--up-bg); color: var(--up); }
+
+.ui-v2 .v2-change--down,
+.ui-v2 .v2-badge--down { background: var(--down-bg); color: var(--down); }
+
+.ui-v2 .v2-badge--warn { background: #fef3c7; color: #92400e; }
+.dark .ui-v2 .v2-badge--warn { background: #f59e0b33; color: #fcd34d; }
+
+// ---------- Progress ----------
+
+.ui-v2 .v2-progress__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-weight: $font-weight-semibold;
+}
+
+.ui-v2 .v2-meter {
+    height: 0.75rem;
+    margin-block: 0.5rem;
+    overflow: hidden;
+    border-radius: $radius-pill;
+    background: var(--tint);
+
+    span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--eggs);
+    }
+}
+
+.ui-v2 .v2-panel .v2-meter span { background: $yolk; }
+
+// ---------- Table ----------
+
+.ui-v2 .v2-table-wrap {
+    container-type: inline-size;
+    overflow-x: auto;
+}
+
+.ui-v2 .v2-table {
+    width: 100%;
+    border-collapse: collapse;
+    line-height: 1.4;
+
+    th, td {
+        padding: 0.625rem 0.75rem;
+        border: 0;
+        text-align: start;
+        vertical-align: middle;
+
+        &:first-child { padding-inline-start: 0; }
+        &:last-child { padding-inline-end: 0; }
+    }
+
+    th {
+        color: var(--muted);
+        font-size: 0.9375rem;
+        font-weight: $font-weight-semibold;
+    }
+
+    tbody tr { border-top: 1px solid var(--line); }
+
+    tbody tr.htmx-swapping { opacity: 0; transition: opacity 500ms linear; }
+
+    .v2-th--num,
+    .v2-cell--num { text-align: end; }
+
+    .v2-cell--main {
+        font-weight: $font-weight-medium;
+        overflow-wrap: anywhere;
+    }
+
+    .v2-cell--num {
+        font-weight: $font-weight-bold;
+        font-variant-numeric: tabular-nums lining-nums;
+        white-space: nowrap;
+    }
+
+    .v2-cell--actions {
+        text-align: end;
+        white-space: nowrap;
+
+        > * { margin-inline-start: 0.5rem; vertical-align: middle; }
+    }
+
+    .v2-input { min-width: 6rem; }
+}
+
+.ui-v2 .v2-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 2.75rem;
+    color: var(--link);
+    text-decoration: none;
+
+    &:hover, &.is-active {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+}
+
+// Compact row: what it is and how much on the first line, the rest underneath
+@container (max-width: 40rem) {
+    .ui-v2 .v2-table {
+        display: block;
+
+        thead, tbody { display: block; }
+
+        thead tr {
+            display: flex;
+            flex-wrap: wrap;
+            column-gap: 1rem;
+        }
+
+        th { display: none; padding: 0; }
+        th.v2-th--sort { display: block; }
+
+        tbody tr {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            column-gap: 0.75rem;
+            padding-block: 0.625rem;
+
+            // Breaks the line between the headline cells and the details
+            &::after { content: ''; order: 3; flex-basis: 100%; }
+        }
+
+        td { display: block; padding: 0; }
+
+        .v2-cell--main { order: 1; flex: 1 1 0; min-width: 0; }
+        .v2-cell--num { order: 2; margin-inline-start: auto; }
+
+        .v2-cell--meta {
+            order: 4;
+            min-width: 0;
+            color: var(--muted);
+            font-size: 0.9375rem;
+            overflow-wrap: anywhere;
+
+            &:empty { display: none; }
+        }
+
+        .v2-cell--actions { order: 5; flex: 1 0 100%; margin-top: 0.25rem; white-space: normal; }
+
+        // A row being edited shows its fields one under another
+        tbody tr.v2-row--editing {
+            row-gap: 0.5rem;
+
+            &::after { content: none; }
+            td { order: 0; flex: 1 0 100%; }
+        }
+    }
+}
+
+// ---------- Pagination ----------
+
+.ui-v2 .v2-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 1rem;
+}
+
+.ui-v2 .v2-page {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.875rem;
+    border-radius: $radius-pill;
+    color: var(--link);
+    font-weight: $font-weight-semibold;
+    text-decoration: none;
+    font-variant-numeric: lining-nums;
+
+    &:hover { background: var(--tint); text-decoration: none; }
+    &.is-current { background: $violet; color: #fff; }
+    &.is-off { background: none; color: var(--muted); opacity: 0.6; }
+}
+
+// ---------- Timeline ----------
+
+.ui-v2 .v2-timeline {
+    display: grid;
+    gap: 0.75rem;
+    list-style: none;
+
+    &__item {
+        position: relative;
+        min-width: 0;
+        margin-inline-start: 1.5rem;
+        padding: 1rem 1.25rem;
+        border-radius: 1.125rem;
+        background: var(--card);
+        overflow-wrap: break-word;
+
+        // Dot and the line down to the next one
+        &::before {
+            content: '';
+            position: absolute;
+            top: 1.25rem;
+            left: -1.5rem;
+            width: 0.75rem;
+            height: 0.75rem;
+            border-radius: 50%;
+            background: var(--eggs);
+        }
+
+        &:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 2.25rem;
+            bottom: -1.75rem;
+            left: calc(-1.125rem - 1px);
+            width: 2px;
+            background: var(--line);
+        }
+    }
+
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 0.75rem;
+        color: var(--muted);
+        font-size: 0.9375rem;
+    }
+
+    &__title {
+        margin-top: 0.25rem;
+        color: inherit;
+        font-size: 1.0625rem;
+        font-weight: $font-weight-semibold;
+    }
+
+    &__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+}
+
+// Inside a card the items need an edge of their own
+.ui-v2 .v2-card .v2-timeline__item { border: 1px solid var(--line); }

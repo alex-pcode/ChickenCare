@@ -34,13 +34,13 @@ $settle: cubic-bezier(0.2, 0.8, 0.2, 1);
     --down-bg: #fee2e2;
 }
 
-@mixin palette-dark {
+@mixin palette-dark($tint: #2b2360) {
     --paper: #120e2b;
     --text: #f1efff;
     --muted: #b6b0d8;
     --card: #1e1844;
     --line: #352d66;
-    --tint: #2b2360;
+    --tint: #{$tint};
     --link: #a5a0ff;
     --eggs: #8179f5;
     --up: #4ade80;

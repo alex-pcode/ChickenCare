@@ -1,0 +1,205 @@
+@use '../variables' as *;
+@use 'tokens' as *;
+
+// ---------- Cards ----------
+
+.ui-v2 .v2-card {
+    min-width: 0;
+    padding: 1.625rem 1.75rem;
+    border-radius: 1.75rem;
+    background: var(--card);
+    color: var(--text);
+    line-height: 1.45;
+
+    &__head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.5rem 1rem;
+        margin-bottom: 1.125rem;
+    }
+
+    &__heading { min-width: 0; }
+
+    &__heading p { margin-top: 0.25rem; }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.75rem;
+    }
+
+    @media (max-width: 40rem) {
+        padding: 1.25rem 1.125rem;
+        border-radius: 1.5rem;
+    }
+}
+
+// ---------- Buttons ----------
+
+.ui-v2 .v2-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3.5rem;
+    padding: 0.75rem 1.75rem;
+    border: 0;
+    border-radius: $radius-pill;
+    background: $yolk;
+    color: $ink;
+    font: inherit;
+    font-size: 1.125rem;
+    font-weight: $font-weight-bold;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    box-shadow: 0 4px 0 $yolk-edge;
+    cursor: pointer;
+    transition: transform 140ms $settle, box-shadow 140ms $settle, background-color 140ms linear;
+
+    &:hover { transform: translateY(-2px); box-shadow: 0 6px 0 $yolk-edge; }
+    &:active { transform: translateY(4px); box-shadow: 0 0 0 $yolk-edge; }
+
+    &--violet {
+        background: $violet;
+        color: #fff;
+        box-shadow: 0 4px 0 $violet-edge;
+
+        &:hover { box-shadow: 0 6px 0 $violet-edge; }
+        &:active { box-shadow: none; }
+    }
+
+    &--danger {
+        background: #b42318;
+        color: #fff;
+        box-shadow: 0 4px 0 #7a1710;
+
+        &:hover { box-shadow: 0 6px 0 #7a1710; }
+        &:active { box-shadow: none; }
+    }
+
+    &--quiet {
+        background: transparent;
+        color: var(--text);
+        box-shadow: inset 0 0 0 2px var(--muted);
+
+        &:hover { transform: none; box-shadow: inset 0 0 0 2px var(--muted); background: var(--tint); }
+        &:active { transform: scale(0.97); box-shadow: inset 0 0 0 2px var(--muted); }
+    }
+
+    &--small {
+        min-height: 2.75rem;
+        padding: 0.5rem 1.375rem;
+        font-size: 1.0625rem;
+    }
+
+    &--icon {
+        flex: none;
+        width: 2.75rem;
+        min-height: 2.75rem;
+        padding: 0;
+
+        svg { width: 1.25rem; height: 1.25rem; }
+    }
+
+    &:disabled {
+        background: var(--tint);
+        color: var(--text);
+        box-shadow: none;
+        transform: none;
+        cursor: default;
+    }
+}
+
+.ui-v2 .v2-link {
+    display: inline-block;
+    padding: 0.25rem 0;
+    border: 0;
+    background: transparent;
+    color: var(--link);
+    font: inherit;
+    font-weight: $font-weight-semibold;
+    text-align: start;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+
+    &:hover { text-decoration-thickness: 2px; }
+}
+
+button.v2-link:where(.ui-v2 *) { min-height: 2.75rem; }
+
+// ---------- Fields ----------
+
+.ui-v2 .v2-form {
+    display: grid;
+    gap: 1rem;
+
+    > .v2-btn { justify-self: start; }
+}
+
+.ui-v2 .v2-form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    align-items: start;
+    gap: 1rem;
+
+    &--2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+    &--4 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+}
+
+.ui-v2 .v2-field {
+    display: grid;
+    gap: 0.375rem;
+    min-width: 0;
+
+    &__label {
+        font-weight: $font-weight-semibold;
+        overflow-wrap: break-word;
+    }
+
+    &__required { color: var(--down); }
+
+    &__hint {
+        color: var(--muted);
+        font-size: 0.9375rem;
+    }
+
+    &__error {
+        color: var(--down);
+        font-size: 0.9375rem;
+        font-weight: $font-weight-semibold;
+    }
+
+    &--error .v2-input { border: 2px solid var(--down); }
+}
+
+.ui-v2 .v2-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid color-mix(in srgb, var(--muted) 65%, transparent);
+    border-radius: $radius-lg;
+    background-color: var(--field, var(--card));
+    box-shadow: none;
+    color: var(--field-text, var(--text));
+    font: inherit;
+    font-size: 1rem;
+    color-scheme: light;
+
+    &::placeholder { color: var(--field-muted, var(--muted)); opacity: 1; }
+
+    &:disabled { opacity: 0.6; }
+
+    &--area { resize: vertical; }
+}
+
+// Native pickers and dropdowns follow the theme, except on the white fields of the panel
+.dark .ui-v2 .v2-input { color-scheme: dark; }
+.dark .ui-v2 .v2-panel .v2-input { color-scheme: light; }
