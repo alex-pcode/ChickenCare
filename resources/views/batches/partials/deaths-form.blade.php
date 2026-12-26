@@ -37,8 +37,8 @@
         hx-swap="outerHTML"
         :hx-headers='json_encode(["Accept" => "application/json"])'
         hx-on::before-request="submitting = true; errors = []; success = false"
-        hx-on::after-request="submitting = false; if (event.detail.successful) { success = true; window.ChickenCare.htmx.resetForm(event); setTimeout(() => success = false, 4000); }"
-        hx-on::response-error="errors = window.ChickenCare.htmx.extractErrors(event.detail.xhr)">
+        hx-on::after-request="submitting = false; if (window.ChickenCare.htmx.responseOf(event).ok) { success = true; window.ChickenCare.htmx.resetForm(event); setTimeout(() => success = false, 4000); }"
+        hx-on::response-error="errors = window.ChickenCare.htmx.extractErrors(event)">
 
         <div class="batches__form-grid">
             <div class="batches__form-field">

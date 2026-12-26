@@ -1,6 +1,8 @@
 // Chart.js colours, fonts, grid and tooltip for UI v2. Series order is fixed (violet, amber,
 // teal, plum) and validated for colour blindness and 3:1 against the card in both themes.
 // Yolk fails 3:1 on white, so it is a highlight colour, not a series.
+import { onHtmx } from './htmx-adapter.js';
+
 const FONT = "'Fraunces', 'Inter', system-ui, sans-serif";
 
 const PALETTES = {
@@ -193,7 +195,10 @@ function drawDeclared(root) {
     });
 }
 
-['htmx:load', 'v2:refreshed'].forEach((name) => document.addEventListener(name, (event) => drawDeclared(event.target)));
-document.addEventListener('htmx:historyRestore', () => drawDeclared(document.body));
+const drawSwapped = (event) => drawDeclared(event.target);
+
+onHtmx('load', drawSwapped);
+document.addEventListener('v2:refreshed', drawSwapped);
+onHtmx('historyRestore', () => drawDeclared(document.body));
 
 window.v2Chart = { colors, theme, create };

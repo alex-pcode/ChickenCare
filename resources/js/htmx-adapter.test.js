@@ -1,0 +1,261 @@
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import test from 'node:test';
+import {
+    HTMX_EVENTS,
+    applyHtmxConfig,
+    cancelSwap,
+    extractErrors,
+    forceSwap,
+    formErrors,
+    holdRejected,
+    isNetworkFailure,
+    onHtmx,
+    requestHeaders,
+    requestOf,
+    resetForm,
+    responseOf,
+} from './htmx-adapter.js';
+
+// The two shapes, as htmx 2.0.8 and 4.0.2 build them
+function htmx2({ xhr, config = {}, ...detail } = {}, type = 'htmx:afterRequest') {
+    return { type, detail: { xhr, requestConfig: config, ...detail } };
+}
+
+function htmx4(ctx = {}, type = 'htmx:after:request') {
+    const event = new Event(type, { cancelable: true });
+    Object.defineProperty(event, 'detail', { value: { ctx } });
+
+    return event;
+}
+
+const xhr = (status, body = '', headers = {}) => ({
+    status,
+    responseText: body,
+    getResponseHeader: (name) => headers[name] ?? null,
+});
+
+const response = (status, headers = {}) => ({ status, headers: new Headers(headers) });
+
+test('every logical event maps to an htmx 2 name, and onHtmx listens for it', () => {
+    const target = new EventTarget();
+
+    for (const [logical, name] of Object.entries(HTMX_EVENTS)) {
+        let calls = 0;
+        onHtmx(logical, () => calls++, target);
+        target.dispatchEvent(new Event(name));
+
+        assert.equal(calls, 1, logical);
+        assert.ok(name.startsWith('htmx:'), name);
+    }
+});
+
+test('onHtmx fails loudly on an unknown logical name', () => {
+    for (const name of ['beforeRequets', 'htmx:beforeRequest', 'toString']) {
+        assert.throws(() => onHtmx(name, () => {}, new EventTarget()), /Unknown htmx event/);
+    }
+});
+
+test('requestOf reads an htmx 2 event', () => {
+    const element = {};
+    const target = {};
+    const event = htmx2({
+        elt: target,
+        target,
+        config: { elt: element, verb: 'post', path: '/app/eggs', boosted: true },
+    });
+
+    assert.deepEqual(requestOf(event), { element, target, verb: 'post', path: '/app/eggs', boosted: true });
+});
+
+test('requestOf reads an htmx 4 event and lower-cases the verb', () => {
+    const element = {};
+    const target = {};
+    const event = htmx4({
+        sourceElement: element,
+        target,
+        request: { method: 'PATCH', action: '/app/eggs/1', headers: { 'HX-Boosted': 'true' } },
+    });
+
+    assert.deepEqual(requestOf(event), { element, target, verb: 'patch', path: '/app/eggs/1', boosted: true });
+});
+
+test('requestOf resolves the selector string an htmx 4 retargeted request holds', () => {
+    const errors = {};
+    const ownerDocument = { querySelector: (selector) => (selector === '#egg-form-errors' ? errors : null) };
+    const at = (target) => requestOf(htmx4({ sourceElement: { ownerDocument }, target })).target;
+
+    assert.equal(at('#egg-form-errors'), errors);
+    assert.equal(at('#gone'), null);
+});
+
+test('requestOf gives nulls when the event says nothing about a request', () => {
+    const nothing = { element: null, target: null, verb: null, path: null, boosted: false };
+
+    assert.deepEqual(requestOf({ detail: {} }), nothing);
+    assert.deepEqual(requestOf(htmx4({})), nothing);
+});
+
+test('responseOf reads an htmx 2 event', () => {
+    const result = responseOf(htmx2({
+        successful: true,
+        xhr: xhr(200, '<tr></tr>', { 'Content-Type': 'text/html' }),
+    }));
+
+    assert.equal(result.status, 200);
+    assert.equal(result.ok, true);
+    assert.equal(result.text, '<tr></tr>');
+    assert.equal(result.header('Content-Type'), 'text/html');
+    assert.equal(result.header('HX-Trigger'), null);
+});
+
+test('responseOf reads an htmx 4 event and works ok out from the status', () => {
+    const at = (status) => responseOf(htmx4({ response: response(status, { 'Content-Type': 'text/html' }), text: 'body' }));
+
+    assert.equal(at(200).status, 200);
+    assert.equal(at(200).text, 'body');
+    assert.equal(at(200).header('Content-Type'), 'text/html');
+    assert.equal(at(200).header('HX-Trigger'), null);
+    assert.deepEqual([200, 204, 302, 422, 500].map((status) => at(status).ok), [true, true, true, false, false]);
+});
+
+test('responseOf gives a null status, never undefined, without a response', () => {
+    for (const event of [htmx2({ xhr: xhr(0) }), htmx2({}), htmx4({})]) {
+        const result = responseOf(event);
+
+        assert.equal(result.status, null);
+        assert.equal(result.ok, false);
+        assert.equal(result.text, '');
+        assert.equal(result.header('Content-Type'), null);
+    }
+});
+
+// Story 7 fixes this; until then a v1 form can clear itself on a rejected save
+test('on htmx 2 a force-swapped 422 counts as successful, unless the swap is cancelled after', () => {
+    const event = htmx2({ xhr: xhr(422) }, 'htmx:beforeSwap');
+    // htmx 2.0.8 sets this once the beforeSwap listeners have run
+    const verdict = () => responseOf({ detail: { ...event.detail, successful: !event.detail.isError } }).ok;
+
+    forceSwap(event);
+    assert.equal(event.detail.shouldSwap, true);
+    assert.equal(verdict(), true);
+
+    cancelSwap(event);
+    assert.equal(event.detail.shouldSwap, false);
+    assert.equal(verdict(), false);
+});
+
+test('cancelSwap prevents the default on htmx 4, and forceSwap leaves it alone', () => {
+    const forced = htmx4({ response: response(422) }, 'htmx:before:swap');
+    forceSwap(forced);
+    assert.equal(forced.defaultPrevented, false);
+
+    const cancelled = htmx4({ response: response(422) }, 'htmx:before:swap');
+    cancelSwap(cancelled);
+    assert.equal(cancelled.defaultPrevented, true);
+});
+
+test('requestHeaders returns the live headers in both shapes', () => {
+    const headers = {};
+
+    requestHeaders(htmx2({ headers }, 'htmx:configRequest'))['X-One'] = '1';
+    requestHeaders(htmx4({ request: { headers } }, 'htmx:config:request'))['X-Two'] = '2';
+
+    assert.deepEqual(headers, { 'X-One': '1', 'X-Two': '2' });
+});
+
+test('isNetworkFailure tells a failed send from a timeout and a swap error on htmx 2', () => {
+    assert.equal(isNetworkFailure(htmx2({ xhr: xhr(0) }, 'htmx:sendError')), true);
+    assert.equal(isNetworkFailure(htmx2({ xhr: xhr(0) }, 'htmx:timeout')), false);
+    assert.equal(isNetworkFailure(htmx2({ xhr: xhr(200) }, 'htmx:swapError')), false);
+});
+
+test('isNetworkFailure tells them apart on htmx 4', () => {
+    const error = (ctx) => isNetworkFailure(htmx4(ctx, 'htmx:error'));
+    const signal = (reason) => ({ signal: { reason } });
+
+    assert.equal(error({ request: signal(undefined) }), true);
+    assert.equal(error({ request: signal('timeout') }), false);
+    assert.equal(error({ request: signal(undefined), response: response(200) }), false);
+    // Script and trigger errors carry no ctx
+    assert.equal(isNetworkFailure({ type: 'htmx:error', detail: { error: new Error('x') } }), false);
+});
+
+test('extractErrors takes an XHR or an event of either shape', () => {
+    const body = JSON.stringify({ errors: { count: ['Too many.'], date: ['Required.'] } });
+    const headers = { 'Content-Type': 'application/json' };
+    const expected = ['Too many.', 'Required.'];
+
+    assert.deepEqual(extractErrors(xhr(422, body, headers)), expected);
+    assert.deepEqual(extractErrors(htmx2({ xhr: xhr(422, body, headers) })), expected);
+    assert.deepEqual(extractErrors(htmx4({ response: response(422, headers), text: body })), expected);
+});
+
+test('extractErrors falls back to the message, then to a general one', () => {
+    const headers = { 'Content-Type': 'application/json' };
+    const fallback = ['An unexpected error occurred.'];
+
+    assert.deepEqual(extractErrors(xhr(403, '{"message":"Not yours."}', headers)), ['Not yours.']);
+    assert.deepEqual(extractErrors(xhr(500, '{', headers)), fallback);
+    assert.deepEqual(extractErrors(xhr(500, '<p>no</p>')), fallback);
+    assert.deepEqual(extractErrors(htmx4({})), fallback);
+    assert.deepEqual(extractErrors(undefined), fallback);
+});
+
+test('holdRejected keeps only its own 422 out of the page and returns its messages', (t) => {
+    // Node has no DOM: one message per line of the body stands in for the .form-error elements
+    globalThis.DOMParser = class {
+        parseFromString(html) {
+            return { querySelectorAll: () => html.split('\n').map((textContent) => ({ textContent })) };
+        }
+    };
+    t.after(() => delete globalThis.DOMParser);
+
+    const element = {};
+    const events = {
+        htmx2: (status) => htmx2({ xhr: xhr(status, 'One\nTwo'), config: { elt: element } }, 'htmx:beforeSwap'),
+        htmx4: (status) => htmx4({ sourceElement: element, response: response(status), text: 'One\nTwo' }, 'htmx:before:swap'),
+    };
+    const cancelled = (event) => event.defaultPrevented === true || event.detail.shouldSwap === false;
+
+    for (const make of Object.values(events)) {
+        const mine = make(422);
+        assert.deepEqual(holdRejected(mine, (request) => request.element === element), ['One', 'Two']);
+        assert.deepEqual(formErrors(mine), ['One', 'Two']);
+        assert.equal(cancelled(mine), true);
+
+        for (const [event, isMine] of [[make(422), () => false], [make(200), () => true]]) {
+            assert.equal(holdRejected(event, isMine), null);
+            assert.equal(cancelled(event), false);
+        }
+    }
+});
+
+test('resetForm resets the form that made the request, else the one the event is on', () => {
+    let resets = 0;
+    const form = { tagName: 'FORM', reset: () => resets++ };
+
+    resetForm(htmx2({ config: { elt: form } }));
+    resetForm(htmx4({ sourceElement: form }));
+    resetForm({ target: form, detail: {} });
+    resetForm({ target: {}, detail: {} });
+
+    assert.equal(resets, 3);
+});
+
+test('applyHtmxConfig turns view transitions on under both names', () => {
+    const htmx = { config: {} };
+    applyHtmxConfig(htmx);
+
+    assert.deepEqual(htmx.config, { globalViewTransitions: true, transitions: true });
+});
+
+// The matching guard for the views is tests/Feature/HtmxAdapterGuardTest.php
+test('no script outside the adapter names an htmx event or reads its details', () => {
+    const forbidden = /htmx:[a-z]|detail\??\.(xhr|successful|elt|target|pathInfo)\b|requestConfig|shouldSwap/i;
+    const offenders = readdirSync(new URL('.', import.meta.url), { recursive: true })
+        .filter((file) => file.endsWith('.js') && !file.endsWith('.test.js') && file !== 'htmx-adapter.js')
+        .filter((file) => forbidden.test(readFileSync(new URL(file.replaceAll('\\', '/'), import.meta.url), 'utf8')));
+
+    assert.deepEqual(offenders, []);
+});

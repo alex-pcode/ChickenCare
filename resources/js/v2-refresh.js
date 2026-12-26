@@ -13,7 +13,9 @@
 // `data-refreshed` attribute; charts declared with data-v2-chart redraw themselves.
 // `data-refresh-synced` (with an id) is for boards whose own saves already return them whole: they
 // are only fetched again after an offline save was sent, and not while something is being typed there.
-// On these pages a JSON 422 is not swapped into the page, it arrives as htmx:responseError.
+// On these pages a JSON 422 is not swapped into the page, it arrives as a response error.
+
+import { cancelSwap, onHtmx, requestOf, responseOf } from './htmx-adapter.js';
 
 const REGIONS = '[data-refresh][id]';
 let latest = 0;
@@ -123,16 +125,16 @@ async function refresh(synced = false) {
     return true;
 }
 
-document.addEventListener('htmx:afterRequest', async (event) => {
-    const { requestConfig, successful } = event.detail;
+onHtmx('afterRequest', async (event) => {
+    const { element, target, verb, boosted } = requestOf(event);
 
-    if (!successful || !requestConfig || requestConfig.boosted || requestConfig.verb === 'get' || regions().length === 0) {
+    if (!responseOf(event).ok || !verb || boosted || verb === 'get' || regions().length === 0) {
         return;
     }
 
     // A dialog closes itself and drops focus on the body: put it back near what changed
-    const fromDialog = requestConfig.elt?.closest?.('[role="dialog"]');
-    const changed = fromDialog ? requestConfig.target?.closest?.(REGIONS) : null;
+    const fromDialog = element?.closest?.('[role="dialog"]');
+    const changed = fromDialog ? target?.closest?.(REGIONS) : null;
 
     if ((await refresh()) && changed && document.activeElement === document.body) {
         changed.tabIndex = -1;
@@ -142,14 +144,13 @@ document.addEventListener('htmx:afterRequest', async (event) => {
 
 // The app shows 422 answers by swapping them in, which would put JSON into the page.
 // Listens on window so that it runs after that handler on document.
-window.addEventListener('htmx:beforeSwap', (event) => {
-    const { xhr } = event.detail;
+onHtmx('beforeSwap', (event) => {
+    const response = responseOf(event);
 
-    if (xhr.status === 422 && regions().length > 0 && (xhr.getResponseHeader('Content-Type') ?? '').includes('json')) {
-        event.detail.shouldSwap = false;
-        event.detail.isError = true;
+    if (response.status === 422 && regions().length > 0 && (response.header('Content-Type') ?? '').includes('json')) {
+        cancelSwap(event);
     }
-});
+}, window);
 
 // For saves made with fetch() rather than htmx: document.dispatchEvent(new CustomEvent('v2:refresh'))
 document.addEventListener('v2:refresh', (event) => {

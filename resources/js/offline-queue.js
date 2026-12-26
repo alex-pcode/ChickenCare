@@ -1,3 +1,5 @@
+import { isNetworkFailure, onHtmx, requestOf } from './htmx-adapter.js';
+
 export const OFFLINE_QUEUE_SYNC_TAG = 'chickencare-offline-sync';
 
 const DB_NAME = 'chickencare-offline-queue';
@@ -890,7 +892,8 @@ export function createOfflineQueueManager(options = {}) {
     };
 
     const resolveFormFromEvent = (event) => {
-        const element = event.detail?.elt instanceof Element ? event.detail.elt : event.target;
+        const { element: requester } = requestOf(event);
+        const element = requester instanceof Element ? requester : event.target;
 
         if (isFormElement(element)) {
             return element;
@@ -967,7 +970,7 @@ export function createOfflineQueueManager(options = {}) {
             return;
         }
 
-        if (!navigatorObject.onLine || event.detail?.xhr?.status === 0) {
+        if (!navigatorObject.onLine || isNetworkFailure(event)) {
             void queueForm(form);
         }
     };
@@ -997,8 +1000,8 @@ export function createOfflineQueueManager(options = {}) {
     return {
         initialize() {
             documentObject.addEventListener('submit', handleSubmitCapture, true);
-            documentObject.addEventListener('htmx:beforeRequest', rememberAllowlistedRequest);
-            documentObject.addEventListener('htmx:sendError', handleSendError);
+            onHtmx('beforeRequest', rememberAllowlistedRequest, documentObject);
+            onHtmx('sendError', handleSendError, documentObject);
             windowObject.addEventListener('online', () => {
                 void processor.replayPending('online');
             });

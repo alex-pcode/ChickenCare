@@ -7,8 +7,8 @@
 <div class="xv2"
     x-data="{ success: false, errors: [], rowErrors: [], submitting: false }"
     x-on:htmx:response-error="
-        if ($event.detail.xhr.status === 422 && $event.target.closest('#expense-records')) {
-            rowErrors = window.ChickenCare.htmx.extractErrors($event.detail.xhr);
+        if (window.ChickenCare.htmx.responseOf($event).status === 422 && $event.target.closest('#expense-records')) {
+            rowErrors = window.ChickenCare.htmx.extractErrors($event);
         }
     "
     x-on:htmx:before-request="if ($event.target.closest('#expense-records')) { rowErrors = []; }">

@@ -163,7 +163,7 @@
                 hx-target="#batch-timeline-events"
                 hx-swap="afterbegin"
                 hx-on::before-request="submitting = true"
-                hx-on::after-request="submitting = false; if (event.detail.successful) { window.ChickenCare.htmx.resetForm(event); }">
+                hx-on::after-request="submitting = false; if (window.ChickenCare.htmx.responseOf(event).ok) { window.ChickenCare.htmx.resetForm(event); }">
                 @csrf
 
                 <div class="batches__form-grid">

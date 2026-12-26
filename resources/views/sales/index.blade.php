@@ -10,7 +10,7 @@
         hx-post="{{ route('app.sales.store') }}"
         hx-target="#sales-body"
         hx-swap="afterbegin"
-        hx-on::after-request="if(event.detail.successful) this.reset()">
+        hx-on::after-request="if(window.ChickenCare.htmx.responseOf(event).ok) this.reset()">
 
         <x-forms.form-row :cols="2">
             <x-forms.date-input name="sale_date" label="Date" :value="today()->format('Y-m-d')" required />

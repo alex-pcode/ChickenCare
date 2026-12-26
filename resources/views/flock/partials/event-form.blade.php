@@ -19,7 +19,7 @@
     @endif
     hx-target="#events-timeline"
     hx-swap="innerHTML"
-    hx-on::after-request="if(event.detail.successful && !{{ $isEdit ? 'true' : 'false' }}) { this.reset(); }"
+    hx-on::after-request="if(window.ChickenCare.htmx.responseOf(event).ok && !{{ $isEdit ? 'true' : 'false' }}) { this.reset(); }"
 >
     @csrf
     @if($isEdit)

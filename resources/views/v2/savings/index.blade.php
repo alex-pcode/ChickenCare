@@ -11,12 +11,9 @@
     x-data="{ priceErrors: [], periodErrors: [] }"
     x-on:htmx:before-request="priceErrors = []; periodErrors = []"
     x-on:htmx:before-swap.window="
-        const { xhr, requestConfig } = $event.detail;
-        if (xhr.status === 422 && $root.contains(requestConfig?.elt)) {
-            const list = [...new DOMParser().parseFromString(xhr.responseText, 'text/html').querySelectorAll('.form-error')].map((item) => item.textContent);
-            if (requestConfig.elt.closest('#savings-price-form')) { priceErrors = list; } else { periodErrors = list; }
-            $event.detail.shouldSwap = false;
-            $event.detail.isError = true;
+        const list = window.ChickenCare.htmx.holdRejected($event, ({ element }) => $root.contains(element));
+        if (list) {
+            if (window.ChickenCare.htmx.requestOf($event).element.closest('#savings-price-form')) { priceErrors = list; } else { periodErrors = list; }
         }
     ">
     <x-v2.banner type="error" x-show="periodErrors.length > 0" x-cloak>

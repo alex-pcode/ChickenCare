@@ -47,7 +47,7 @@
         hx-post="{{ route('app.customers.store') }}"
         hx-target="#customers-body"
         hx-swap="afterbegin"
-        hx-on::after-request="if(event.detail.successful) this.reset()">
+        hx-on::after-request="if(window.ChickenCare.htmx.responseOf(event).ok) this.reset()">
 
         <x-forms.form-row :cols="2">
             <x-forms.input name="name" label="Name" required placeholder="Customer name" />

@@ -26,8 +26,8 @@
             data-offline-queue="expenses"
             :hx-headers='json_encode(["Accept" => "application/json"])'
             hx-on::before-request="submitting = true; errors = []; success = false"
-            hx-on::after-request="submitting = false; if (event.detail.successful) { success = true; window.ChickenCare.htmx.resetForm(event); setTimeout(() => success = false, 3000); }"
-            hx-on::response-error="errors = window.ChickenCare.htmx.extractErrors(event.detail.xhr)"
+            hx-on::after-request="submitting = false; if (window.ChickenCare.htmx.responseOf(event).ok) { success = true; window.ChickenCare.htmx.resetForm(event); setTimeout(() => success = false, 3000); }"
+            hx-on::response-error="errors = window.ChickenCare.htmx.extractErrors(event)"
         >
             <x-forms.form-row :cols="3">
                 <x-forms.date-input name="date" :label="__('expenses.form.fields.date')" :value="now()->format('Y-m-d')" :max="now()->format('Y-m-d')" required />

@@ -12,11 +12,10 @@
         hx-swap="none"
         x-data="{ errors: [] }"
         x-on:htmx:before-request="errors = []"
-        x-on:htmx:before-swap.window="if ($event.detail.xhr.status === 422 && $event.detail.requestConfig.elt === $root) {
-            $event.detail.shouldSwap = false;
-            $event.detail.isError = true;
-            errors = [...new DOMParser().parseFromString($event.detail.xhr.responseText, 'text/html').querySelectorAll('.form-error')].map((line) => line.textContent);
-        }">
+        x-on:htmx:before-swap.window="
+            const messages = window.ChickenCare.htmx.holdRejected($event, ({ element }) => element === $root);
+            if (messages) errors = messages;
+        ">
         @csrf
         @method('PATCH')
 

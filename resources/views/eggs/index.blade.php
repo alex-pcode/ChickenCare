@@ -104,7 +104,7 @@
           data-offline-queue="eggs"
           x-data="{ detailed: false, submitting: false, success: false }"
           x-on:htmx:before-request="submitting = true; success = false; $el.querySelector('#egg-form-errors')?.replaceChildren()"
-          x-on:htmx:after-request="if ($event.detail.successful) { let c = $el.querySelector('[name=count]').value; submitting = false; success = true; setTimeout(() => success = false, 3000); logEggs(c); $el.reset(); detailed = false; }" @endif
+          x-on:htmx:after-request="if (window.ChickenCare.htmx.responseOf($event).ok) { let c = $el.querySelector('[name=count]').value; submitting = false; success = true; setTimeout(() => success = false, 3000); logEggs(c); $el.reset(); detailed = false; }" @endif
           class="egg-counter__form">
         @if (! $skel) @csrf @endif
 

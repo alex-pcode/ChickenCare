@@ -9,8 +9,8 @@
     data-offline-queue="expenses"
     :hx-headers="json_encode(['Accept' => 'application/json'])"
     x-on:htmx:before-request="submitting = true; errors = []; success = false"
-    x-on:htmx:after-request="submitting = false; if ($event.detail.successful) { success = true; window.ChickenCare.htmx.resetForm($event); setTimeout(() => success = false, 3000); }"
-    x-on:htmx:response-error="errors = window.ChickenCare.htmx.extractErrors($event.detail.xhr)">
+    x-on:htmx:after-request="submitting = false; if (window.ChickenCare.htmx.responseOf($event).ok) { success = true; window.ChickenCare.htmx.resetForm($event); setTimeout(() => success = false, 3000); }"
+    x-on:htmx:response-error="errors = window.ChickenCare.htmx.extractErrors($event)">
     <x-v2.form-row :cols="4">
         <x-v2.date name="date" :label="__('expenses.form.fields.date')" :value="now()->format('Y-m-d')" :max="now()->format('Y-m-d')" required />
         <x-v2.select name="category" :label="__('expenses.form.fields.category')"

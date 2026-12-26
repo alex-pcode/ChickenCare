@@ -53,7 +53,7 @@
             :hx-headers='json_encode(["Accept" => "application/json"])'
             hx-on::before-request="submitting = true; errors = []; success = false"
             hx-on::after-request="submitting = false;"
-            hx-on::response-error="errors = window.ChickenCare.htmx.extractErrors(event.detail.xhr)"
+            hx-on::response-error="errors = window.ChickenCare.htmx.extractErrors(event)"
         >
             {{-- Basic info --}}
             <x-forms.form-row :cols="2">

@@ -5,6 +5,7 @@
 @section('content')
 {{--
     Parts marked data-refresh are fetched again after a save or delete (resources/js/v2-refresh.js).
+    A rejected save comes back as a list of messages in HTML: it is kept out of the table.
     The analysis figures and chart come from the feed.stats endpoint, asked again on feed:changed.
 --}}
 <div class="xf2"
@@ -19,19 +20,10 @@
         run: 0,
         stats: { monthlyCostPerBird: 0, totalPurchased: 0, depletedCost: 0, feedCycles: 0, trends: [] },
 
-        {{-- A rejected save comes back as a list of messages in HTML: keep it out of the table --}}
-        holdBack(event) {
-            if (event.detail.xhr.status === 422 && this.$root.contains(event.detail.requestConfig?.elt)) {
-                event.detail.shouldSwap = false;
-                event.detail.isError = true;
-            }
-        },
+        errorsFrom(event) {
+            const messages = window.ChickenCare.htmx.formErrors(event);
 
-        errorsFrom(xhr) {
-            const messages = [...new DOMParser().parseFromString(xhr.responseText, 'text/html').querySelectorAll('.form-error')]
-                .map((message) => message.textContent);
-
-            return messages.length ? messages : window.ChickenCare.htmx.extractErrors(xhr);
+            return messages.length ? messages : window.ChickenCare.htmx.extractErrors(event);
         },
 
         money(value) {
@@ -120,17 +112,17 @@
     }"
     x-init="fetchStats()"
     x-on:feed:changed.window="fetchStats()"
-    x-on:htmx:before-swap.window="holdBack($event)"
+    x-on:htmx:before-swap.window="window.ChickenCare.htmx.holdRejected($event, ({ element }) => $root.contains(element))"
     x-on:htmx:response-error="
-        if ($event.detail.xhr.status === 422 && $event.target.closest('#feed-records')) {
-            rowErrors = errorsFrom($event.detail.xhr);
+        if (window.ChickenCare.htmx.responseOf($event).status === 422 && $event.target.closest('#feed-records')) {
+            rowErrors = errorsFrom($event);
         }
     "
     x-on:htmx:before-request="if ($event.target.closest('#feed-records')) { rowErrors = []; }"
     x-on:htmx:after-settle="
         {{-- A row swapped for another takes the focus with it: put it on the new one --}}
         const row = $event.target;
-        if (['put', 'patch', 'get'].includes($event.detail.requestConfig?.verb) && row.matches?.('tr[id^=feed-]') && document.activeElement === document.body) {
+        if (['put', 'patch', 'get'].includes(window.ChickenCare.htmx.requestOf($event).verb) && row.matches?.('tr[id^=feed-]') && document.activeElement === document.body) {
             (row.querySelector('input') ?? row.querySelector('[data-focus]'))?.focus({ preventScroll: true });
         }
     ">

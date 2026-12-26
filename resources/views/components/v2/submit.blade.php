@@ -16,7 +16,7 @@
         form.addEventListener('htmx:beforeRequest', () => { submitting = true; success = false; });
         form.addEventListener('htmx:afterRequest', (e) => {
             submitting = false;
-            if (e.detail.successful) {
+            if (window.ChickenCare.htmx.responseOf(e).ok) {
                 success = true;
                 setTimeout(() => { success = false; }, 2500);
             }

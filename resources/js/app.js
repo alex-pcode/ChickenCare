@@ -3,6 +3,20 @@ import Alpine from 'alpinejs';
 import intersect from '@alpinejs/intersect';
 import { createOfflineQueueManager } from './offline-queue.js';
 import { syncUiVersion } from './ui-version.js';
+import {
+    applyHtmxConfig,
+    cancelSwap,
+    extractErrors,
+    forceSwap,
+    formErrors,
+    holdRejected,
+    isNetworkFailure,
+    onHtmx,
+    requestHeaders,
+    requestOf,
+    resetForm,
+    responseOf,
+} from './htmx-adapter.js';
 import './viability-calculator.js';
 import './landing-v2.js';
 import './dashboard-v2.js';
@@ -12,9 +26,7 @@ import './v2-refresh.js';
 import './v2-history.js';
 
 window.htmx = htmx;
-// Crossfade/morph between pages on boosted navigation instead of a hard cut,
-// using the browser's View Transitions API (no-op in browsers without support).
-htmx.config.globalViewTransitions = true;
+applyHtmxConfig(htmx);
 window.Alpine = Alpine;
 window.ChickenCare = window.ChickenCare || {};
 window.ChickenCare.offlineQueue = createOfflineQueueManager();
@@ -308,42 +320,16 @@ window.ChickenCare.pwa = (() => {
 })();
 
 window.ChickenCare.htmx = {
-    extractErrors(xhr) {
-        if (!xhr) {
-            return ['An unexpected error occurred.'];
-        }
-
-        const contentType = xhr.getResponseHeader?.('Content-Type') ?? '';
-
-        if (contentType.includes('application/json')) {
-            try {
-                const payload = JSON.parse(xhr.responseText || '{}');
-                const validationErrors = Object.values(payload.errors ?? {}).flat().filter(Boolean);
-
-                if (validationErrors.length > 0) {
-                    return validationErrors;
-                }
-
-                if (typeof payload.message === 'string' && payload.message.trim() !== '') {
-                    return [payload.message];
-                }
-            } catch {
-                // Fall back to the generic message below.
-            }
-        }
-
-        return ['An unexpected error occurred.'];
-    },
-
-    resetForm(event) {
-        const form = event.detail?.elt instanceof HTMLFormElement
-            ? event.detail.elt
-            : event.target instanceof HTMLFormElement
-                ? event.target
-                : null;
-
-        form?.reset();
-    },
+    cancelSwap,
+    extractErrors,
+    formErrors,
+    holdRejected,
+    isNetworkFailure,
+    onHtmx,
+    requestHeaders,
+    requestOf,
+    resetForm,
+    responseOf,
 };
 
 window.ChickenCare.skeletons = (() => {
@@ -372,15 +358,17 @@ window.ChickenCare.skeletons = (() => {
     }
 
     function resolveTarget(event) {
-        if (event.detail?.requestConfig?.boosted) {
+        const { boosted, target } = requestOf(event);
+
+        if (boosted) {
             return document.querySelector('.app-layout__content[data-loading-skeleton]');
         }
 
-        return event.detail?.target instanceof HTMLElement ? event.detail.target : null;
+        return target instanceof HTMLElement ? target : null;
     }
 
     function destinationPath(event) {
-        const path = event.detail?.requestConfig?.path || event.detail?.pathInfo?.requestPath;
+        const { path } = requestOf(event);
 
         if (!path) {
             return null;
@@ -459,7 +447,7 @@ window.ChickenCare.skeletons = (() => {
             return;
         }
 
-        const skeletonUrl = event.detail?.requestConfig?.boosted
+        const skeletonUrl = requestOf(event).boosted
             ? SKELETON_ROUTES[destinationPath(event)]
             : null;
 
@@ -486,7 +474,7 @@ window.ChickenCare.skeletons = (() => {
         // Inline partial requests (forms, pagination) keep showing their skeleton
         // immediately. Boosted page navigations defer it past SHOW_DELAY_MS so fast
         // swaps stay flash-free and only slow ones reveal a skeleton.
-        if (!event.detail?.requestConfig?.boosted) {
+        if (!requestOf(event).boosted) {
             render(event);
             return;
         }
@@ -518,11 +506,11 @@ window.ChickenCare.skeletons = (() => {
     function hideFromEvent(event) {
         clearPending();
 
-        if (event.detail?.target instanceof HTMLElement) {
-            hide(event.detail.target);
-        }
+        const { boosted, target } = requestOf(event);
 
-        if (event.detail?.requestConfig?.boosted) {
+        hide(target);
+
+        if (boosted) {
             hide(document.querySelector('.app-layout__content[data-loading-skeleton]'));
         }
     }
@@ -760,18 +748,15 @@ if ('requestIdleCallback' in window && document.querySelector('.app-layout')) {
     }, { timeout: 2000 });
 }
 
-const htmxEventTarget = document;
-
 // Handle 422 validation errors in HTMX
-htmxEventTarget.addEventListener('htmx:beforeSwap', function(evt) {
-    if (evt.detail.xhr.status === 422) {
-        evt.detail.shouldSwap = true;
-        evt.detail.isError = false;
+onHtmx('beforeSwap', function(evt) {
+    if (responseOf(evt).status === 422) {
+        forceSwap(evt);
     }
 
     // Destroy Chart.js instances inside content about to be removed, so their
     // ResizeObservers don't fire on detached canvases (TypeError: ...ownerDocument).
-    const target = evt.detail.target;
+    const { target } = requestOf(evt);
     if (target && window.Chart) {
         target.querySelectorAll('canvas').forEach(function(canvas) {
             window.Chart.getChart(canvas)?.destroy();
@@ -779,39 +764,40 @@ htmxEventTarget.addEventListener('htmx:beforeSwap', function(evt) {
     }
 });
 
-htmxEventTarget.addEventListener('htmx:beforeRequest', function(evt) {
+onHtmx('beforeRequest', function(evt) {
     window.ChickenCare.skeletons.show(evt);
 });
 
 // Close modal when server sends closeModal trigger
-htmxEventTarget.addEventListener('closeModal', function() {
+document.addEventListener('closeModal', function() {
     document.body.style.overflow = '';
     document.getElementById('modal-container').innerHTML = '';
 });
 
 // Handle session expiry
-htmxEventTarget.addEventListener('htmx:responseError', function(evt) {
+onHtmx('responseError', function(evt) {
     window.ChickenCare.skeletons.hideAll();
 
-    if (evt.detail.xhr.status === 419) {
+    if (responseOf(evt).status === 419) {
         window.location.href = '/login';
     }
 });
 
-htmxEventTarget.addEventListener('htmx:afterSwap', function(evt) {
+onHtmx('afterSwap', function(evt) {
     window.ChickenCare.skeletons.hideFromEvent(evt);
 });
 
-htmxEventTarget.addEventListener('htmx:sendError', function() {
+onHtmx('sendError', function() {
     window.ChickenCare.skeletons.hideAll();
 });
 
-htmxEventTarget.addEventListener('htmx:afterSettle', function(evt) {
-    if (evt.detail.requestConfig?.boosted) {
+onHtmx('afterSettle', function(evt) {
+    const { boosted, target } = requestOf(evt);
+
+    if (boosted) {
         void syncUiVersion().finally(() => window.ChickenCare.routeWarmup.warmRoutesFromBody());
     }
 
-    const target = evt.detail.target;
     if (target) {
         target.querySelectorAll('script').forEach(function(oldScript) {
             const newScript = document.createElement('script');

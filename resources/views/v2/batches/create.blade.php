@@ -11,7 +11,7 @@
 {{-- A rejected save would be swapped into the form by the app: it becomes an error instead.
     On window, so that it runs after the app's own handler. --}}
 <div class="bf2" id="add-batch-form-container"
-    x-on:htmx:before-swap.window="if ($event.detail.xhr.status === 422 && $root.contains($event.detail.requestConfig.elt)) { $event.detail.shouldSwap = false; $event.detail.isError = true }"
+    x-on:htmx:before-swap.window="window.ChickenCare.htmx.holdRejected($event, ({ element }) => $root.contains(element))"
     x-data="{
         errors: [],
         mixes: @js($mixes),
@@ -43,7 +43,7 @@
         hx-post="{{ route('app.batches.store') }}"
         :hx-headers="json_encode(['Accept' => 'application/json'])"
         x-on:htmx:before-request="errors = []"
-        x-on:htmx:response-error="errors = window.ChickenCare.htmx.extractErrors($event.detail.xhr); $nextTick(() => $root.scrollIntoView())">
+        x-on:htmx:response-error="errors = window.ChickenCare.htmx.extractErrors($event); $nextTick(() => $root.scrollIntoView())">
         <x-v2.form-row>
             <x-v2.input name="batch_name" :label="__('ui_v2.batches.name')" :placeholder="__('ui_v2.batches.name_placeholder')" required />
             <x-v2.input name="breed" :label="__('ui_v2.batches.breed')" :placeholder="__('ui_v2.batches.breed_placeholder')" required />
