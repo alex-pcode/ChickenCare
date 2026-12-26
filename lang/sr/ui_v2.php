@@ -308,6 +308,7 @@ return [
         'update_batch' => 'Sačuvaj grupu',
     ],
     'savings' => [
+        'egg_price' => 'Cena jajeta ($)',
         'apply' => 'Primeni',
         'from' => 'Od datuma',
         'to' => 'Do datuma',

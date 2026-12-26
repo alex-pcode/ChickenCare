@@ -1,2 +1,200 @@
 @use '../../variables' as *;
 @use '../tokens' as *;
+
+// ==========================================================================
+// Feed v2: layout, analysis band in the panel, records and chart.
+// ==========================================================================
+
+.ui-v2 .xf2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    container-type: inline-size;
+
+    &-top {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+        min-width: 0;
+    }
+
+    // Banners above a card
+    &-entry,
+    &-records {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        min-width: 0;
+    }
+
+    &-entry > .v2-card { flex: 1; }
+
+    .v2-form > &-submit { justify-self: start; min-width: 12rem; }
+}
+
+@container (min-width: 56rem) {
+    .ui-v2 .xf2 > .xf2-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+// ---------- Panel: status and analysis figures ----------
+
+.ui-v2 .xf2-late { color: $yolk-text; }
+
+.ui-v2 .xf2-analysis {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+
+    &__title { color: inherit; font-size: 1.25rem; font-weight: $font-weight-bold; }
+}
+
+// "All time" stays on one line beside the short ranges
+.ui-v2 .xf2 .v2-segmented__item {
+    flex: 1 0 auto;
+    padding-inline: 0.5rem;
+    white-space: nowrap;
+}
+
+.ui-v2 .xf2-stats {
+    min-height: 9rem; // about the figures' height, so nothing jumps when they arrive
+    transition: opacity 140ms linear;
+
+    &[aria-busy='true'] { opacity: 0.7; }
+
+    &__empty { color: inherit; font-size: 1.125rem; font-weight: $font-weight-bold; }
+
+    .v2-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .v2-figure__value { font-size: clamp(1.5rem, 7cqi, 2.25rem); }
+}
+
+// ---------- Records ----------
+
+.ui-v2 .xf2-records .htmx-indicator:not(.htmx-request) { display: none; }
+
+.ui-v2 .xf2-records .xf2-nowrap { white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+
+.ui-v2 .xf2-records .xf2-depleted .v2-cell:not(.v2-cell--actions) { color: var(--muted); }
+
+.ui-v2 .xf2-amount {
+    display: flex;
+    gap: 0.375rem;
+
+    .v2-input { min-width: 0; }
+    input { flex: 2 1 5rem; }
+    select { flex: 1 0 5rem; width: auto; }
+}
+
+// Six columns need more room than the shared table's compact point allows for
+@container (min-width: 40.01rem) and (max-width: 62rem) {
+    .ui-v2 .xf2-records .v2-table th,
+    .ui-v2 .xf2-records .v2-table td { padding-inline: 0.375rem; }
+
+    // The long button wraps its own text, so Edit and delete stay beside it
+    .ui-v2 .xf2-records .v2-cell--actions > [hx-patch] {
+        max-width: 9.5rem;
+        padding-inline: 0.875rem;
+        font-size: 0.9375rem;
+        white-space: normal;
+    }
+}
+
+// Editing in the six columns: tighter fields, unit under quantity, buttons stacked
+@container (min-width: 40.01rem) and (max-width: 64rem) {
+    // The open row takes width from the others, so their actions may wrap
+    .ui-v2 .xf2-records .v2-table:has(.v2-row--editing) .v2-cell--actions { white-space: normal; }
+
+    .ui-v2 .xf2-records .v2-table .v2-row--editing {
+        .v2-input { min-width: 0; padding-inline: 0.5rem; }
+        input[type='number'] { min-width: 4.5rem; }
+        input[type='text'] { min-width: 6rem; }
+        .xf2-amount { flex-direction: column; }
+        .xf2-amount > * { flex: none; width: 100%; }
+
+        .v2-cell--actions > .v2-btn {
+            display: flex;
+            width: 100%;
+            margin: 0 0 0.375rem;
+            padding-inline: 0.75rem;
+        }
+    }
+}
+
+// Narrower still (a tablet): the long button goes above Edit and delete
+@container (min-width: 40.01rem) and (max-width: 50rem) {
+    .ui-v2 .xf2-records .v2-cell--actions > [hx-patch] {
+        display: flex;
+        margin: 0 0 0.25rem auto;
+    }
+}
+
+// Compact row: brand and price, the details under them, then the actions on their own line
+@container (max-width: 40rem) {
+    .ui-v2 .xf2-records .v2-table tbody tr:not(.v2-row--editing) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+
+        .v2-cell--main { flex: 1 1 0; order: -2; }
+        .v2-cell--num { order: -1; }
+        .v2-cell--meta { margin-inline-end: 0.25rem; }
+        .v2-cell--main + .v2-cell--meta { flex-basis: auto; }
+        .v2-cell--actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.625rem;
+            margin-inline-start: auto;
+            white-space: normal;
+
+            > * { flex: none; margin: 0; }
+        }
+
+        // An active bag has the longer button, so its actions take their own line
+        .v2-cell--actions:has(> [hx-patch]) {
+            flex: 1 0 100%;
+
+            > [hx-patch] {
+                flex: 0 1 auto;
+                min-width: 0;
+                margin-inline-end: auto;
+                padding-inline: 0.875rem;
+                font-size: 0.9375rem;
+            }
+        }
+    }
+
+    // Break the line between price and details
+    .ui-v2 .xf2-records .v2-table tbody tr:not(.v2-row--editing)::after {
+        content: '';
+        order: -1;
+        flex-basis: 100%;
+    }
+}
+
+// ---------- Chart ----------
+
+.ui-v2 .xf2-chart .v2-card__heading { flex: 1 1 14rem; }
+
+.ui-v2 .xf2-chart .v2-segmented { flex: 0 1 20rem; min-width: 16rem; }
+
+.ui-v2 .xf2-chart .v2-card__actions { flex: 0 1 20rem; }
+
+.ui-v2 .xf2-chart__wrap {
+    position: relative;
+    height: 22rem;
+
+    canvas { position: absolute; inset: 0; }
+
+    &--phone { display: none; }
+}
+
+@media (max-width: 40rem) {
+    .ui-v2 .xf2-chart__wrap {
+        height: 16.5rem;
+
+        &--phone { display: block; }
+        &--wide { display: none; }
+    }
+
+    .ui-v2 .xf2-chart .v2-card__actions { flex-basis: 100%; }
+}

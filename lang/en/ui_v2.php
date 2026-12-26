@@ -308,6 +308,7 @@ return [
         'update_batch' => 'Update Batch',
     ],
     'savings' => [
+        'egg_price' => 'Egg Price ($)',
         'apply' => 'Apply',
         'from' => 'Start Date',
         'to' => 'End Date',

@@ -241,3 +241,11 @@ button.v2-link:where(.ui-v2 *) { min-height: 2.75rem; }
 // Native pickers and dropdowns follow the theme, except on the white fields of the panel
 .dark .ui-v2 .v2-input { color-scheme: dark; }
 .dark .ui-v2 .v2-panel .v2-input { color-scheme: light; }
+
+// On the violet panel
+.ui-v2 .v2-panel .v2-segmented {
+    background: var(--tint);
+
+    .v2-segmented__item:hover { background: var(--tint); }
+    .v2-segmented__item[aria-selected='true'] { background: #fff; color: $violet; }
+}
