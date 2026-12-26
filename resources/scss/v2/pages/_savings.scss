@@ -1,2 +1,135 @@
 @use '../../variables' as *;
 @use '../tokens' as *;
+
+// ==========================================================================
+// Savings v2: panel with the egg price, the period's money, lifetime impact.
+// ==========================================================================
+
+.ui-v2 .sv2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    container-type: inline-size;
+
+    &-top {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+        min-width: 0;
+    }
+
+    &-money,
+    &-summary-region {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        min-width: 0;
+    }
+
+    // When the panel is the taller of the two, the analysis card takes up the slack
+    &-summary-region { flex: 1; }
+    &-analysis { flex: 1; }
+}
+
+@container (min-width: 56rem) {
+    .ui-v2 .sv2 > .sv2-top { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+}
+
+.ui-v2 .sv2-detail { display: block; margin-top: 0.5rem; color: var(--muted); font-size: 1rem; }
+
+// The bigger illustration Expenses got, under the title when the panel is half a row
+@container (min-width: 26.01rem) and (max-width: 40rem) {
+    .ui-v2 .sv2-panel .v2-panel__top { grid-template: 'title' auto 'status' auto 'image' 1fr / minmax(0, 1fr); }
+
+    .ui-v2 .sv2-panel .v2-panel__image {
+        justify-self: center;
+        max-width: 100%;
+        height: 16rem;
+        margin: 1rem 0 -1.5rem;
+    }
+}
+
+// ---------- Egg price ----------
+
+.ui-v2 .sv2-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+
+    .v2-field { flex: 1 1 7rem; }
+    .v2-btn { flex: none; min-width: 7rem; }
+}
+
+.ui-v2 .sv2-panel .v2-field__error { margin-top: 0.5rem; }
+
+// ---------- Summary ----------
+
+.ui-v2 .sv2-summary .v2-card__heading { flex: 1 1 12rem; }
+
+.ui-v2 .sv2-summary .v2-card__actions .v2-field { min-width: 12rem; }
+
+@container (max-width: 26rem) {
+    .ui-v2 .sv2-summary .v2-card__actions,
+    .ui-v2 .sv2-summary .v2-card__actions .v2-field { width: 100%; }
+}
+
+.ui-v2 .sv2-dates {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+
+    > * { min-width: 0; }
+}
+
+.ui-v2 .sv2-net {
+    margin-bottom: 1.25rem;
+    padding: 1rem 1.125rem;
+    border-radius: 1.25rem;
+
+    dt { font-weight: $font-weight-semibold; }
+
+    &--good { background: var(--up-bg); }
+    &--bad { background: var(--down-bg); }
+
+    &__value {
+        font-size: clamp(2.25rem, 9cqi, 3.5rem);
+        font-weight: $font-weight-bold;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+        font-variant-numeric: lining-nums;
+        overflow-wrap: anywhere;
+    }
+
+}
+
+.ui-v2 .sv2-net--good .sv2-net__value { color: var(--up); }
+.ui-v2 .sv2-net--bad .sv2-net__value { color: var(--down); }
+
+// ---------- Figures ----------
+
+.ui-v2 .sv2 .v2-figure { justify-content: flex-start; }
+
+.ui-v2 .sv2-figures .v2-figure__value,
+.ui-v2 .sv2-lifetime .v2-figure__value { font-size: 1.875rem; overflow-wrap: anywhere; }
+
+.ui-v2 .sv2-meta {
+    display: block;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-weight: $font-weight-normal;
+    line-height: 1.4;
+    letter-spacing: 0;
+}
+
+.ui-v2 .sv2 .sv2-good .v2-figure__value { color: var(--up); }
+.ui-v2 .sv2 .sv2-bad .v2-figure__value { color: var(--down); }
+
+.ui-v2 .sv2-none { align-self: center; color: var(--muted); }
+
+.ui-v2 .sv2-lifetime .v2-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+@container (min-width: 48rem) {
+    .ui-v2 .sv2 .sv2-lifetime .v2-figures { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
