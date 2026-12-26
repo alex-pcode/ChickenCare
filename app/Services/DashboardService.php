@@ -314,7 +314,7 @@ class DashboardService
     {
         $months = collect();
         for ($i = 5; $i >= 0; $i--) {
-            $months->push(now()->subMonths($i));
+            $months->push(now()->startOfMonth()->subMonths($i));
         }
 
         $expenses = $user->expenses()
