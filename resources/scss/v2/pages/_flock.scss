@@ -1,2 +1,78 @@
 @use '../../variables' as *;
 @use '../tokens' as *;
+
+// ==========================================================================
+// My Flock v2: layout and the figures inside the panel.
+// ==========================================================================
+
+.ui-v2 .fv2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    container-type: inline-size;
+
+    &-top {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+        min-width: 0;
+    }
+
+    // A banner above the form card
+    &-entry {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        min-width: 0;
+    }
+
+    &-entry #event-form-container { display: flex; flex: 1; flex-direction: column; scroll-margin-top: 1rem; }
+    &-entry #event-form-container > .v2-card { flex: 1; }
+
+    &-expected { display: block; }
+
+    &-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+    &-actions > .v2-btn[type='submit'] { min-width: 12rem; }
+
+    &-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(5.25rem, 1fr));
+        gap: 1rem 0.75rem;
+
+        > div { min-width: 0; }
+        dt { color: var(--muted); overflow-wrap: break-word; }
+        dd { font-size: clamp(1.625rem, 6cqi, 2.5rem); font-weight: $font-weight-bold; line-height: 1.15; letter-spacing: -0.03em; }
+
+        small {
+            display: block;
+            color: var(--muted);
+            font-size: 0.875rem;
+            font-weight: $font-weight-normal;
+            letter-spacing: 0;
+            line-height: 1.35;
+        }
+    }
+
+    &-notice {
+        display: grid;
+        justify-items: start;
+        gap: 0.75rem;
+
+        ul { padding-inline-start: 1.25rem; }
+    }
+
+    #fv2-recount:has(.v2-comparison) {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--line);
+    }
+
+    .v2-timeline__item.htmx-swapping { opacity: 0; transition: opacity 500ms linear; }
+
+    .v2-timeline__actions { align-items: center; justify-content: flex-end; margin-top: 0.25rem; }
+    .v2-timeline__actions .v2-link { margin-inline-end: auto; }
+}
+
+@container (min-width: 56rem) {
+    .ui-v2 .fv2 > .fv2-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}

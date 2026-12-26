@@ -1,2 +1,99 @@
 @use '../../variables' as *;
 @use '../tokens' as *;
+
+// ==========================================================================
+// Batches v2: the list, and the add and edit forms.
+// ==========================================================================
+
+// ---------- List ----------
+
+.ui-v2 .bl2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+
+    > .v2-tabs { justify-self: start; min-width: min(100%, 24rem); }
+    > .v2-tabs .v2-tab { padding-inline: 0.875rem; }
+
+    &-hint { margin-bottom: 0.75rem; }
+
+    &-row { cursor: pointer; }
+    &-row:hover { background: color-mix(in srgb, var(--tint) 45%, transparent); }
+
+    &-breed { display: block; color: var(--muted); font-size: 0.9375rem; font-weight: $font-weight-normal; }
+
+    &-date { white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+
+    .v2-th--num, .v2-cell--count { text-align: end; }
+
+    &-laying { white-space: nowrap; }
+    &-laying .v2-btn { margin-inline-start: 0.25rem; vertical-align: middle; }
+
+    // The calendar button opens an editor: no red hover, as delete has
+    &-laying .v2-btn--ghost:hover { background: var(--tint); color: var(--text); }
+}
+
+// Seven columns: tighten before the compact row takes over
+@container (min-width: 40.01rem) and (max-width: 56rem) {
+    .ui-v2 .bl2 .bl2-table .v2-table {
+        font-size: 0.875rem;
+
+        th, td { padding-inline: 0.3125rem; }
+        .v2-cell--main { min-width: 7.5rem; }
+        .bl2-laying { white-space: normal; }
+        .bl2-date { white-space: normal; }
+    }
+}
+
+// Compact row: name and count, then status, then the rest with their labels
+@container (max-width: 40rem) {
+    .ui-v2 .bl2 .bl2-table .v2-table tbody {
+        tr {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            column-gap: 0.75rem;
+            row-gap: 0.25rem;
+        }
+
+        .v2-cell--main { flex: 1 1 calc(100% - 4rem); }
+        .v2-cell--num { font-size: 1.25rem; }
+        .v2-cell--count { text-align: start; }
+        .bl2-status { flex: 1 0 100%; }
+        .bl2-status--none { display: none; }
+        .bl2-laying { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.25rem; }
+
+        td[data-label]::before { content: attr(data-label) ': '; }
+    }
+}
+
+// ---------- Add and edit ----------
+
+.ui-v2 .bf2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    width: min(100%, 56rem);
+
+    &-back { justify-self: start; min-height: 2.75rem; display: inline-flex; align-items: center; }
+
+    &-counts {
+        display: grid;
+        gap: 0.5rem;
+        min-width: 0;
+        border: 0;
+
+        legend { margin-bottom: 0.5rem; font-weight: $font-weight-semibold; }
+        legend span { font-weight: $font-weight-normal; font-size: 0.9375rem; }
+
+        &__grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+            gap: 1rem;
+        }
+    }
+
+    &-composition { padding: 0.75rem 1rem; border-radius: $radius-lg; background: var(--tint); }
+
+    .v2-form > &-submit { justify-self: start; min-width: 12rem; }
+}
