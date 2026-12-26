@@ -75,7 +75,7 @@
     gap: 1rem;
     width: min(100%, 56rem);
 
-    &-back { justify-self: start; min-height: 2.75rem; display: inline-flex; align-items: center; }
+    &-back { justify-self: start; }
 
     &-counts {
         display: grid;

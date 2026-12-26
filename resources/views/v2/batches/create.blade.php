@@ -29,7 +29,7 @@
             return this.mixes.mixed;
         },
     }">
-    <x-v2.link :href="route('app.batches.index')" class="bf2-back">← {{ __('batches.actions.back_to_batches') }}</x-v2.link>
+    <x-v2.button variant="quiet" size="small" :href="route('app.batches.index')" class="bf2-back"><span aria-hidden="true">←</span> {{ __('batches.actions.back_to_batches') }}</x-v2.button>
 
     <x-v2.banner type="error" x-show="errors.length > 0" x-cloak>
         <div>{{ __('ui_v2.batches.errors_heading') }}</div>

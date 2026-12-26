@@ -9,7 +9,7 @@
 @endphp
 
 <div class="bf2">
-    <x-v2.link :href="route('app.batches.show', $batch)" class="bf2-back">← {{ __('ui_v2.batches.back_to_batch') }}</x-v2.link>
+    <x-v2.button variant="quiet" size="small" :href="route('app.batches.show', $batch)" class="bf2-back"><span aria-hidden="true">←</span> {{ __('ui_v2.batches.back_to_batch') }}</x-v2.button>
 
     {{-- hx-boost off: a boosted save that fails validation replaces the whole page with a bare list of errors --}}
     <x-v2.form-card :title="__('ui_v2.batches.edit_title')" method="PUT" :action="route('app.batches.update', $batch)" hx-boost="false">
