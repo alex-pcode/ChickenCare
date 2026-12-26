@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\DeathRecord;
 use App\Models\FlockBatch;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -157,6 +158,94 @@ class UiV2BatchesTest extends TestCase
         ])->assertRedirect(route('app.batches.show', $batch));
 
         $this->assertSame('New name', $batch->fresh()->batch_name);
+    }
+
+    public function test_the_batch_page_has_every_figure_detail_and_form(): void
+    {
+        $user = User::factory()->premium()->create();
+        $batch = FlockBatch::factory()->for($user)->create([
+            'batch_name' => 'Spring Layers', 'breed' => 'Sussex', 'type' => 'mixed', 'source' => 'Hatchery', 'notes' => 'Green rings',
+            'hens_count' => 27, 'brooding_count' => 1, 'roosters_count' => 2, 'chicks_count' => 0, 'current_count' => 28,
+            'initial_count' => 30, 'cost' => 240, 'age_at_acquisition' => 'juvenile', 'acquisition_date' => '2026-03-14', 'actual_laying_start_date' => '2026-06-02',
+        ]);
+        $batch->batchEvents()->create(['user_id' => $user->id, 'date' => '2026-05-01', 'type' => 'vaccination', 'description' => 'Spring jabs', 'affected_count' => 28, 'notes' => 'All calm']);
+
+        $response = $this->v2($user)->get(route('app.batches.show', $batch))->assertOk();
+
+        $response->assertSee('v2-panel--lead', false)
+            ->assertSee('aria-label="'.__('batches.actions.back_to_batches').'"', false)
+            ->assertSeeInOrder(['id="bv2-facts"', __('ui_v2.batches.birds_now'), '28', __('ui_v2.batches.laying_active'), __('ui_v2.batches.male_birds'), __('ui_v2.batches.currently_brooding'), __('ui_v2.batches.no_chicks'), '13 weeks', 'Since 14. Mar 2026.', '$240.00', '$8.00 per bird'], false)
+            ->assertSee(__('batches.age.juvenile'))
+            ->assertSee('Hatchery')
+            ->assertSee('30 birds')
+            ->assertSee("Laying since 02.\u{a0}Jun\u{a0}2026.", false)
+            ->assertSee('Green rings')
+            ->assertSee('Spring jabs')
+            ->assertSee('28 birds affected')
+            ->assertSee('All calm')
+            ->assertSee('hx-get="'.route('app.batches.composition-modal', $batch).'"', false)
+            ->assertSee('hx-get="'.route('app.batches.laying-date-modal', $batch).'"', false)
+            ->assertSee('hx-post="'.route('app.batches.events.store', $batch).'"', false)
+            ->assertSee('hx-post="'.route('app.batches.deaths.store', $batch).'"', false)
+            ->assertSee('hx-get="'.route('app.batches.deaths.index', $batch).'"', false)
+            ->assertSee('max="28"', false)
+            ->assertDontSee('batches__detail', false);
+    }
+
+    public function test_a_free_batch_that_is_not_laying_and_has_no_birds_left(): void
+    {
+        $user = User::factory()->premium()->create();
+        $batch = FlockBatch::factory()->for($user)->create(['cost' => 0, 'actual_laying_start_date' => null, 'current_count' => 0, 'notes' => null]);
+
+        $this->v2($user)->get(route('app.batches.show', $batch))
+            ->assertOk()
+            ->assertSee(__('ui_v2.batches.free'))
+            ->assertSee(__('ui_v2.batches.no_cost'))
+            ->assertSee(__('ui_v2.batches.not_laying_yet'))
+            ->assertSee(__('ui_v2.batches.timeline_empty'))
+            ->assertSee('class="v2-btn v2-btn--violet bv2-submit" disabled', false)
+            ->assertDontSee('bv2-details__notes', false);
+    }
+
+    public function test_the_batch_dialogs_history_and_saves_come_back_in_v2(): void
+    {
+        $user = User::factory()->premium()->create();
+        $batch = FlockBatch::factory()->for($user)->create(['type' => 'roosters', 'current_count' => 20]);
+
+        $this->v2($user)->get(route('app.batches.composition-modal', $batch), self::HTMX)
+            ->assertSee('v2-dialog', false)
+            ->assertSee('hx-patch="'.route('app.batches.composition', $batch).'"', false);
+        $this->v2($user)->get(route('app.batches.laying-date-modal', $batch), self::HTMX)
+            ->assertSee('v2-dialog', false)
+            ->assertSee(__('ui_v2.batches.laying_unusual', ['type' => 'roosters']));
+
+        $this->v2($user)->get(route('app.batches.deaths.index', $batch), self::HTMX)
+            ->assertSee(__('ui_v2.batches.history_empty_title'));
+        DeathRecord::factory()->count(11)->create(['batch_id' => $batch->id, 'user_id' => $user->id, 'cause' => 'predator', 'count' => 1]);
+        $this->v2($user)->get(route('app.batches.deaths.index', ['batch' => $batch, 'sort' => 'count', 'dir' => 'asc']), self::HTMX)
+            ->assertSee(__('ui_v2.batches.causes.predator'))
+            ->assertSee('aria-sort="ascending"', false)
+            ->assertSee('v2-pagination', false)
+            ->assertDontSee('hx-push-url', false);
+
+        $this->v2($user)
+            ->post(route('app.batches.deaths.store', $batch), ['date' => '2026-06-01', 'count' => 2, 'cause' => 'age', 'description' => 'Old hen'], self::HTMX)
+            ->assertOk()
+            ->assertSee('id="deaths-form-region"', false)
+            ->assertSee(__('batches.messages.loss_logged'))
+            ->assertSee('max="18"', false);
+
+        $this->v2($user)
+            ->post(route('app.batches.events.store', $batch), ['date' => '2026-06-01', 'type' => 'relocation', 'description' => 'New run'], self::HTMX)
+            ->assertOk()
+            ->assertSee('v2-timeline__item', false)
+            ->assertSee(__('ui_v2.batches.event_types.relocation'));
+
+        // The page reads these lines into its error banner
+        $this->v2($user)
+            ->post(route('app.batches.events.store', $batch), [], self::HTMX)
+            ->assertStatus(422)
+            ->assertSee('class="form-error"', false);
     }
 
     private function v2(User $user): static

@@ -85,6 +85,32 @@
         min-height: 0;
     }
 
+    // A way back, left of the title: the other lines keep to the title's edge
+    &.v2-panel--plain.v2-panel--lead .v2-panel__top {
+        --title-size: clamp(1.375rem, 3cqi, 2.25rem);
+
+        grid-template: 'lead title' auto 'lead status' auto 'action action' auto / auto minmax(0, 1fr);
+        column-gap: 0.75rem;
+        padding: 1.5rem 1.25rem 1.25rem;
+
+        .v2-panel__title { font-size: var(--title-size); overflow-wrap: anywhere; }
+
+        @container (min-width: 40.01rem) {
+            grid-template: 'lead title action' auto 'lead status action' auto / auto minmax(0, 1fr) auto;
+            padding-inline: 2rem;
+
+            .v2-panel__action { align-self: center; margin: 0 0 0 0.625rem; }
+        }
+    }
+
+    // Centred on the title's first line (line-height 1.08)
+    &__lead {
+        grid-area: lead;
+        align-self: start;
+        height: 2.75rem;
+        margin-block: calc((1.08 * var(--title-size) - 2.75rem) / 2);
+    }
+
     &__facts {
         display: grid;
         grid-auto-columns: minmax(0, 1fr);

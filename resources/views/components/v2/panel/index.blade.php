@@ -1,4 +1,5 @@
-{{-- Violet hero: illustration, title, status, optional action, then key figures in the darker band. --}}
+{{-- Violet hero: illustration, title, status, optional action, then key figures in the darker band.
+    `lead` is a small control left of the title (a way back); it is laid out for panels without a picture. --}}
 @props([
     'title' => null,
     'image' => null,
@@ -7,12 +8,16 @@
     'headingId' => 'v2-panel-title',
     'titleAs' => 'h2',
     'action' => null,
+    'lead' => null,
     'facts' => null,
     'band' => null,
 ])
 
-<section {{ $attributes->class(['v2-panel', 'v2-panel--plain' => ! $image])->merge($title ? ['aria-labelledby' => $headingId] : []) }}>
+<section {{ $attributes->class(['v2-panel', 'v2-panel--plain' => ! $image, 'v2-panel--lead' => $lead])->merge($title ? ['aria-labelledby' => $headingId] : []) }}>
     <div class="v2-panel__top">
+        @if ($lead)
+            <div class="v2-panel__lead">{{ $lead }}</div>
+        @endif
         @if ($title)
             <{{ $titleAs }} class="v2-panel__title" id="{{ $headingId }}">{{ $title }}</{{ $titleAs }}>
         @endif
