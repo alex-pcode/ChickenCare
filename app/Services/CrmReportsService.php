@@ -324,7 +324,7 @@ class CrmReportsService
 
                 $monthlyTrend = [];
                 for ($i = 5; $i >= 0; $i--) {
-                    $date = $now->copy()->subMonths($i);
+                    $date = $now->copy()->startOfMonth()->subMonths($i);
                     $monthKey = $date->format('Y-m');
                     $trendRow = $trendRows->get($monthKey);
 

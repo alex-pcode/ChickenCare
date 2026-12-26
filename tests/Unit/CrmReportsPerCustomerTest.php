@@ -32,6 +32,20 @@ class CrmReportsPerCustomerTest extends TestCase
         $this->assertSame($expected, $report['avgDaysBetween']);
     }
 
+    public function test_monthly_trend_has_six_different_months_on_the_last_day_of_a_month(): void
+    {
+        $this->travelTo('2026-12-31 12:00:00');
+
+        $user = User::factory()->create();
+        $customer = Customer::factory()->for($user)->create();
+        Sale::factory()->for($user)->create(['customer_id' => $customer->id, 'sale_date' => '2026-11-10', 'total_amount' => 7.50]);
+
+        $trend = collect(app(CrmReportsService::class)->perCustomer($user, $customer->id)['monthlyTrend']);
+
+        $this->assertSame(['Jul 2026', 'Aug 2026', 'Sep 2026', 'Oct 2026', 'Nov 2026', 'Dec 2026'], $trend->pluck('month')->all());
+        $this->assertSame(7.5, $trend->firstWhere('month', 'Nov 2026')['revenue']);
+    }
+
     /**
      * @return array<string, array{0: array<int, string>, 1: int|null}>
      */
