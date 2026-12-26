@@ -185,13 +185,31 @@ If v1 is retired first, Areas A to E shrink to the shared components, and this a
 
 ## Completion Notes
 
-*(filled in by Dev)*
+Verified 26 December 2026. "Files" are Blade files with any `hx-` attribute, "occurrences" the inheritable attributes in them (the AC 1 list plus `hx-boost` and `hx-disabled-elt`), both counted after the fixes. A straggler is one element that others relied on.
 
 | Area | Files checked | Occurrences checked | Stragglers found | Stragglers fixed |
 |---|---|---|---|---|
-| A — Eggs & Dashboard | | | | |
-| B — Expenses & Feed | | | | |
-| C — Batches & Flock | | | | |
-| D — CRM, Customers & Sales | | | | |
-| E — Savings, Account & Shared | | | | |
-| F — UI v2 | | | | |
+| A — Eggs & Dashboard | 8 | 21 | 0 | 0 |
+| B — Expenses & Feed | 13 | 70 | 0 | 0 |
+| C — Batches & Flock (v1) | 14 | 64 | 3 | 3 |
+| D — CRM, Customers & Sales | 13 | 72 | 2 | 2 |
+| E — Savings, Account & Shared | 12 | 34 | 0 | 0 |
+| F — UI v2 | 61 | 230 | 1 | 1 |
+
+`hx-sync` on the sort and page links (AC 13) is a known case and not counted.
+
+Stragglers:
+
+- **C:** the v1 batch list pager was a plain boosted link that inherited the region's `hx-target`, `hx-swap` and `hx-sync`. Its `HX-Boosted` header made the controller answer with the whole page, to be swapped into the list (read from the code, not seen in a browser). It now requests the list itself.
+- **C:** the v1 death history pager inherited `hx-target` and `hx-swap`. On htmx 4 it would have opened the bare table as a page.
+- **C** (v1) and **F** (v2): the laying date button in a batch row inherited `hx-sync`. It now carries it.
+- **D:** the two v1 CRM report wrappers passed their `HX-Target` override to the inputs inside. The inputs now carry it.
+
+Guard (`tests/Feature/HtmxInheritanceGuardTest.php`):
+
+- Links and forms picked up by `hx-boost` count as making their own request.
+- A link with `hx-target="body"` may inherit `hx-sync`: it leaves the page (the empty states inside the batch list).
+- An element containing requesting elements is flagged for every inheritable attribute, not only the six in AC 2.
+- Seven views with `hx-` attributes are included by nothing and are only checked as source: `savings/partials/preferences`, `crm/partials/tab-reports`, `components/modals/confirm-delete`, and `batches/partials/{event-row,death-row}` in both versions.
+
+Not done here: the browser check of quick repeated sorting (AC 13).

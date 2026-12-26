@@ -14,6 +14,7 @@
                 hx-trigger="change"
                 hx-target="#crm-reports-content"
                 hx-swap="innerHTML"
+                hx-headers='{"HX-Target": "crm-reports-content"}'
                 hx-vals='{"view":"customer"}'>
             <option value="">{{ __('crm.reports.choose_customer') }}</option>
             @foreach($customers as $customer)

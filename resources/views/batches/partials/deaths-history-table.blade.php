@@ -83,7 +83,7 @@
 
             @if($records->hasPages())
                 <div class="mt-4">
-                    <x-tables.pagination :paginator="$records" />
+                    <x-tables.pagination :paginator="$records" target="#deaths-history-region" />
                 </div>
             @endif
         </div>

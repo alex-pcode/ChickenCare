@@ -40,6 +40,7 @@
                        hx-trigger="change"
                        hx-target="#crm-reports-content"
                        hx-swap="innerHTML"
+                       hx-headers='{"HX-Target": "crm-reports-content"}'
                        hx-vals='js:{view:"overview",period:"custom",from:document.getElementById("crm-from").value,to:document.getElementById("crm-to").value}'>
             </div>
             <div class="form-group">
@@ -49,6 +50,7 @@
                        hx-trigger="change"
                        hx-target="#crm-reports-content"
                        hx-swap="innerHTML"
+                       hx-headers='{"HX-Target": "crm-reports-content"}'
                        hx-vals='js:{view:"overview",period:"custom",from:document.getElementById("crm-from").value,to:document.getElementById("crm-to").value}'>
             </div>
         </div>

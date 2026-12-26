@@ -53,6 +53,7 @@ $sortLink = function (string $col) use ($sort, $dir) {
                                    hx-target="#batches-list-region"
                                    hx-swap="outerHTML"
                                    hx-push-url="true"
+                                   hx-sync="#batches-list-region:replace"
                                    class="batches__sort-link {{ $isActive ? 'batches__sort-link--active' : '' }}">
                                     {{ $label }}
                                     @if($isActive)<span aria-hidden="true">{{ $dir === 'asc' ? '↑' : '↓' }}</span>@endif
@@ -75,6 +76,7 @@ $sortLink = function (string $col) use ($sort, $dir) {
                                    hx-target="#batches-list-region"
                                    hx-swap="outerHTML"
                                    hx-push-url="true"
+                                   hx-sync="#batches-list-region:replace"
                                    class="batches__sort-link {{ $isActive ? 'batches__sort-link--active' : '' }}">
                                     {{ $label }}
                                     @if($isActive)<span aria-hidden="true">{{ $dir === 'asc' ? '↑' : '↓' }}</span>@endif
@@ -140,6 +142,7 @@ $sortLink = function (string $col) use ($sort, $dir) {
                                     <button type="button"
                                             class="batches__laying-date-btn"
                                             hx-get="{{ route('app.batches.laying-date-modal', $batch) }}"
+                                            hx-sync="#batches-list-region:replace"
                                             hx-target="#modal-container"
                                             hx-swap="innerHTML"
                                             title="{{ __('batches.table.edit_laying_date') }}"
@@ -156,7 +159,7 @@ $sortLink = function (string $col) use ($sort, $dir) {
         </div>
 
         @if($batches->hasPages())
-            <x-tables.pagination :paginator="$batches" />
+            <x-tables.pagination :paginator="$batches" target="#batches-list-region" :push-url="true" sync="#batches-list-region:replace" />
         @endif
     @endif
 

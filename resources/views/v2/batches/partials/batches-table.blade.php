@@ -25,7 +25,7 @@
                         @else
                             <x-v2.table.th :column="$column" :sort="$sort" :dir="$dir" :url="$url"
                                 :num="in_array($column, ['current_count', 'initial_count'], true)"
-                                hx-target="#batches-list-region" hx-swap="outerHTML" hx-push-url="true">{{ __('batches.table.columns.'.$column) }}</x-v2.table.th>
+                                hx-target="#batches-list-region" hx-swap="outerHTML" hx-push-url="true" hx-sync="#batches-list-region:replace">{{ __('batches.table.columns.'.$column) }}</x-v2.table.th>
                         @endif
                     @endforeach
                 </x-slot:head>
@@ -63,6 +63,7 @@
                             @endif
                             <x-v2.button variant="ghost" size="small" :icon="true"
                                 hx-get="{{ route('app.batches.laying-date-modal', $batch) }}"
+                                hx-sync="#batches-list-region:replace"
                                 hx-target="#modal-container"
                                 hx-swap="innerHTML"
                                 :title="__('batches.table.edit_laying_date')"
@@ -76,7 +77,7 @@
                 @endforeach
             </x-v2.table>
 
-            <x-v2.pagination :paginator="$batches" target="#batches-list-region" :push-url="true" :window="1" />
+            <x-v2.pagination :paginator="$batches" target="#batches-list-region" :push-url="true" :window="1" sync="#batches-list-region:replace" />
         @endif
     </x-v2.card>
 </div>
