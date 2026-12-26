@@ -84,5 +84,7 @@ body:has(> .app-layout.ui-v2) { background-color: #f7f6ff; }
   .ui-v2 .fp-skeleton__violet { height: 22rem; }
   .ui-v2 .fp-skeleton__split { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
   .ui-v2 .fp-skeleton__split--day { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .ui-v2 .fp-skeleton__split--even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ui-v2 .fp-skeleton__split--even .fp-skeleton__violet { height: 25rem; }
 }
 </style>

@@ -90,6 +90,16 @@
         &:active { transform: scale(0.97); box-shadow: inset 0 0 0 2px var(--muted); }
     }
 
+    // Icon actions inside rows: no edge of its own
+    &--ghost {
+        background: transparent;
+        color: var(--text);
+        box-shadow: none;
+
+        &:hover { transform: none; box-shadow: none; background: var(--down-bg); color: var(--down); }
+        &:active { transform: scale(0.95); box-shadow: none; }
+    }
+
     &--small {
         min-height: 2.75rem;
         padding: 0.5rem 1.375rem;
@@ -132,6 +142,34 @@
 }
 
 button.v2-link:where(.ui-v2 *) { min-height: 2.75rem; }
+
+// ---------- Segmented control ----------
+
+.ui-v2 .v2-segmented {
+    display: flex;
+    flex: 1;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: $radius-pill;
+    background: var(--paper);
+
+    &__item {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.75rem;
+        padding-inline: 0.75rem;
+        border-radius: $radius-pill;
+        color: var(--text);
+        font-weight: $font-weight-semibold;
+        text-decoration: none;
+
+        &:hover { background: var(--tint); text-decoration: none; }
+
+        &[aria-selected='true'] { background: $violet; color: #fff; }
+    }
+}
 
 // ---------- Fields ----------
 

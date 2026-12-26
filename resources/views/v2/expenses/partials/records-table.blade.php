@@ -1,0 +1,37 @@
+@php
+    $sort = $sort ?? 'date';
+    $dir = $dir ?? 'desc';
+    $url = route('app.expenses.index', request()->only('category', 'page'));
+@endphp
+
+<div id="records-table">
+    @if ($expenses->isEmpty())
+        @if ($expenses->total() > 0)
+            {{-- The last row on this page was deleted: show the last page there is --}}
+            @php($last = $expenses->appends(request()->only('sort', 'dir', 'category'))->url($expenses->lastPage()))
+            <div hx-get="{{ $last }}" hx-trigger="load" hx-target="#records-table" hx-swap="outerHTML" hx-replace-url="true"></div>
+        @else
+            <x-v2.empty :title="__('expenses.records.filtered_empty_title')" :description="__('expenses.records.filtered_empty_description')" image="images/v2/hen-shrug-sm.webp" />
+        @endif
+        <table hidden><tbody id="expense-entries-body"></tbody></table>
+    @else
+        <x-v2.table body-id="expense-entries-body">
+            <x-slot:head>
+                @foreach (['date', 'category', 'description', 'amount'] as $column)
+                    @php($label = __('expenses.records.columns.'.$column))
+                    <x-v2.table.th :column="$column" :sort="$sort" :dir="$dir" :url="$url" :num="$column === 'amount'"
+                        hx-target="#records-table" hx-swap="outerHTML" hx-push-url="true"
+                        :aria-label="__('expenses.records.sort_by', ['label' => $label])">{{ $label }}</x-v2.table.th>
+                @endforeach
+                <x-v2.table.th :num="true">{{ __('expenses.records.columns.actions') }}</x-v2.table.th>
+            </x-slot:head>
+            @foreach ($expenses as $expense)
+                @include('expenses.partials.entry-row', ['expense' => $expense])
+            @endforeach
+        </x-v2.table>
+
+        <x-v2.pagination :paginator="$expenses" target="#records-table" :push-url="true" :window="1"
+            :query="array_filter(['sort' => $sort, 'dir' => $dir, 'category' => request('category')])"
+            :label="__('expenses.records.pagination_aria_label')" />
+    @endif
+</div>

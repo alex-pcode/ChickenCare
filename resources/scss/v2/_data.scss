@@ -44,6 +44,7 @@
 // ---------- Comparison ----------
 
 .ui-v2 .v2-comparison {
+    container-type: inline-size; // the numbers size to the card, not the window
     min-width: 0;
 
     &__head {
@@ -64,6 +65,9 @@
 
     &__actions { display: flex; gap: 0.25rem; margin-left: auto; }
 
+    // A segmented control takes its own line under the title
+    &__actions:has(> .v2-segmented) { order: 3; width: 100%; margin: 0; }
+
     &__grid {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -77,7 +81,7 @@
     dt { color: var(--muted); overflow-wrap: break-word; }
 
     dd {
-        font-size: clamp(1.375rem, 6vw, 2.25rem);
+        font-size: clamp(1.25rem, 11cqi, 2.25rem);
         font-weight: $font-weight-bold;
         line-height: 1.15;
         letter-spacing: -0.03em;
@@ -192,6 +196,8 @@
     }
 
     .v2-input { min-width: 6rem; }
+
+    .v2-row--editing .v2-input { width: 100%; }
 }
 
 .ui-v2 .v2-sort {
@@ -208,7 +214,8 @@
     }
 }
 
-// Compact row: what it is and how much on the first line, the rest underneath
+// Compact row: what it is and how much on the first line, the details underneath
+// with the actions at the end of the same line
 @container (max-width: 40rem) {
     .ui-v2 .v2-table {
         display: block;
@@ -218,46 +225,48 @@
         thead tr {
             display: flex;
             flex-wrap: wrap;
-            column-gap: 1rem;
+            justify-content: space-between;
+            column-gap: 0.5rem;
         }
 
         th { display: none; padding: 0; }
         th.v2-th--sort { display: block; }
+        th .v2-sort { font-size: 0.875rem; }
 
         tbody tr {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: baseline;
-            column-gap: 0.75rem;
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            grid-auto-flow: row dense;
+            align-items: center;
+            column-gap: 0.625rem;
             padding-block: 0.625rem;
-
-            // Breaks the line between the headline cells and the details
-            &::after { content: ''; order: 3; flex-basis: 100%; }
         }
 
         td { display: block; padding: 0; }
 
-        .v2-cell--main { order: 1; flex: 1 1 0; min-width: 0; }
-        .v2-cell--num { order: 2; margin-inline-start: auto; }
+        .v2-cell--main { grid-column: 1 / span 2; grid-row: 1; align-self: baseline; min-width: 0; }
+        .v2-cell--num { grid-column: 3; grid-row: 1; align-self: baseline; }
 
         .v2-cell--meta {
-            order: 4;
             min-width: 0;
             color: var(--muted);
-            font-size: 0.9375rem;
-            overflow-wrap: anywhere;
+            font-size: 0.875rem;
+            overflow-wrap: break-word;
 
             &:empty { display: none; }
         }
 
-        .v2-cell--actions { order: 5; flex: 1 0 100%; margin-top: 0.25rem; white-space: normal; }
+        .v2-cell--actions { grid-column: 3; grid-row: 2; justify-self: end; }
 
         // A row being edited shows its fields one under another
         tbody tr.v2-row--editing {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
             row-gap: 0.5rem;
 
-            &::after { content: none; }
-            td { order: 0; flex: 1 0 100%; }
+            td { align-self: stretch; }
+            .v2-cell--actions { white-space: normal; }
         }
     }
 }
@@ -289,6 +298,12 @@
     &:hover { background: var(--tint); text-decoration: none; }
     &.is-current { background: $violet; color: #fff; }
     &.is-off { background: none; color: var(--muted); opacity: 0.6; }
+}
+
+// On a phone: keep Previous, the page numbers and Next on one line
+@media (max-width: 40rem) {
+    .ui-v2 .v2-pagination { gap: 0; margin-inline: -0.625rem; }
+    .ui-v2 .v2-page { min-width: 2.5rem; padding: 0 0.25rem; font-size: 0.9375rem; }
 }
 
 // ---------- Timeline ----------

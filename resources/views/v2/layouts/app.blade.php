@@ -69,7 +69,7 @@
             <x-layout.navbar :title="$__env->yieldContent('title', __('dashboard.page.title'))" />
             <x-ui.flash />
             <x-ui.pwa-banner />
-            <div class="app-layout__content has-loading-skeleton{{ request()->routeIs('app.dashboard', 'app.dashboard.v2', 'app.eggs.v2') ? '' : ' app-layout__content--narrow' }}" id="main-content" data-loading-skeleton="page-shell">
+            <div class="app-layout__content has-loading-skeleton{{ request()->routeIs('app.dashboard', 'app.dashboard.v2', 'app.eggs.v2', 'app.expenses.index') ? '' : ' app-layout__content--narrow' }}" id="main-content" data-loading-skeleton="page-shell">
                 @yield('content')
             </div>
         </main>

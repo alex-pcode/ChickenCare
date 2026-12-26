@@ -135,4 +135,57 @@ new MutationObserver(() => {
     drawn.forEach((config, canvas) => (canvas.isConnected ? create(canvas, config) : drawn.delete(canvas)));
 }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
+// A chart described in the markup, so it also works in content swapped in after load:
+//   <canvas data-v2-chart="{{ json_encode($config) }}" data-v2-chart-format="currency">
+// "currency" puts $ on the value axis and tooltip, and shortens "Jan 2026" labels on narrow charts.
+const declared = new WeakSet();
+
+const money = (value) => '$' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function declaredConfig(canvas) {
+    const config = JSON.parse(canvas.dataset.v2Chart);
+    const extra = { options: {} };
+
+    if (canvas.dataset.v2ChartFormat === 'currency') {
+        extra.options = {
+            plugins: { tooltip: { callbacks: { label: (item) => money(item.parsed.y) } } },
+            scales: {
+                x: {
+                    ticks: {
+                        callback(value) {
+                            const [month, year] = String(this.getLabelForValue(value)).split(' ');
+
+                            return year && this.chart.width >= 640 ? [month, year] : month;
+                        },
+                    },
+                },
+                y: { ticks: { callback: (value) => '$' + value } },
+            },
+        };
+    }
+
+    // No replay when the figures are merely refreshed, and none for reduced motion
+    if (canvas.closest('[data-refreshed]') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        extra.options.animation = false;
+    }
+
+    return merge(config, extra);
+}
+
+function drawDeclared(root) {
+    const found = [...(root.querySelectorAll?.('canvas[data-v2-chart]') ?? [])];
+
+    if (root.matches?.('canvas[data-v2-chart]')) {
+        found.push(root);
+    }
+
+    found.filter((canvas) => !declared.has(canvas)).forEach((canvas) => {
+        declared.add(canvas);
+        window.deferChart?.(canvas, () => canvas.isConnected && create(canvas, declaredConfig(canvas)));
+    });
+}
+
+['htmx:load', 'v2:refreshed'].forEach((name) => document.addEventListener(name, (event) => drawDeclared(event.target)));
+document.addEventListener('htmx:historyRestore', () => drawDeclared(document.body));
+
 window.v2Chart = { colors, theme, create };

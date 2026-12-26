@@ -8,6 +8,7 @@ import './landing-v2.js';
 import './dashboard-v2.js';
 import './eggs-v2.js';
 import './v2-charts.js';
+import './v2-refresh.js';
 
 window.htmx = htmx;
 // Crossfade/morph between pages on boosted navigation instead of a hard cut,
