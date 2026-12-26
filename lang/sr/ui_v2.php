@@ -14,6 +14,7 @@ return [
     'expenses' => [
         'no_expenses_detail' => 'Dodajte prvi trošak da biste počeli da pratite troškove.',
         'added' => 'Trošak je uspešno dodat!',
+        'all_time' => 'Ukupno do sada',
         'errors_heading' => 'Ispravite sledeće greške:',
     ],
     'feed' => [
@@ -23,6 +24,9 @@ return [
         'range' => 'Vremenski period',
     ],
     'crm' => [
+        'hero_this_month' => 'Prodaje ovog meseca',
+        'hero_last_month' => 'Prodaje prošlog meseca',
+        'hero_customers' => 'Aktivni kupci',
         'dozen_breakdown' => ':dozen tuc. + :individual',
         'sales_title' => 'Prodaja',
         'record_sale' => 'Evidentiraj prodaju',
@@ -265,6 +269,8 @@ return [
         'start_batches' => 'Počni sa grupama',
     ],
     'batches' => [
+        'active_batches' => 'Aktivne grupe',
+        'birds' => 'Ptice',
         'errors_heading' => 'Ispravite sledeće greške:',
         'name' => 'Naziv grupe',
         'name_placeholder' => 'npr. Prolećne nosilje 2024',

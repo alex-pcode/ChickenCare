@@ -11,13 +11,6 @@
     gap: 1.25rem;
     container-type: inline-size;
 
-    &-top {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 1.25rem;
-        min-width: 0;
-    }
-
     // Banners above a card
     &-entry,
     &-records {
@@ -27,13 +20,14 @@
         min-width: 0;
     }
 
-    &-entry > .v2-card { flex: 1; }
-
     .v2-form > &-submit { justify-self: start; min-width: 12rem; }
 }
 
-@container (min-width: 56rem) {
-    .ui-v2 .xf2 > .xf2-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+// Eight cells, four across: the last one is the button
+@container (min-width: 60rem) {
+    .ui-v2 .xf2-entry .v2-form { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; }
+    .ui-v2 .xf2-entry .v2-form-row { display: contents; }
+    .ui-v2 .xf2-entry .v2-form > .xf2-submit { justify-self: stretch; min-height: 2.75rem; }
 }
 
 // ---------- Panel: status and analysis figures ----------
@@ -41,9 +35,14 @@
 .ui-v2 .xf2-late { color: $yolk-text; }
 
 .ui-v2 .xf2-analysis {
-    display: grid;
-    gap: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
     margin-bottom: 1rem;
+
+    > * { flex: 0 1 auto; min-width: 0; }
 
     &__title { color: inherit; font-size: 1.25rem; font-weight: $font-weight-bold; }
 }
@@ -56,15 +55,22 @@
 }
 
 .ui-v2 .xf2-stats {
-    min-height: 9rem; // about the figures' height, so nothing jumps when they arrive
+    min-height: 4.75rem; // about the figures' height, so nothing jumps when they arrive
     transition: opacity 140ms linear;
 
     &[aria-busy='true'] { opacity: 0.7; }
 
     &__empty { color: inherit; font-size: 1.125rem; font-weight: $font-weight-bold; }
 
-    .v2-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .v2-figure__value { font-size: clamp(1.5rem, 7cqi, 2.25rem); }
+    .v2-figures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .v2-figure__label { color: var(--muted); font-weight: $font-weight-normal; }
+    .v2-figure__value { font-size: clamp(1.5rem, 3.2cqi, 2.5rem); }
+}
+
+@container (max-width: 40rem) {
+    .ui-v2 .xf2-analysis > * { flex: 1 1 100%; }
+    .ui-v2 .xf2-stats { min-height: 9rem; }
+    .ui-v2 .xf2-stats .v2-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 // ---------- Records ----------

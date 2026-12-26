@@ -11,7 +11,6 @@
     gap: 1.25rem;
     container-type: inline-size;
 
-    &-top,
     &-money,
     &-trend {
         display: grid;
@@ -29,21 +28,20 @@
         min-width: 0;
     }
 
-    &-entry > .v2-card { flex: 1; }
-
     .v2-form > &-submit { justify-self: start; min-width: 12rem; }
 }
 
 @container (min-width: 56rem) {
-    .ui-v2 .xv2 > .xv2-top,
     .ui-v2 .xv2 > .xv2-money { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 
     .ui-v2 .xv2 > .xv2-trend { grid-template-columns: minmax(0, 2fr) minmax(19rem, 1fr); }
 }
 
-// On a laptop the form gets a little more than half, so its three fields stay on one row
-@container (min-width: 56rem) and (max-width: 67.99rem) {
-    .ui-v2 .xv2 > .xv2-top { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+// The whole form on one line
+@container (min-width: 60rem) {
+    .ui-v2 .xv2-entry .v2-form { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) auto; align-items: end; }
+    .ui-v2 .xv2-entry .v2-form-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ui-v2 .xv2-entry .v2-form > .xv2-submit { min-width: 10rem; min-height: 2.75rem; }
 }
 
 // ---------- Category rows ----------

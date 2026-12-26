@@ -102,6 +102,13 @@
         }
     }
 
+    // With a third line somewhere, every figure gets the row for it
+    &__facts:has(.v2-panel__note) {
+        grid-template-rows: repeat(3, auto);
+
+        li, .v2-panel__fact { grid-row: span 3; }
+    }
+
     &__fact {
         padding: 0.625rem 1rem 0.75rem;
         border-radius: 1.125rem;
@@ -115,7 +122,8 @@
         &:hover { background: #ffffff1a; }
     }
 
-    &__label {
+    &__label,
+    &__note {
         color: #e3e0ff;
         overflow-wrap: break-word;
     }
@@ -140,6 +148,15 @@
     .v2-change { background: #fff; }
     .v2-change--up { color: #166534; }
     .v2-change--down { color: #b91c1c; }
+
+    // Full width: like the dashboard's, with the text level with the illustration
+    @container (min-width: 40.01rem) {
+        &:not(.v2-panel--plain) .v2-panel__top {
+            grid-template: '. image' 1fr 'title image' auto 'status image' auto 'action image' auto '. image' 1fr / minmax(0, 1fr) auto;
+        }
+
+        .v2-panel__image { height: 15rem; }
+    }
 
     // Half width (beside a form, say): the illustration stands next to title and status
     @container (min-width: 26.01rem) and (max-width: 40rem) {

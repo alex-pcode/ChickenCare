@@ -1,3 +1,4 @@
+{{-- The top half of the panel; the period's figures under it are swapped on their own --}}
 @php
     use Illuminate\Support\HtmlString;
 
@@ -11,7 +12,7 @@
     {{ __('savings.hero.detail_short') }}
     <span class="d-none-mobile sv2-detail">{{ __('savings.hero.detail') }}</span>
 
-    <x-slot:band>
+    <x-slot:action class="sv2-action">
         {{-- The reply isn't swapped in: it is always this month's, whatever period is shown --}}
         <form id="savings-price-form" class="sv2-price"
             method="POST"
@@ -28,5 +29,5 @@
         </form>
 
         <p class="v2-field__error" role="alert" x-show="priceErrors.length > 0" x-cloak x-text="priceErrors.join(' ')"></p>
-    </x-slot:band>
+    </x-slot:action>
 </x-v2.panel>

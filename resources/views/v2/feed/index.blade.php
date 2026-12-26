@@ -134,14 +134,12 @@
             (row.querySelector('input') ?? row.querySelector('[data-focus]'))?.focus({ preventScroll: true });
         }
     ">
-    <div class="xf2-top">
-        @include('feed.partials.hero')
+    @include('feed.partials.hero')
 
-        <div class="xf2-entry">
-            @include('feed.partials.banner-success')
-            @include('feed.partials.banner-errors', ['list' => 'errors'])
-            @include('feed.partials.form')
-        </div>
+    <div class="xf2-entry">
+        @include('feed.partials.banner-success')
+        @include('feed.partials.banner-errors', ['list' => 'errors'])
+        @include('feed.partials.form')
     </div>
 
     <div class="xf2-records">

@@ -14,6 +14,7 @@ return [
     'expenses' => [
         'no_expenses_detail' => 'Add your first expense to start tracking costs.',
         'added' => 'Expense added successfully!',
+        'all_time' => 'All Time',
         'errors_heading' => 'Please fix the following errors:',
     ],
     'feed' => [
@@ -23,6 +24,9 @@ return [
         'range' => 'Time range',
     ],
     'crm' => [
+        'hero_this_month' => 'Sales this month',
+        'hero_last_month' => 'Sales last month',
+        'hero_customers' => 'Active customers',
         'dozen_breakdown' => ':dozend + :individual',
         'sales_title' => 'Sales',
         'record_sale' => 'Record Sale',
@@ -265,6 +269,8 @@ return [
         'start_batches' => 'Start Using Batches',
     ],
     'batches' => [
+        'active_batches' => 'Active Batches',
+        'birds' => 'Birds',
         'errors_heading' => 'Please fix the following errors:',
         'name' => 'Batch Name',
         'name_placeholder' => 'e.g., Spring 2024 Layers',

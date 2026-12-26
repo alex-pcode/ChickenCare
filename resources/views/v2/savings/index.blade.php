@@ -19,18 +19,16 @@
             $event.detail.isError = true;
         }
     ">
+    <x-v2.banner type="error" x-show="periodErrors.length > 0" x-cloak>
+        <div x-text="periodErrors.join(' ')"></div>
+    </x-v2.banner>
+
     <div class="sv2-top">
         @include('savings.partials.hero')
 
-        <div class="sv2-money">
-            <x-v2.banner type="error" x-show="periodErrors.length > 0" x-cloak>
-                <div x-text="periodErrors.join(' ')"></div>
-            </x-v2.banner>
-
-            {{-- Fetched again after the egg price is saved (resources/js/v2-refresh.js) --}}
-            <div id="savings-financial-summary" class="sv2-summary-region" data-refresh>
-                @include('savings.partials.financial-summary')
-            </div>
+        {{-- Fetched again after the egg price is saved (resources/js/v2-refresh.js) --}}
+        <div id="savings-financial-summary" data-refresh>
+            @include('savings.partials.financial-summary')
         </div>
     </div>
 

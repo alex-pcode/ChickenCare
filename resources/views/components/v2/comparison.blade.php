@@ -20,13 +20,6 @@
             default => number_format((float) $value, $precision ?? 0),
         };
     };
-
-    $from = (float) ($before['value'] ?? 0);
-    $to = (float) ($after['value'] ?? 0);
-    $direction = $to <=> $from;
-    // Nothing to take a percentage of when the earlier figure is zero
-    $percent = $from != 0 ? round(abs(($to - $from) / $from) * 100, 1) : null;
-    $good = $direction === ($upIsGood ? 1 : -1);
 @endphp
 
 <{{ $bare ? 'div' : 'section' }} {{ $attributes->class(['v2-comparison', 'v2-card' => ! $bare]) }}>
@@ -37,12 +30,8 @@
         @if ($actions)
             <div {{ $actions->attributes->class('v2-comparison__actions') }}>{{ $actions }}</div>
         @endif
-        @if ($empty === null && $direction !== 0 && $percent !== null)
-            <span @class(['v2-change', 'v2-change--up' => $good, 'v2-change--down' => ! $good])>
-                <span aria-hidden="true">{{ $direction > 0 ? '↗' : '↘' }}</span>
-                {{ $direction > 0 ? '+' : '−' }}{{ $percent }}%
-                <span class="v2-sr">{{ $good ? __('ui_v2.comparison.better') : __('ui_v2.comparison.worse') }}</span>
-            </span>
+        @if ($empty === null)
+            <x-v2.change :before="$before['value'] ?? 0" :after="$after['value'] ?? 0" :up-is-good="$upIsGood" />
         @endif
     </header>
 

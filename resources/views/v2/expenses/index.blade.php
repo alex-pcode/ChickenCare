@@ -12,14 +12,12 @@
         }
     "
     x-on:htmx:before-request="if ($event.target.closest('#expense-records')) { rowErrors = []; }">
-    <div class="xv2-top">
-        @include('expenses.partials.hero')
+    @include('expenses.partials.hero')
 
-        <div class="xv2-entry">
-            @include('expenses.partials.banner-success')
-            @include('expenses.partials.banner-errors', ['list' => 'errors'])
-            @include('expenses.partials.form')
-        </div>
+    <div class="xv2-entry">
+        @include('expenses.partials.banner-success')
+        @include('expenses.partials.banner-errors', ['list' => 'errors'])
+        @include('expenses.partials.form')
     </div>
 
     <div class="xv2-money">

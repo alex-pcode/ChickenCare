@@ -37,7 +37,7 @@ class UiV2ExpensesTest extends TestCase
             ->assertSee(__('expenses.hero.status.down_title'))
             ->assertSee(__('expenses.hero.status.down_short', ['amount' => '20.00']))
             ->assertSee(__('expenses.hero.status.down_detail', ['amount' => '20.00']))
-            ->assertSee(__('expenses.hero.comparison.title'))
+            ->assertSee(__('ui_v2.expenses.all_time'))
             ->assertSee(__('expenses.hero.comparison.last_month'))
             ->assertSee(__('expenses.hero.comparison.this_month'))
             ->assertSee('$30.00');
