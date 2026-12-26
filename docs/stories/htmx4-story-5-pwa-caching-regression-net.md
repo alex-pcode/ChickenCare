@@ -207,18 +207,24 @@ This story adds coverage only. It changes no production behaviour, so it can run
 
 ## Completion Notes
 
-*(filled in by Dev)*
+**Back/forward-navigation baseline (htmx 2.0.8, headless Chrome, local server, seeded data, 2026-12-26):**
+- `sessionStorage` history entries present: yes (`htmx-history-cache`), v1 and v2
+- Network request on back navigation: none
+- Time-to-render on back (median): Expenses 34-38 ms in v1 and v2; Account 38 ms in v1, 25-26 ms in v2. The same with and without the service worker.
+- Alpine / Chart.js re-init on restore: the Expenses chart is drawn once. Alpine works on v2 Expenses and on the Account dialog in both. The v1 Expenses probe was inconclusive.
+- Dialogs appear once, except v1 Account, where the password reset dialog is in the page twice after Back
 
-**Back/forward-navigation baseline (htmx 2.0.8):**
-- `sessionStorage` history entries present: —
-- Network request on back navigation: —
-- Time-to-render on back: —
-- Alpine / Chart.js re-init on restore: —
+**Expected htmx 4 delta:** no saved snapshots. Every Back is a full `no-store` request, so it takes as long as the server does.
 
-**Expected htmx 4 delta:** —
+**Back while offline (htmx 2.0.8):** the saved snapshot is restored. With the snapshots cleared, the service worker shows "You are offline".
 
-**Back while offline (htmx 2.0.8):** —
+**Behaviour observed but deliberately not fixed:**
+- `app:warmup-routes` sends no login, so every path redirects to `/login`
+- Any boosted GET gets `private, max-age=5`, including a redirect to login. `Http\CacheHeadersTest` still expects `no-store` and fails.
+- The service worker's `/app` check is a bare prefix, so `/application` would match too
+- After a slow menu navigation and then Back, skeletons stay on the page
+- If the connection drops after the server has saved, the offline queue sends the save again and creates a second record
 
-**Behaviour observed but deliberately not fixed:** —
+**Production changes required for testability (if any):** none
 
-**Production changes required for testability (if any):** —
+**AC 10:** 26 tests fail, the same 26 as before the migration.
