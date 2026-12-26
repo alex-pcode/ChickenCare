@@ -306,7 +306,7 @@ class CrmReportsService
 
                     $totalDays = 0;
                     for ($i = 1; $i < $dates->count(); $i++) {
-                        $totalDays += $dates[$i]->diffInDays($dates[$i - 1]);
+                        $totalDays += abs($dates[$i]->diffInDays($dates[$i - 1]));
                     }
 
                     $avgDaysBetween = (int) round($totalDays / max(1, $dates->count() - 1));
