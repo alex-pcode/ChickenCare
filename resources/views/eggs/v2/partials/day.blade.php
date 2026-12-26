@@ -107,4 +107,6 @@
     @if ($isLogged)
         @include('eggs.v2.partials.groups')
     @endif
+
+    @includeWhen($hasEntries, 'eggs.v2.partials.figures')
 </section>

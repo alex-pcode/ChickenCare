@@ -1,12 +1,8 @@
 @php($premium = $user->isPremium())
 
 <div class="av2-grid">
-    <x-v2.panel class="av2-wide" heading-id="av2-plan" :title="$premium ? __('account.billing.tiers.premium') : __('account.billing.tiers.free')">
-        <span class="av2-plan__label">{{ __('account.billing.current_plan') }}</span>
-        <span class="av2-plan__text">{{ $premium ? __('account.billing.descriptions.premium') : __('account.billing.descriptions.free') }}</span>
-    </x-v2.panel>
-
-    <x-v2.card class="av2-wide" :title="$premium ? __('account.billing.premium_access_title') : __('account.billing.free_access_title')">
+    {{-- The plan itself is in the panel above the tabs' content --}}
+    <x-v2.card class="av2-wide" :subtitle="$premium ? __('account.billing.descriptions.premium') : __('account.billing.descriptions.free')" :title="$premium ? __('account.billing.premium_access_title') : __('account.billing.free_access_title')">
         @if ($premium)
             <p>{{ __('account.billing.access_confirm') }}</p>
             <p class="v2-muted">{{ __('account.billing.support_hint') }}</p>

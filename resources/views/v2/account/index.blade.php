@@ -38,6 +38,8 @@
         @endforeach
     </x-v2.tabs>
 
+    @include('account.partials.hero')
+
     <div id="account-banner">
         <template x-if="banner">
             <div class="v2-banner av2-message" x-bind:class="'v2-banner--' + banner.type"

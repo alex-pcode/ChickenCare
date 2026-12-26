@@ -32,6 +32,8 @@ class UiV2AccountAuthTest extends TestCase
             ->assertSee('open-password-reset-dialog', false)
             ->assertSee('hx-post="'.route('app.account.password-reset-link').'"', false)
             ->assertSee('failedItemsPanel()', false)
+            ->assertSeeInOrder(['v2-tabs', 'id="av2-hero-title" data-refresh>Dana Hill', 'id="av2-hero-figures"', __('account.billing.tiers.premium'), 'id="account-tab-content"'], false)
+            ->assertSee('images/cute chicken fixing icon.webp', false)
             ->assertDontSee('app-layout__content--narrow', false);
 
         foreach (['tabs.farm', 'tabs.billing', 'profile.title', 'profile.email_readonly', 'appearance.title', 'security.reset', 'offline_queue.empty', 'offline_queue.discard'] as $key) {
@@ -57,7 +59,7 @@ class UiV2AccountAuthTest extends TestCase
 
         $this->v2($user)->get(route('app.account.index', ['tab' => 'billing']), self::HTMX)->assertOk()
             ->assertViewIs('account.partials.tab-billing')
-            ->assertSee('v2-panel', false)
+            ->assertSee(__('account.billing.descriptions.premium'))
             ->assertSee(__('account.billing.premium_access_title'))
             ->assertSee(__('account.billing.support_hint'))
             ->assertDontSee(__('account.billing.upgrade'));
@@ -65,6 +67,20 @@ class UiV2AccountAuthTest extends TestCase
         $this->v2(User::factory()->create())->get(route('app.account.index', ['tab' => 'billing']), self::HTMX)->assertOk()
             ->assertSee(__('account.billing.features')[0])
             ->assertSee(__('account.billing.upgrade'));
+    }
+
+    public function test_account_panel_shows_the_main_settings_on_every_tab(): void
+    {
+        $user = User::factory()->create(['name' => 'Dana <Hill>', 'locale' => 'en', 'chicken_goal' => 'business', 'yearly_egg_goal' => 1500, 'egg_price' => '0.45']);
+
+        foreach (['profile', 'farm', 'billing'] as $tab) {
+            $this->v2($user)->get(route('app.account.index', ['tab' => $tab]))->assertOk()
+                ->assertSee('Dana &lt;Hill&gt;</span>', false)
+                ->assertSeeInOrder(['id="av2-hero-figures"', 'Free', 'Business', '1,500', '$0.45', 'id="account-tab-content"'], false);
+        }
+
+        $this->v2(User::factory()->create(['yearly_egg_goal' => 0]))->get(route('app.account.index'))->assertOk()
+            ->assertSeeInOrder([__('ui_v2.account.yearly_egg_goal'), '—'], false);
     }
 
     public function test_saving_account_forms_returns_v2_tabs(): void

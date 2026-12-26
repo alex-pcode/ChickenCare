@@ -207,10 +207,11 @@ class EggsV2Test extends TestCase
         // The same while an earlier year is on the calendar
         foreach (['7', '2025-12'] as $view) {
             $response = $this->actingAs($user)->get(route('app.eggs.v2', ['view' => $view]))
-                ->assertSeeInOrder(['ev2-calendar__foot', 'Monthly comparison', '+50%', 'Previous month', 'This month', 'ev2-figures', '60%', '$10.00', 'ev2-year-title'], false);
+                ->assertSeeInOrder(['ev2-day', 'ev2-figures', 'Eggs this month', '12', '+50%', 'Previous month: 8', 'Eggs in 2026', '20', '5 a day', '60%', '$10.00', 'ev2-calendar', 'ev2-year-title'], false);
             $figures = $response->viewData('figures');
 
             $this->assertSame(['previous' => 8, 'current' => 12, 'percent' => 50], $figures['months']);
+            $this->assertSame(['label' => '2026', 'eggs' => 20, 'average' => 5.0], $figures['year']);
             $this->assertSame(['rate' => 60, 'hens' => 10], $figures['lay']);
             $this->assertSame(10.0, $figures['saved']);
         }
@@ -303,7 +304,8 @@ class EggsV2Test extends TestCase
         $this->actingAs(User::factory()->create())->get(route('app.eggs.v2'))
             ->assertOk()
             ->assertSee('images/hen-on-eggs.webp', false)
-            ->assertSee('ev2-day__hen', false);
+            ->assertSee('ev2-day__hen', false)
+            ->assertDontSee('ev2-figures', false);
     }
 
     public function test_quick_numbers_sit_around_the_usual_count(): void

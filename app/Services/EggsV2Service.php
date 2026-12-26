@@ -320,6 +320,7 @@ class EggsV2Service
      * @param  Collection<string, array{total: int, hasNote: bool}>  $current
      * @return array{
      *     months: array{previous: int, current: int, percent: ?int},
+     *     year: array{label: string, eggs: int, average: float},
      *     lay: array{rate: ?int, hens: int},
      *     saved: float
      * }
@@ -333,12 +334,18 @@ class EggsV2Service
 
         $average = $this->average($this->between($current, $today->copy()->subDays(self::LAY_RATE_DAYS - 1), $today));
         $hens = $this->flockStats->overview($user)['laying']['total'];
+        $thisYear = $this->between($current, $today->copy()->startOfYear(), $today);
 
         return [
             'months' => [
                 'previous' => $previous,
                 'current' => $eggs,
                 'percent' => $previous > 0 ? (int) round(($eggs - $previous) / $previous * 100) : null,
+            ],
+            'year' => [
+                'label' => (string) $today->year,
+                'eggs' => (int) $thisYear->sum('total'),
+                'average' => $this->average($thisYear),
             ],
             'lay' => [
                 'rate' => $hens > 0 && $average > 0 ? (int) round($average / $hens * 100) : null,

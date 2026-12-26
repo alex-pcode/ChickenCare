@@ -99,8 +99,6 @@
     p { margin-bottom: 0.75rem; }
 }
 
-.ui-v2 .av2-plan__label { display: block; color: var(--muted); font-size: 1rem; }
-
 .ui-v2 .av2-features {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));

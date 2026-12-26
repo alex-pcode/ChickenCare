@@ -33,10 +33,6 @@
 
     {{-- Always here: the calendar is as tall for a week as for a month, so nothing moves with the dropdown --}}
     @if ($hasEntries)
-        <div class="ev2-now">
-            @include('eggs.v2.partials.months')
-            @include('eggs.v2.partials.figures')
-        </div>
         <div @class(['dv2-row' => $mix, 'ev2-row' => ! $mix])>
             @include('eggs.v2.partials.year')
             @includeWhen($mix, 'eggs.v2.partials.mix')

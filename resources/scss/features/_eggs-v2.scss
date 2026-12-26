@@ -2,14 +2,14 @@
 @use '../v2/tokens' as *;
 
 // ==========================================================================
-// Eggs v2: one day beside a month of eggs. Sits inside .dv2, so it shares the
+// Eggs v2: one day and the main figures across the top, then a month of eggs. Sits inside .dv2, so it shares the
 // dashboard's colours, number buttons, stepper, buttons and panels.
 // ==========================================================================
 
 $shell-text: #3d1c0b;
 $egg-shape: 50% 50% 50% 50% / 60% 60% 40% 40%;
 
-.ev2-main, .ev2-now, .ev2-row { display: grid; gap: 1.25rem; }
+.ev2-main, .ev2-row { display: grid; gap: 1.25rem; }
 
 // The board is replaced whole. Without this the browser holds on to what was
 // below it, and the page jumps past the calendar when the view changes.
@@ -90,6 +90,7 @@ html:has(#eggs-v2) { overflow-anchor: none; }
     .dv2-stepper__btn:hover, .ev2-arrow:hover, .dv2-quick button:not([aria-pressed='true']):hover { filter: none; background: #ffffff40; }
 
     .dv2-logger__title { color: #fff; font-size: 1.875rem; }
+    #dv2-logger-errors:empty { position: absolute; } // no row, so no gap
 
     &__date {
         display: flex;
@@ -124,9 +125,6 @@ html:has(#eggs-v2) { overflow-anchor: none; }
 
 // The yearly goal, filling with yolk while eggs are counted
 .ev2-progress {
-    // One column, so the goal sits between the count and Save
-    .dv2-logger__controls:has(> &) { grid-template-columns: minmax(0, 1fr); }
-
     &__line {
         display: flex;
         align-items: center;
@@ -203,9 +201,15 @@ html:has(#eggs-v2) { overflow-anchor: none; }
         gap: 0.5rem;
         margin-top: 0.125rem;
         padding-inline: 0;
+        text-align: start;
+
+        svg { flex: none; }
     }
 
     #ev2-group-errors:not(:empty) { margin-bottom: 0.75rem; }
+
+    // Only the button to add one
+    &:not(.is-describing, :has(.ev2-groups__list)) { padding-block: 0.25rem; }
 }
 
 .ev2-group {
@@ -266,9 +270,6 @@ html:has(#eggs-v2) { overflow-anchor: none; }
 .ev2-details {
     > fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
     > fieldset > .ev2-textbtn { padding-inline: 0; }
-
-    // Save comes last, after everything it saves
-    .dv2-logger__controls:has(> &) { grid-template-columns: minmax(0, 1fr); }
 }
 
 .ev2-chips { display: flex; flex-wrap: wrap; gap: 0.375rem; }
@@ -421,6 +422,12 @@ html:has(#eggs-v2) { overflow-anchor: none; }
 // Every view fills the same height, so what surrounds the calendar never moves.
 // It has room for the tallest: six weeks, with the offer to fill in empty days.
 .ev2-calendar { min-height: var(--calendar-height, 52rem); }
+
+// Nothing logged at all: seven empty days don't need that much room
+.ev2-main:not(:has(.ev2-figures)) {
+    .ev2-calendar:has(.ev2-grid--week) { --calendar-height: 0; }
+    .ev2-grid--week { flex: none; height: 15rem; }
+}
 
 .ev2 .ev2-cell {
     position: relative;
@@ -598,37 +605,42 @@ html:has(#eggs-v2) { overflow-anchor: none; }
 
 // ---------- How it's going now ----------
 
-.ev2-compare {
-    gap: 0.75rem;
-
-    header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
-
-    &__months {
+// The dashboard's band of figures, without links
+.ev2-day .ev2-figures {
+    > li > div {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-        flex: 1;
-        align-items: start; // both numbers on one line, even when a label wraps
-        align-content: center;
-        gap: 0.5rem;
-        text-align: center;
-
-        > span { align-self: center; font-size: 1.5rem; }
+        grid-row: span 3;
+        grid-template-rows: subgrid;
+        justify-items: start;
+        min-width: 0;
+        padding: 0.625rem 1rem 0.75rem;
     }
 
-    strong {
-        display: block;
-        font-size: 1.875rem;
-        line-height: 1.2;
-        letter-spacing: -0.03em;
-        font-variant-numeric: lining-nums;
+    .dv2-facts__value {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.125rem 0.5rem;
     }
+
+    // Solid, like the other tabs': tinted ones lose contrast on violet
+    .dv2-change { padding: 0.125rem 0.5rem; background: #fff; color: #{$ink}; font-size: 0.8125rem; }
+    .dv2-change--up { color: #166534; }
+    .dv2-change--down { color: #b91c1c; }
 }
 
-.ev2 .ev2-figures {
-    --facts-gap: 3.5rem;
+// .dv2 prefix: outranks the dashboard's figures, which are links as a whole
+.dv2 .ev2-day .ev2-figures .dv2-link {
+    display: block;
+    padding: 0;
+    border-radius: 0;
+    color: #fff;
+    text-decoration: underline;
 
-    flex: 1;
+    &:hover { background: transparent; }
 }
+
+.ev2-groups + .ev2-figures { border-top: 1px solid var(--line); }
 
 // ---------- The year ----------
 
@@ -737,21 +749,40 @@ html:has(#eggs-v2) { overflow-anchor: none; }
 
 // ---------- Sizes ----------
 
-@container (min-width: 56rem) {
-    .ev2-main, .ev2-now { grid-template-columns: minmax(20rem, 25rem) minmax(0, 1fr); }
+// Beside each other: the question, the hen, and what answers it
+@container (min-width: 64rem) {
+    .ev2-day .dv2-logger__form { grid-template: 'head controls' auto / minmax(0, 1fr) minmax(0, 31rem); padding: 1.75rem 2.25rem; }
+    .ev2-day .dv2-logger__title { font-size: clamp(2rem, 3.6cqi, 2.75rem); line-height: 1.08; letter-spacing: -0.03em; }
+    .ev2-day .dv2-logger__head { grid-template: '. hen' 1fr 'date hen' auto 'title hen' auto 'hint hen' auto '. hen' 1fr / minmax(0, 1fr) auto; }
+    .ev2-day .dv2-logger__form:has(.is-describing) { align-items: start; }
+    .ev2-day__date p { margin-right: 0.5rem; }
+    .ev2-day__hen { align-self: center; width: clamp(12rem, 21cqi, 15rem); margin-block: -0.75rem; }
+}
 
-    // An open form makes the day much taller; the calendar shouldn't stretch along
-    .ev2-main:has(.is-describing) .ev2-calendar { align-self: start; }
+// The count takes less room than the goal beside it
+@container (min-width: 64rem) {
+    .ev2 .ev2-day .dv2-logger__controls { grid-template-columns: 13.5rem minmax(0, 1fr); }
+}
 
-    .ev2-day .dv2-logger__form { padding: 1.25rem 1.75rem 1.5rem; }
-    .ev2-day .dv2-logger__controls { grid-template-columns: minmax(0, 1fr); }
-    .ev2-day .dv2-logger__head { grid-template: 'date' auto 'hen' auto 'title' auto 'hint' auto / minmax(0, 1fr); }
-    .ev2-day__hen { justify-self: center; width: min(100%, 14rem); margin-block: -1.25rem 0.25rem; }
+// Room for two in a row: the goal sits beside the count, and Save after both
+@container (min-width: 40.01rem) {
+    .ev2-day .dv2-logger__controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .ev2-day .dv2-logger__controls > :is([type='submit'], .is-describing) { grid-column: 1 / -1; }
+
+    // Unless that leaves a gap beside the button that adds a size, or beside the count
+    .ev2-day .dv2-logger__controls:has(> .ev2-progress):has(> .ev2-details:not(.is-describing)) > [type='submit'],
+    .ev2-day .dv2-logger__controls:not(:has(> .ev2-progress, > .ev2-details)) > [type='submit'] { grid-column: auto; }
+
+    .ev2-day .ev2-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ev2-day .ev2-form > :is(p, .ev2-form__count, .ev2-form__actions, .ev2-check, div:has(> [name='notes'])) { grid-column: 1 / -1; }
+
+    .ev2-groups { padding-inline: 2.25rem; }
 }
 
 // Room for the facts beside the dropdown. The arrows fit under it without adding height.
 @mixin facts-beside {
-    .ev2-calendar { --calendar-height: 48rem; }
+    .ev2-calendar { --calendar-height: 45.25rem; }
 
     .ev2-calendar__top {
         grid-template: 'view facts' auto 'move facts' minmax(2.75rem, auto) / max-content minmax(0, 1fr);
@@ -795,8 +826,8 @@ html:has(#eggs-v2) { overflow-anchor: none; }
     .ev2-facts dd:not(.ev2-facts__note) { font-size: 1.625rem; }
     .ev2-facts dd.ev2-facts__note { font-size: 0.875rem; }
 
-    .ev2 .ev2-figures { --facts-gap: 1.75rem; }
-    .ev2-compare .dv2-title { font-size: 1.25rem; }
+    .ev2-day .ev2-figures > li > div { padding: 0.5rem 0.625rem 0.625rem; font-size: 0.9375rem; }
+    .ev2-day .ev2-figures .dv2-facts__value { font-size: 1.5rem; }
 
     // Title and dropdown share a line
     .ev2-calendar__bar {
