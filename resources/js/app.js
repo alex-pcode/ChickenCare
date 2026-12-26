@@ -17,6 +17,7 @@ import {
     resetForm,
     responseOf,
 } from './htmx-adapter.js';
+import { attachCsrfToken } from './htmx-csrf.js';
 import './viability-calculator.js';
 import './landing-v2.js';
 import './dashboard-v2.js';
@@ -763,6 +764,8 @@ onHtmx('beforeSwap', function(evt) {
         });
     }
 });
+
+onHtmx('configRequest', (evt) => attachCsrfToken(evt));
 
 onHtmx('beforeRequest', function(evt) {
     window.ChickenCare.skeletons.show(evt);

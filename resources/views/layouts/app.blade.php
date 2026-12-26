@@ -42,7 +42,6 @@
     }
 @endphp
 <body hx-boost="true"
-      hx-headers='{"X-CSRF-TOKEN": "{{ csrf_token() }}"}'
       data-warm-routes='@json(array_values(array_unique($warmRoutes)))'>
     @php
         $fpRoute = request()->route()?->getName() ?? '';

@@ -26,12 +26,14 @@
     <x-v2.table.td kind="actions">
         <x-v2.button variant="violet" size="small"
             hx-put="{{ route('app.feed.update', $feed) }}"
+            hx-indicator="#feed-spinner"
             hx-include="closest tr"
             hx-target="closest tr"
             hx-swap="outerHTML"
             :aria-label="__('feed.actions.save_aria')">{{ __('feed.actions.save') }}</x-v2.button>
         <x-v2.button variant="quiet" size="small"
             hx-get="{{ route('app.feed.show-row', $feed) }}"
+            hx-indicator="#feed-spinner"
             hx-target="closest tr"
             hx-swap="outerHTML"
             :aria-label="__('feed.actions.cancel_aria')">{{ __('feed.actions.cancel') }}</x-v2.button>

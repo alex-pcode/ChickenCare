@@ -35,6 +35,7 @@
                                    hx-target="#records-table"
                                    hx-swap="outerHTML"
                                    hx-push-url="true"
+                                   hx-indicator="#records-spinner"
                                    aria-label="{{ __('expenses.records.sort_by', ['label' => $label]) }}"
                                    aria-sort="{{ $isActive ? ($dir === 'asc' ? 'ascending' : 'descending') : 'none' }}"
                                 >{{ $label }}{{ $arrow }}</a>
@@ -62,6 +63,7 @@
                        hx-target="#records-table"
                        hx-swap="outerHTML"
                        hx-push-url="true"
+                       hx-indicator="#records-spinner"
                     >{{ __('pagination.previous') }}</a>
                 @endif
 
@@ -75,6 +77,7 @@
                            hx-target="#records-table"
                            hx-swap="outerHTML"
                            hx-push-url="true"
+                           hx-indicator="#records-spinner"
                         >{{ $page }}</a>
                     @endif
                 @endforeach
@@ -88,6 +91,7 @@
                        hx-target="#records-table"
                        hx-swap="outerHTML"
                        hx-push-url="true"
+                       hx-indicator="#records-spinner"
                     >{{ __('pagination.next') }}</a>
                 @endif
             </nav>

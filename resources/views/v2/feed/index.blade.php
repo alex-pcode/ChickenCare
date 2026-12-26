@@ -145,7 +145,7 @@
                     <table hidden><tbody id="feed-entries-body"></tbody></table>
                 </x-v2.card>
             @else
-                <x-v2.card :title="__('feed.records.heading')" hx-indicator="#feed-spinner">
+                <x-v2.card :title="__('feed.records.heading')">
                     <p id="feed-spinner" class="htmx-indicator v2-muted" role="status">…</p>
                     @include('feed.partials.records-table')
                 </x-v2.card>

@@ -121,14 +121,14 @@ class LayoutTest extends TestCase
         $response->assertSee('role="alert"', false);
     }
 
-    public function test_csrf_token_in_body_hx_headers(): void
+    public function test_csrf_token_is_in_the_meta_tag_not_in_hx_headers(): void
     {
         $user = User::factory()->create();
 
         $response = $this->actingAs($user)->get('/app');
 
-        $response->assertSee('hx-headers', false);
-        $response->assertSee('X-CSRF-TOKEN', false);
+        $response->assertSee('<meta name="csrf-token" content="'.csrf_token().'">', false);
+        $response->assertDontSee('hx-headers', false);
     }
 
     public function test_free_tier_layout_exposes_only_free_route_warmup_targets(): void

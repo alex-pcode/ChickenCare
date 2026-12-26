@@ -21,12 +21,14 @@
     <x-v2.table.td kind="actions">
         <x-v2.button variant="violet" size="small"
             hx-put="{{ route('app.expenses.update', $expense) }}"
+            hx-indicator="#records-spinner"
             hx-include="closest tr"
             hx-target="closest tr"
             hx-swap="outerHTML"
             :aria-label="__('expenses.actions.save_aria_label', $when)">{{ __('expenses.actions.save') }}</x-v2.button>
         <x-v2.button variant="quiet" size="small"
             hx-get="{{ route('app.expenses.show-row', $expense) }}"
+            hx-indicator="#records-spinner"
             hx-target="closest tr"
             hx-swap="outerHTML"
             :aria-label="__('expenses.actions.cancel_aria_label')">{{ __('expenses.actions.cancel') }}</x-v2.button>

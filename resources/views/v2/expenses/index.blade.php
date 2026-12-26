@@ -47,7 +47,7 @@
                     <table hidden><tbody id="expense-entries-body"></tbody></table>
                 </x-v2.card>
             @else
-                <x-v2.card :title="__('expenses.records.heading')" hx-indicator="#records-spinner">
+                <x-v2.card :title="__('expenses.records.heading')">
                     <p id="records-spinner" class="htmx-indicator v2-muted" role="status">…</p>
                     @include('expenses.partials.records-table')
                 </x-v2.card>

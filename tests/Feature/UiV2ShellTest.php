@@ -62,7 +62,7 @@ class UiV2ShellTest extends TestCase
             ->assertSee('.ui-v2 .fp-skeleton__sidebar', false)
             ->assertSee('class="confirm-dialog ui-v2"', false)
             ->assertSee('id="skeleton-template-page-shell"', false)
-            ->assertSee('X-CSRF-TOKEN', false)
+            ->assertSee('<meta name="csrf-token"', false)
             ->assertSee('hx-boost="true"', false);
     }
 

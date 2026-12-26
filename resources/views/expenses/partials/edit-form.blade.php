@@ -18,6 +18,7 @@
     <td class="data-table__cell expenses__actions">
         <button type="button" class="btn btn--sm btn--primary"
             hx-put="{{ route('app.expenses.update', $expense) }}"
+            hx-indicator="#records-spinner"
             hx-include="closest tr"
             hx-target="closest tr"
             hx-swap="outerHTML"
@@ -26,6 +27,7 @@
         </button>
         <button type="button" class="btn btn--sm btn--secondary"
             hx-get="{{ route('app.expenses.show-row', $expense) }}"
+            hx-indicator="#records-spinner"
             hx-target="closest tr"
             hx-swap="outerHTML"
             aria-label="{{ __('expenses.actions.cancel_aria_label') }}">

@@ -8,17 +8,20 @@
         @if ($feed->isActive())
             <x-v2.button variant="quiet" size="small"
                 hx-patch="{{ route('app.feed.deplete', $feed) }}"
+                hx-indicator="#feed-spinner"
                 hx-target="#feed-{{ $feed->id }}"
                 hx-swap="outerHTML"
                 :aria-label="__('feed.actions.mark_depleted_aria')">{{ __('feed.actions.mark_depleted') }}</x-v2.button>
         @endif
         <x-v2.link data-focus
             hx-get="{{ route('app.feed.edit-form', $feed) }}"
+            hx-indicator="#feed-spinner"
             hx-target="#feed-{{ $feed->id }}"
             hx-swap="outerHTML"
             :aria-label="__('feed.actions.edit_aria')">{{ __('feed.actions.edit') }}</x-v2.link>
         <x-v2.button variant="ghost" size="small" :icon="true"
             hx-get="{{ route('app.feed.delete-confirm', $feed) }}"
+            hx-indicator="#feed-spinner"
             hx-target="#modal-container"
             :aria-label="__('feed.actions.delete_aria')">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor" aria-hidden="true">

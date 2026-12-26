@@ -89,7 +89,7 @@
             icon="💰"
         />
     @else
-        <section class="expenses__records" hx-indicator="#records-spinner">
+        <section class="expenses__records">
             <h2 class="expenses__records-heading">{{ __('expenses.records.heading') }}</h2>
             <div id="records-spinner" class="htmx-indicator expenses__records-spinner">
                 <svg style="width: 1.5rem; height: 1.5rem; color: #6366f1;" class="animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">

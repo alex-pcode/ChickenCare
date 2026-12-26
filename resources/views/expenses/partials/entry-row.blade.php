@@ -6,6 +6,7 @@
     <td class="data-table__cell data-table__actions">
         <button type="button" class="btn btn--sm btn--secondary"
             hx-get="{{ route('app.expenses.edit-form', $expense) }}"
+            hx-indicator="#records-spinner"
             hx-target="#expense-{{ $expense->id }}"
             hx-swap="outerHTML"
             aria-label="{{ __('expenses.actions.edit_aria_label', ['date' => $expense->date->translatedFormat('d. M Y.')]) }}">
@@ -14,6 +15,7 @@
         <button type="button"
             class="data-table__delete-btn"
             hx-get="{{ route('app.expenses.delete-confirm', $expense) }}"
+            hx-indicator="#records-spinner"
             hx-target="#modal-container"
             aria-label="{{ __('expenses.actions.delete_aria_label', ['date' => $expense->date->translatedFormat('d. M Y.')]) }}">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">

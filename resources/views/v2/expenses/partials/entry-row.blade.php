@@ -8,11 +8,13 @@
     <x-v2.table.td kind="actions">
         <x-v2.link
             hx-get="{{ route('app.expenses.edit-form', $expense) }}"
+            hx-indicator="#records-spinner"
             hx-target="#expense-{{ $expense->id }}"
             hx-swap="outerHTML"
             :aria-label="__('expenses.actions.edit_aria_label', $when)">{{ __('expenses.actions.edit') }}</x-v2.link>
         <x-v2.button variant="ghost" size="small" :icon="true"
             hx-get="{{ route('app.expenses.delete-confirm', $expense) }}"
+            hx-indicator="#records-spinner"
             hx-target="#modal-container"
             :aria-label="__('expenses.actions.delete_aria_label', $when)">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor" aria-hidden="true">

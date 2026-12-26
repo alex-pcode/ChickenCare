@@ -7,6 +7,8 @@
     'target' => null,
     'swap' => 'outerHTML',
     'pushUrl' => false,
+    'indicator' => null,
+    'sync' => null,
     'query' => [],
     'window' => 2,
     'label' => null,
@@ -18,10 +20,11 @@
         $current = $paginator->currentPage();
         $last = $paginator->lastPage();
         $pages = collect(range(1, $last))->filter(fn (int $page): bool => $page === 1 || $page === $last || abs($page - $current) <= $window);
-        $link = function (string $url) use ($target, $swap, $pushUrl): \Illuminate\Support\HtmlString {
+        $link = function (string $url) use ($target, $swap, $pushUrl, $indicator, $sync): \Illuminate\Support\HtmlString {
             $attributes = $target === null
                 ? ['href' => $url]
-                : ['href' => '#', 'hx-get' => $url, 'hx-target' => $target, 'hx-swap' => $swap] + ($pushUrl ? ['hx-push-url' => 'true'] : []);
+                : ['href' => '#', 'hx-get' => $url, 'hx-target' => $target, 'hx-swap' => $swap] + ($pushUrl ? ['hx-push-url' => 'true'] : [])
+                    + ($indicator ? ['hx-indicator' => $indicator] : []) + ($sync ? ['hx-sync' => $sync] : []);
 
             return new \Illuminate\Support\HtmlString((string) new \Illuminate\View\ComponentAttributeBag(array_map('e', $attributes)));
         };
