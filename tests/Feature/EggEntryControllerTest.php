@@ -330,10 +330,10 @@ class EggEntryControllerTest extends TestCase
         $response = $this->actingAs($user)->get('/app/eggs');
 
         $response->assertStatus(200);
-        $response->assertSee('Total Eggs');
+        $response->assertSee('This Year');
         $response->assertSee('Average Daily');
         $response->assertSee('Lay Rate');
-        $response->assertSee('Protein Generated');
+        $response->assertSee('Money Saved');
     }
 
     public function test_stats_section_absent_when_no_entries(): void
@@ -343,7 +343,7 @@ class EggEntryControllerTest extends TestCase
         $response = $this->actingAs($user)->get('/app/eggs');
 
         $response->assertStatus(200);
-        $response->assertDontSee('Total Eggs');
+        $response->assertDontSee('This Year');
         $response->assertDontSee('Average Daily');
     }
 
@@ -369,6 +369,7 @@ class EggEntryControllerTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Set Your Annual Goal');
+        $response->assertSee(route('app.account.index', ['tab' => 'farm']), false);
         $response->assertDontSee('Monthly Egg Production Goal');
     }
 
@@ -380,10 +381,10 @@ class EggEntryControllerTest extends TestCase
         $response = $this->actingAs($user)->get('/app/eggs');
 
         $response->assertStatus(200);
-        // 8 eggs total
+        // 8 eggs this year
         $response->assertSee('8');
-        // protein: 8 * 0.125 = 1 lb
-        $response->assertSee('1 lbs');
+        // money saved this year: 8 * $0.30 = $2.40
+        $response->assertSee('$2.40');
         // Lay rate placeholder
         $response->assertSee('--');
         $response->assertSee('available after flock setup');
@@ -715,7 +716,7 @@ class EggEntryControllerTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('name="size"', false);
         $response->assertSee('name="color"', false);
-        $response->assertSee('Enable detailed tracking');
+        $response->assertSee('Detailed tracking (size & color)');
     }
 
     // === Story 2.3: Validation Boundary & Edge-Case Tests (Task 3) ===

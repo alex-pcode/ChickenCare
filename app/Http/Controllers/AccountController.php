@@ -17,16 +17,23 @@ class AccountController extends Controller
 {
     use HandlesHtmx;
 
+    /**
+     * Legacy tab slugs kept so old bookmarks and links keep working.
+     */
+    private const LEGACY_TABS = ['security' => 'profile', 'goals' => 'farm'];
+
     public function index(Request $request): View
     {
-        $validTabs = ['profile', 'security', 'billing', 'goals'];
-        $tab = in_array($request->query('tab'), $validTabs, true) ? $request->query('tab') : 'profile';
+        $validTabs = ['profile', 'farm', 'billing'];
+        $requestedTab = $request->query('tab');
+        $requestedTab = self::LEGACY_TABS[$requestedTab] ?? $requestedTab;
+        $tab = in_array($requestedTab, $validTabs, true) ? $requestedTab : 'profile';
         $user = $request->user();
 
         $data = compact('tab', 'user');
 
-        if ($tab === 'goals') {
-            $data = [...$data, ...$this->goalsTabData($user)];
+        if ($tab === 'farm') {
+            $data = [...$data, ...$this->farmTabData($user)];
         }
 
         if ($this->isHtmx($request) && ! $request->hasHeader('HX-Boosted')) {
@@ -47,23 +54,6 @@ class AccountController extends Controller
 
     public function updateProfile(UpdateProfileRequest $request): RedirectResponse|Response
     {
-        $request->user()->update($request->validated());
-
-        if ($this->isHtmx($request)) {
-            $user = $request->user()->fresh();
-            $tab = 'profile';
-
-            return response()
-                ->view('account.partials.tab-profile', compact('user', 'tab'))
-                ->header('HX-Trigger', 'account-profile-updated');
-        }
-
-        return redirect()->route('app.account.index')
-            ->with('success', __('account.messages.profile_updated'));
-    }
-
-    public function updatePreferences(UpdatePreferencesRequest $request): RedirectResponse|Response
-    {
         $user = $request->user();
         $validated = $request->validated();
         $selectedLocale = $validated['locale'] ?? null;
@@ -77,15 +67,15 @@ class AccountController extends Controller
 
         if ($this->isHtmx($request)) {
             if ($localeChanged) {
-                return $this->htmxRedirect(route('app.account.index', ['tab' => 'goals']));
+                return $this->htmxRedirect(route('app.account.index'));
             }
 
             $user = $user->fresh();
-            $tab = 'goals';
+            $tab = 'profile';
 
             return response()
-                ->view('account.partials.tab-goals', [...compact('user', 'tab'), ...$this->goalsTabData($user)])
-                ->header('HX-Trigger', 'account-preferences-updated');
+                ->view('account.partials.tab-profile', compact('user', 'tab'))
+                ->header('HX-Trigger', 'account-profile-updated');
         }
 
         if (is_string($selectedLocale) && $selectedLocale !== '') {
@@ -93,7 +83,25 @@ class AccountController extends Controller
             $request->setLocale($selectedLocale);
         }
 
-        return redirect()->route('app.account.index', ['tab' => 'goals'])
+        return redirect()->route('app.account.index')
+            ->with('success', __('account.messages.profile_updated'));
+    }
+
+    public function updatePreferences(UpdatePreferencesRequest $request): RedirectResponse|Response
+    {
+        $user = $request->user();
+        $user->update($request->validated());
+
+        if ($this->isHtmx($request)) {
+            $user = $user->fresh();
+            $tab = 'farm';
+
+            return response()
+                ->view('account.partials.tab-farm', [...compact('user', 'tab'), ...$this->farmTabData($user)])
+                ->header('HX-Trigger', 'account-preferences-updated');
+        }
+
+        return redirect()->route('app.account.index', ['tab' => 'farm'])
             ->with('success', __('account.messages.preferences_updated'));
     }
 
@@ -116,29 +124,22 @@ class AccountController extends Controller
         }
 
         if ($status === Password::RESET_LINK_SENT) {
-            return redirect()->route('app.account.index', ['tab' => 'security'])
+            return redirect()->route('app.account.index')
                 ->with('success', __('account.messages.password_reset_sent'));
         }
 
-        return redirect()->route('app.account.index', ['tab' => 'security'])
+        return redirect()->route('app.account.index')
             ->with('error', __($status));
     }
 
     /**
      * @return array<string, int|bool>
      */
-    private function goalsTabData(User $user): array
+    private function farmTabData(User $user): array
     {
         return [
             'yearProgress' => (int) $user->eggEntries()
                 ->whereYear('date', now()->year)
-                ->sum('count'),
-            'thisMonthEggs' => (int) $user->eggEntries()
-                ->whereMonth('date', now()->month)
-                ->whereYear('date', now()->year)
-                ->sum('count'),
-            'thisWeekEggs' => (int) $user->eggEntries()
-                ->whereBetween('date', [now()->startOfWeek(), now()->endOfWeek()])
                 ->sum('count'),
             'hasEggEntries' => $user->eggEntries()->exists(),
         ];

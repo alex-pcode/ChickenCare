@@ -238,6 +238,21 @@
         }
     }
 
+    // Date + egg-count fields sharing a single row (all breakpoints).
+    &__field-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+
+        > * {
+            min-width: 0;
+        }
+
+        @media (max-width: 768px) {
+            gap: 0.5rem;
+        }
+    }
+
     &__submit {
         display: flex;
         justify-content: center;

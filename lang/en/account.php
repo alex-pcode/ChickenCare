@@ -8,9 +8,8 @@ return [
     ],
     'tabs' => [
         'profile' => 'Profile',
-        'security' => 'Security',
+        'farm' => 'Farm',
         'billing' => 'Billing',
-        'goals' => 'Goals & Preferences',
     ],
     'messages' => [
         'profile_updated' => 'Profile updated successfully!',
@@ -33,6 +32,8 @@ return [
         'email_address' => 'Email Address',
         'verified' => 'Verified',
         'email_readonly' => 'Email address cannot be changed',
+        'language' => 'Language',
+        'language_help' => 'Choose which language ChickenCare uses for future page loads.',
         'save' => 'Save Profile',
     ],
     'appearance' => [
@@ -76,15 +77,13 @@ return [
     ],
     'preferences' => [
         'title' => 'Farm Preferences',
-        'subtitle' => 'Customize your goals, language, and pricing',
+        'subtitle' => 'Customize your goals and pricing',
         'chicken_goal' => 'Primary goal with raising chickens',
         'chicken_goal_help_hobby' => "We'll show savings vs. buying store eggs.",
         'chicken_goal_help_business' => "We'll show revenue vs. expenses.",
         'yearly_egg_goal' => 'Yearly Egg Production Goal',
         'yearly_egg_goal_placeholder' => 'e.g. 1200',
         'egg_price' => 'Price per Egg ($)',
-        'language' => 'Language',
-        'language_help' => 'Choose which language ChickenCare uses for future page loads.',
         'save' => 'Save Preferences',
     ],
     'goal_options' => [
@@ -96,14 +95,8 @@ return [
         'sr' => 'Srpski',
     ],
     'progress' => [
-        'heading' => 'Your progress',
         'over_goal' => ':count eggs collected - :percentage% over your annual goal of :goal! Consider raising your target.',
         'summary' => ':count of :goal eggs (:percentage% of goal)',
-        'this_month' => 'This Month',
-        'this_week' => 'This Week',
-        'eggs_collected' => 'eggs collected',
-        'keep_going_title' => 'Keep Going!',
-        'keep_going_body' => 'You need :remaining more eggs to reach your annual goal.',
     ],
     'historical' => [
         'title' => 'Historical Data',

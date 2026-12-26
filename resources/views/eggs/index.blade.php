@@ -114,7 +114,7 @@
 
         <div id="egg-form-errors"></div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="egg-counter__field-row">
             <x-forms.input name="date" type="date" :label="__('eggs.form.date_label')" :value="now()->format('Y-m-d')" :required="true" :loading="$skel" />
             <x-forms.input name="count" type="number" min="0" step="1" :label="__('eggs.form.count_label')" value="0" :required="true" :loading="$skel" onfocus="this.select()" onclick="this.select()" />
         </div>

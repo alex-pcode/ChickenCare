@@ -8,9 +8,8 @@ return [
     ],
     'tabs' => [
         'profile' => 'Profil',
-        'security' => 'Bezbednost',
+        'farm' => 'Gazdinstvo',
         'billing' => 'Naplata',
-        'goals' => 'Ciljevi i podešavanja',
     ],
     'messages' => [
         'profile_updated' => 'Profil je uspešno ažuriran!',
@@ -33,6 +32,8 @@ return [
         'email_address' => 'Adresa e-poste',
         'verified' => 'Potvrdjeno',
         'email_readonly' => 'Adresa e-poste ne moze da se menja',
+        'language' => 'Jezik',
+        'language_help' => 'Izaberite jezik koji ChickenCare koristi pri sledećim učitavanjima stranica.',
         'save' => 'Sacuvaj profil',
     ],
     'appearance' => [
@@ -76,15 +77,13 @@ return [
     ],
     'preferences' => [
         'title' => 'Podešavanja gazdinstva',
-        'subtitle' => 'Prilagodite ciljeve, jezik i cenu',
+        'subtitle' => 'Prilagodite ciljeve i cenu',
         'chicken_goal' => 'Glavni cilj uzgoja kokošaka',
         'chicken_goal_help_hobby' => 'Prikazaćemo uštedu u odnosu na kupovinu jaja u prodavnici.',
         'chicken_goal_help_business' => 'Prikazaćemo prihod u odnosu na troškove.',
         'yearly_egg_goal' => 'Godišnji cilj proizvodnje jaja',
         'yearly_egg_goal_placeholder' => 'npr. 1200',
         'egg_price' => 'Cena po jajetu ($)',
-        'language' => 'Jezik',
-        'language_help' => 'Izaberite jezik koji ChickenCare koristi pri sledećim učitavanjima stranica.',
         'save' => 'Sačuvaj podešavanja',
     ],
     'goal_options' => [
@@ -96,14 +95,8 @@ return [
         'sr' => 'Srpski',
     ],
     'progress' => [
-        'heading' => 'Vaš napredak',
         'over_goal' => 'Sakupljeno je :count jaja - :percentage% iznad godišnjeg cilja od :goal! Razmislite o povećanju cilja.',
         'summary' => ':count od :goal jaja (:percentage% cilja)',
-        'this_month' => 'Ovaj mesec',
-        'this_week' => 'Ove nedelje',
-        'eggs_collected' => 'sakupljenih jaja',
-        'keep_going_title' => 'Samo nastavite!',
-        'keep_going_body' => 'Potrebno vam je još :remaining jaja da biste dostigli godišnji cilj.',
     ],
     'historical' => [
         'title' => 'Istorijski podaci',

@@ -446,6 +446,10 @@
         font-size: $font-size-sm;
         color: var(--color-text-muted, $color-neutral-500);
     }
+
+    &__section {
+        margin-top: 2rem;
+    }
 }
 
 // ============================================================
@@ -466,15 +470,8 @@
         }
     }
 
-    &__progress-section {
+    &__historical {
         margin-top: 2rem;
-    }
-
-    &__progress-heading {
-        font-size: $font-size-base;
-        font-weight: $font-weight-semibold;
-        color: var(--color-text, $color-neutral-900);
-        margin-bottom: $space-4;
     }
 }
 
@@ -489,23 +486,6 @@
         border-radius: $radius-lg;
         padding: $space-4;
         margin-top: $space-4;
-    }
-
-    &__progress-header {
-        display: flex;
-        align-items: center;
-        gap: $space-2;
-        margin-bottom: $space-3;
-
-        span {
-            font-size: $font-size-xl;
-        }
-
-        h4 {
-            font-size: $font-size-base;
-            font-weight: $font-weight-semibold;
-            color: $color-indigo-600;
-        }
     }
 
     &__progress-label {
@@ -541,40 +521,6 @@
         }
     }
 
-    &__mini-stats {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: $space-3;
-        margin-top: $space-4;
-    }
-
-    &__keep-going {
-        display: flex;
-        align-items: flex-start;
-        gap: $space-3;
-        background: linear-gradient(135deg, $color-info-bg, #dbeafe);
-        border: 1px solid #93c5fd;
-        border-radius: $radius-lg;
-        padding: $space-4;
-        margin-top: $space-4;
-
-        span {
-            font-size: $font-size-xl;
-            line-height: 1;
-        }
-
-        h3 {
-            font-size: $font-size-base;
-            font-weight: $font-weight-bold;
-            color: #1e40af;
-            margin-bottom: $space-1;
-        }
-
-        p {
-            font-size: $font-size-sm;
-            color: #1d4ed8;
-        }
-    }
 }
 
 // ============================================================
@@ -850,21 +796,11 @@
         }
     }
 
-    // Goals tab dark mode
-    .account-goals {
-        &__progress-heading {
-            color: $color-neutral-200;
-        }
-    }
-
+    // Farm tab dark mode
     .account-production {
         &__progress-panel {
             background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(79, 70, 229, 0.1));
             border-color: rgba(99, 102, 241, 0.3);
-        }
-
-        &__progress-header h4 {
-            color: $color-indigo-lighter;
         }
 
         &__progress-label {
@@ -873,19 +809,6 @@
 
         &__progress-bar {
             background: rgba(99, 102, 241, 0.1);
-        }
-
-        &__keep-going {
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(37, 99, 235, 0.1));
-            border-color: rgba(59, 130, 246, 0.3);
-
-            h3 {
-                color: #93c5fd;
-            }
-
-            p {
-                color: #60a5fa;
-            }
         }
     }
 

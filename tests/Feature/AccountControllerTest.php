@@ -32,11 +32,28 @@ class AccountControllerTest extends TestCase
         $response->assertSee('Profile');
     }
 
-    public function test_account_page_selects_goals_tab(): void
+    public function test_account_page_selects_farm_tab(): void
+    {
+        $user = User::factory()->create();
+        $response = $this->actingAs($user)->get('/app/account?tab=farm');
+        $response->assertStatus(200);
+        $response->assertSee('activeTab: \'farm\'', false);
+    }
+
+    public function test_legacy_goals_tab_maps_to_farm(): void
     {
         $user = User::factory()->create();
         $response = $this->actingAs($user)->get('/app/account?tab=goals');
         $response->assertStatus(200);
+        $response->assertSee('activeTab: \'farm\'', false);
+    }
+
+    public function test_legacy_security_tab_maps_to_profile(): void
+    {
+        $user = User::factory()->create();
+        $response = $this->actingAs($user)->get('/app/account?tab=security');
+        $response->assertStatus(200);
+        $response->assertSee('activeTab: \'profile\'', false);
     }
 
     public function test_htmx_request_returns_partial_only(): void
@@ -100,12 +117,12 @@ class AccountControllerTest extends TestCase
         $response->assertSessionHasErrors('name');
     }
 
-    // Security tab tests
+    // Password reset (profile tab)
 
-    public function test_security_tab_renders(): void
+    public function test_profile_tab_shows_password_reset(): void
     {
         $user = User::factory()->create();
-        $response = $this->actingAs($user)->get('/app/account?tab=security');
+        $response = $this->actingAs($user)->get('/app/account?tab=profile');
         $response->assertStatus(200);
         $response->assertSee('Password Reset');
         $response->assertSee('Reset Password');
@@ -169,12 +186,12 @@ class AccountControllerTest extends TestCase
         $response->assertSee('Coming Soon');
     }
 
-    // Goals tab tests
+    // Farm tab tests
 
-    public function test_goals_tab_renders(): void
+    public function test_farm_tab_renders(): void
     {
         $user = User::factory()->create(['chicken_goal' => ChickenGoal::Hobby]);
-        $response = $this->actingAs($user)->get('/app/account?tab=goals');
+        $response = $this->actingAs($user)->get('/app/account?tab=farm');
         $response->assertStatus(200);
         $response->assertSee('Farm Preferences');
         $response->assertSee('Yearly Egg Production Goal');
@@ -188,14 +205,12 @@ class AccountControllerTest extends TestCase
             'chicken_goal' => 'hobby',
             'yearly_egg_goal' => 1200,
             'egg_price' => 0.50,
-            'locale' => 'sr',
         ]);
-        $response->assertRedirect(route('app.account.index', ['tab' => 'goals']));
+        $response->assertRedirect(route('app.account.index', ['tab' => 'farm']));
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
             'chicken_goal' => 'hobby',
             'yearly_egg_goal' => 1200,
-            'locale' => 'sr',
         ]);
     }
 
@@ -205,17 +220,15 @@ class AccountControllerTest extends TestCase
 
         $response = $this->actingAs($user)
             ->followingRedirects()
-            ->patch('/app/account/preferences', [
-                'chicken_goal' => 'hobby',
-                'yearly_egg_goal' => 1200,
-                'egg_price' => 0.50,
+            ->patch('/app/account/profile', [
+                'name' => 'New Name',
                 'locale' => 'sr',
             ]);
 
         $response->assertOk();
         $response->assertSee('<html lang="sr">', false);
-        $response->assertSee('Podešavanja su uspešno ažurirana!');
-        $response->assertDontSee('Preferences updated successfully!');
+        $response->assertSee('Profil je uspešno ažuriran!');
+        $response->assertDontSee('Profile updated successfully!');
     }
 
     public function test_preferences_update_via_htmx(): void
@@ -239,15 +252,13 @@ class AccountControllerTest extends TestCase
 
         $response = $this->actingAs($user)
             ->withHeaders(['HX-Request' => 'true'])
-            ->patch('/app/account/preferences', [
-                'chicken_goal' => 'business',
-                'yearly_egg_goal' => 5000,
-                'egg_price' => 1.25,
+            ->patch('/app/account/profile', [
+                'name' => 'New Name',
                 'locale' => 'sr',
             ]);
 
         $response->assertStatus(200);
-        $response->assertHeader('HX-Redirect', route('app.account.index', ['tab' => 'goals']));
+        $response->assertHeader('HX-Redirect', route('app.account.index'));
         $response->assertHeaderMissing('HX-Trigger');
 
         $this->assertDatabaseHas('users', [
@@ -278,14 +289,12 @@ class AccountControllerTest extends TestCase
         $response->assertSessionHasErrors('egg_price');
     }
 
-    public function test_preferences_validation_failure_invalid_locale(): void
+    public function test_profile_validation_failure_invalid_locale(): void
     {
         $user = User::factory()->create();
 
-        $response = $this->actingAs($user)->patch('/app/account/preferences', [
-            'chicken_goal' => 'hobby',
-            'yearly_egg_goal' => 1200,
-            'egg_price' => 0.50,
+        $response = $this->actingAs($user)->patch('/app/account/profile', [
+            'name' => 'New Name',
             'locale' => 'de',
         ]);
 
@@ -296,16 +305,14 @@ class AccountControllerTest extends TestCase
         ]);
     }
 
-    public function test_htmx_preferences_validation_failure_uses_serbian_messages(): void
+    public function test_htmx_profile_validation_failure_uses_serbian_messages(): void
     {
         $user = User::factory()->create(['locale' => 'sr']);
 
         $response = $this->actingAs($user)
             ->withHeaders(['HX-Request' => 'true'])
-            ->patch('/app/account/preferences', [
-                'chicken_goal' => 'hobby',
-                'yearly_egg_goal' => 1200,
-                'egg_price' => 0.50,
+            ->patch('/app/account/profile', [
+                'name' => 'New Name',
                 'locale' => 'de',
             ]);
 
@@ -317,7 +324,7 @@ class AccountControllerTest extends TestCase
     public function test_historical_data_hidden_when_no_entries(): void
     {
         $user = User::factory()->create();
-        $response = $this->actingAs($user)->get('/app/account?tab=goals');
+        $response = $this->actingAs($user)->get('/app/account?tab=farm');
         $response->assertDontSee('Historical Data');
     }
 
@@ -325,7 +332,7 @@ class AccountControllerTest extends TestCase
     {
         $user = User::factory()->create();
         EggEntry::factory()->create(['user_id' => $user->id]);
-        $response = $this->actingAs($user)->get('/app/account?tab=goals');
+        $response = $this->actingAs($user)->get('/app/account?tab=farm');
         $response->assertSee('Historical Data');
     }
 
@@ -338,10 +345,8 @@ class AccountControllerTest extends TestCase
         $response->assertOk();
         $response->assertSee('Podešavanja naloga');
         $response->assertSee('Profil');
-        $response->assertSee('Bezbednost');
+        $response->assertSee('Gazdinstvo');
         $response->assertSee('Naplata');
-        $response->assertSee('Ciljevi i podešavanja');
-        $response->assertSee('Podešavanja naloga');
     }
 
     public function test_account_billing_htmx_partial_renders_serbian_copy(): void
@@ -361,11 +366,11 @@ class AccountControllerTest extends TestCase
         $response->assertDontSee('account.billing.current_plan', false);
     }
 
-    public function test_security_tab_renders_serbian_copy(): void
+    public function test_profile_tab_renders_serbian_password_reset_copy(): void
     {
         $user = User::factory()->create(['locale' => 'sr']);
 
-        $response = $this->actingAs($user)->get('/app/account?tab=security');
+        $response = $this->actingAs($user)->get('/app/account?tab=profile');
 
         $response->assertOk();
         $response->assertSee('Resetovanje lozinke');
@@ -392,7 +397,7 @@ class AccountControllerTest extends TestCase
         $this->assertSame('Sačekajte pre nego što pokušate ponovo.', $payload['account-password-reset-failed']['message']);
     }
 
-    public function test_serbian_goals_progress_copy_is_translated(): void
+    public function test_serbian_farm_progress_copy_is_translated(): void
     {
         $user = User::factory()->create([
             'locale' => 'sr',
@@ -404,10 +409,9 @@ class AccountControllerTest extends TestCase
             'count' => 10,
         ]);
 
-        $response = $this->actingAs($user)->get('/app/account?tab=goals');
+        $response = $this->actingAs($user)->get('/app/account?tab=farm');
 
         $response->assertOk();
-        $response->assertSee('Samo nastavite!');
-        $response->assertSee('Potrebno vam je još 90 jaja');
+        $response->assertSee('10 od 100 jaja (10% cilja)');
     }
 }

@@ -11,7 +11,7 @@
     </div>
 
     {{-- Features / Access info --}}
-    <div class="form-card" style="margin-top: 2rem;">
+    <div class="form-card account-billing__section">
         <div class="form-card__header">
             <h4 class="form-card__title">
                 @if($user->isPremium())
@@ -36,7 +36,7 @@
 
     {{-- Upgrade CTA (free users only) --}}
     @if(!$user->isPremium())
-        <div style="margin-top: 2rem;">
+        <div class="account-billing__section">
             <button type="button"
                     class="btn btn--secondary btn--full btn--lg account-billing__upgrade-btn"
                     disabled

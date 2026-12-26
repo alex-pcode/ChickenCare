@@ -18,6 +18,8 @@ class EggStatsService
         $prevMonthDate = $now->copy()->startOfMonth()->subMonth();
         $prevMonthStart = $prevMonthDate->copy()->startOfMonth()->toDateString();
         $prevMonthEnd = $prevMonthDate->copy()->endOfMonth()->toDateString();
+        $thisYearStart = $now->copy()->startOfYear()->toDateString();
+        $thisYearEnd = $now->copy()->endOfYear()->toDateString();
 
         $stats = $user->eggEntries()
             ->selectRaw('COALESCE(SUM(count), 0) as total_eggs')
@@ -26,9 +28,12 @@ class EggStatsService
             ->selectRaw('COALESCE(SUM(CASE WHEN date BETWEEN ? AND ? THEN count ELSE 0 END), 0) as prev_week', [$prevWeekStart, $prevWeekEnd])
             ->selectRaw('COALESCE(SUM(CASE WHEN date BETWEEN ? AND ? THEN count ELSE 0 END), 0) as this_month', [$thisMonthStart, $thisMonthEnd])
             ->selectRaw('COALESCE(SUM(CASE WHEN date BETWEEN ? AND ? THEN count ELSE 0 END), 0) as prev_month', [$prevMonthStart, $prevMonthEnd])
+            ->selectRaw('COALESCE(SUM(CASE WHEN date BETWEEN ? AND ? THEN count ELSE 0 END), 0) as this_year', [$thisYearStart, $thisYearEnd])
             ->first();
 
         $totalEggs = (int) $stats->total_eggs;
+        $thisYearTotal = (int) $stats->this_year;
+        $eggPrice = (float) ($user->egg_price ?? 0.30);
         $distinctDays = (int) $stats->distinct_days;
         $averageDaily = $distinctDays > 0
             ? round($totalEggs / $distinctDays, 1)
@@ -62,6 +67,8 @@ class EggStatsService
             'previousWeekTotal' => (int) $stats->prev_week,
             'thisMonthTotal' => (int) $stats->this_month,
             'previousMonthTotal' => (int) $stats->prev_month,
+            'thisYearTotal' => $thisYearTotal,
+            'moneySavedThisYear' => round($thisYearTotal * $eggPrice, 2),
             'proteinLbs' => round($totalEggs * 0.125),
             'layRate' => null,
             'layingHens' => null,

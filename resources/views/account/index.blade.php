@@ -23,9 +23,8 @@
         @php
             $tabs = [
                 'profile' => __('account.tabs.profile'),
-                'security' => __('account.tabs.security'),
+                'farm' => __('account.tabs.farm'),
                 'billing' => __('account.tabs.billing'),
-                'goals' => __('account.tabs.goals'),
             ];
         @endphp
         @foreach($tabs as $id => $label)

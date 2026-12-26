@@ -31,9 +31,9 @@
     </div>
 
     <div class="egg-counter__stats-grid egg-counter__stats-grid--stat-cards">
-        <x-ui.stat-card :title="__('eggs.stat_cards.total_eggs')" :total="$skel ? 0 : number_format($stats['totalEggs'])" :label="__('eggs.stat_cards.total_eggs_label')" icon="🥚" variant="corner-gradient" :loading="$skel" />
+        <x-ui.stat-card :title="__('eggs.stat_cards.this_year')" :total="$skel ? 0 : number_format($stats['thisYearTotal'])" :label="__('eggs.stat_cards.this_year_label')" icon="🥚" variant="corner-gradient" :loading="$skel" />
         <x-ui.stat-card :title="__('eggs.stat_cards.average_daily')" :total="$skel ? 0 : $stats['averageDaily']" :label="__('eggs.stat_cards.average_daily_label')" icon="📈" variant="corner-gradient" :loading="$skel" />
         <x-ui.stat-card :title="__('eggs.stat_cards.lay_rate')" total="--" :label="__('eggs.stat_cards.lay_rate_label')" icon="🐔" variant="corner-gradient" :loading="$skel" />
-        <x-ui.stat-card :title="__('eggs.stat_cards.protein_generated')" :total="$skel ? 0 : ($stats['proteinLbs'] . ' lbs')" :label="__('eggs.stat_cards.protein_generated_label')" icon="🧙‍♂️" variant="corner-gradient" :loading="$skel" />
+        <x-ui.stat-card :title="__('eggs.stat_cards.money_saved')" :total="$skel ? 0 : App\Support\Money::usd($stats['moneySavedThisYear'])" :label="__('eggs.stat_cards.money_saved_label')" icon="💰" variant="corner-gradient" :loading="$skel" />
     </div>
 </div>

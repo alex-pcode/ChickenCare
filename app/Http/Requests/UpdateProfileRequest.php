@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Validation\Rule;
 
 class UpdateProfileRequest extends FormRequest
 {
@@ -17,7 +18,17 @@ class UpdateProfileRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'locale' => ['sometimes', 'nullable', 'string', Rule::in(config('app.supported_locales', ['en']))],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('locale'))) {
+            $this->merge([
+                'locale' => strtolower($this->string('locale')->toString()),
+            ]);
+        }
     }
 
     protected function failedValidation(Validator $validator): void

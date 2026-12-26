@@ -5,6 +5,9 @@
             <p class="form-card__subtitle">{{ __('account.profile.subtitle') }}</p>
         </div>
 
+        @php
+            $selectedLocale = old('locale', $user->locale ?? app()->getLocale());
+        @endphp
         <form hx-patch="{{ route('app.account.update-profile') }}"
               hx-target="#account-tab-content"
               hx-swap="innerHTML"
@@ -37,6 +40,19 @@
                 <p class="form-help-text">{{ __('account.profile.email_readonly') }}</p>
             </div>
 
+            <div class="form-group">
+                <label for="locale" class="form-label">{{ __('account.profile.language') }}</label>
+                <select id="locale" name="locale" class="form-select" required>
+                    @foreach(config('app.supported_locales', ['en']) as $locale)
+                        <option value="{{ $locale }}" @selected($selectedLocale === $locale)>{{ __('account.locales.'.$locale) }}</option>
+                    @endforeach
+                </select>
+                @error('locale')
+                    <p class="form-error" role="alert">{{ $message }}</p>
+                @enderror
+                <p class="form-help-text">{{ __('account.profile.language_help') }}</p>
+            </div>
+
             <x-forms.submit-button
                 :label="__('account.profile.save')"
                 :saving-label="__('ui.submit_button.saving')"
@@ -54,6 +70,37 @@
         <div class="form-card__form">
             <x-ui.theme-toggle />
         </div>
+    </div>
+
+    <div class="account-security">
+        {{-- Password Reset Card --}}
+        <div class="account-security__reset-card">
+            <div class="account-security__reset-header">
+                <div>
+                    <h3 class="account-security__reset-title">{{ __('account.security.title') }}</h3>
+                    <p class="account-security__reset-subtitle">{{ __('account.security.subtitle') }}</p>
+                </div>
+            </div>
+            <p class="account-security__reset-hint">{{ __('account.security.hint', ['email' => $user->email]) }}</p>
+            <button type="button"
+                    class="btn btn--secondary btn--lg"
+                    @click="$dispatch('open-password-reset-dialog')">
+                {{ __('account.security.reset') }}
+            </button>
+        </div>
+
+        {{-- Confirm Dialog --}}
+        <x-ui.confirm-dialog
+            id="password-reset-dialog"
+            :title="__('account.security.title')"
+            :message="__('account.security.dialog_message', ['email' => $user->email])"
+            variant="warning"
+            :confirm-text="__('account.security.continue')"
+            :cancel-text="__('account.security.cancel')"
+            hx-post="{{ route('app.account.password-reset-link') }}"
+            hx-swap="none">
+            @csrf
+        </x-ui.confirm-dialog>
     </div>
 
     <section class="form-card" x-data="window.ChickenCare.offlineQueue.failedItemsPanel()">
