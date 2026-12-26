@@ -24,10 +24,11 @@
 {{-- Only the text and figures refresh, so the illustration doesn't replay its entrance --}}
 <x-v2.panel :title="$title" image="images/cute-chicken-business.webp">
     <span id="crmv2-hero-status" data-refresh><span class="d-none-mobile">{{ __('crm.hero.'.$status.'_detail', $params) }}</span></span>
-    <x-slot:band id="crmv2-hero-figures" data-refresh>
-        <x-v2.comparison bare
-            :title="__('crm.hero.comparison_title')"
-            :before="['value' => $lastMonth, 'label' => __('crm.hero.last_month')]"
-            :after="['value' => $thisMonth, 'label' => __('crm.hero.this_month')]" />
-    </x-slot:band>
+    <x-slot:facts id="crmv2-hero-figures" data-refresh>
+        <x-v2.panel.fact :label="__('ui_v2.crm.hero_this_month')" :value="$thisMonth">
+            <x-slot:change><x-v2.change :before="$lastMonth" :after="$thisMonth" /></x-slot:change>
+        </x-v2.panel.fact>
+        <x-v2.panel.fact :label="__('ui_v2.crm.hero_last_month')" :value="$lastMonth" />
+        <x-v2.panel.fact :label="__('ui_v2.crm.hero_customers')" :value="$customers->count()" />
+    </x-slot:facts>
 </x-v2.panel>

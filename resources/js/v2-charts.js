@@ -37,7 +37,8 @@ const alpha = (hex, opacity) => hex + Math.round(opacity * 255).toString(16).pad
 
 function paint(dataset, index, type, data, c) {
     const slot = (i) => c.series[i] ?? c.muted;
-    const color = slot(index);
+    // A dataset can name its series colour: a chart of eggs alone is still amber beside money
+    const color = slot(dataset.slot ?? index);
     const kind = dataset.type ?? type;
 
     if (kind === 'pie' || kind === 'doughnut') {
@@ -153,7 +154,14 @@ function declaredConfig(canvas) {
                 x: {
                     ticks: {
                         callback(value) {
-                            const [month, year] = String(this.getLabelForValue(value)).split(' ');
+                            const label = this.getLabelForValue(value);
+
+                            // Already split into lines by the page
+                            if (Array.isArray(label)) {
+                                return label;
+                            }
+
+                            const [month, year] = String(label).split(' ');
 
                             return year && this.chart.width >= 640 ? [month, year] : month;
                         },

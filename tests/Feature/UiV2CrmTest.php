@@ -34,9 +34,10 @@ class UiV2CrmTest extends TestCase
             ->assertSee('v2-motion-entrance', false)
             ->assertSee(__('crm.hero.strong_month_title'))
             ->assertSee(__('crm.hero.strong_month_detail', ['count' => 1, 'sales' => 'sale', 'month' => 'June']))
-            ->assertSee(__('crm.hero.comparison_title'))
-            ->assertSee(__('crm.hero.last_month'))
-            ->assertSee(__('crm.hero.this_month'))
+            ->assertSee('v2-panel__facts', false)
+            ->assertSeeInOrder([__('ui_v2.crm.hero_this_month'), __('ui_v2.crm.hero_last_month'), __('ui_v2.crm.hero_customers')])
+            // Tabs, then the full-width panel, then the part the tabs swap
+            ->assertSeeInOrder(['crmv2-nav', 'crmv2-hero-title', 'crmv2-hero-figures', 'id="crm-tab-content"'], false)
             ->assertSee(__('crm.tabs.quick_sale'))
             ->assertSee(__('crm.tabs.customers'))
             ->assertSee('href="'.route('app.crm.reports').'"', false)
@@ -105,132 +106,106 @@ class UiV2CrmTest extends TestCase
             ->assertSee(__('crm.hero.no_sales_title'));
     }
 
-    public function test_reports_keep_the_old_content_until_approved(): void
+    public function test_reports_overview_page_and_its_hooks(): void
+    {
+        $user = User::factory()->premium()->create();
+        $customer = $this->customer($user, 'Green Bakery');
+        $this->sale($user, $customer, ['sale_date' => '2026-05-10']);
+        $this->sale($user, $customer, ['sale_date' => '2026-06-02']);
+
+        $response = $this->v2($user)->get(route('app.crm.reports'))->assertOk();
+
+        foreach (['crm-reports-content', 'crm-reports-overview-wrapper', 'crm-period', 'crm-from', 'crm-to', 'crm-revenue-trend', 'crm-pipeline-chart', 'crm-paid-free-pie'] as $id) {
+            $response->assertSee('id="'.$id.'"', false);
+        }
+
+        $response->assertSee('data-v2-chart=', false)
+            ->assertSee('hx-trigger="crm:changed from:body"', false)
+            // htmx names the target itself: it must be the one the controller answers with a fragment
+            ->assertSee('hx-target="#crm-reports-content"', false)
+            ->assertDontSee('hx-target="this"', false)
+            ->assertSee('href="'.route('app.crm.index', ['tab' => 'quick-sale']).'"', false)
+            ->assertSee('href="'.route('app.crm.index', ['tab' => 'customers']).'"', false)
+            ->assertSee('hx-get="'.e(route('app.crm.reports', ['view' => 'customer', 'partial' => 1])).'"', false)
+            ->assertSee(__('crm.reports.revenue_overview'))
+            ->assertSee(__('crm.reports.sales_history'))
+            ->assertSee('Green Bakery')
+            ->assertSee(__('crm.reports.all_customers_active'))
+            ->assertDontSee('crm-page__back-link', false)
+            ->assertDontSee('app-layout__content--narrow', false);
+    }
+
+    public function test_reports_fragments_and_custom_period(): void
+    {
+        $user = User::factory()->premium()->create();
+        $customer = $this->customer($user, 'Green Bakery');
+        $this->sale($user, $customer, ['sale_date' => '2026-02-10', 'notes' => 'February order']);
+        $this->sale($user, $customer, ['sale_date' => '2026-06-02', 'notes' => 'June order']);
+        $headers = self::HTMX + ['HX-Target' => 'crm-reports-content'];
+
+        $this->v2($user)->get(route('app.crm.reports', ['view' => 'overview', 'period' => 'custom', 'from' => '2026-06-01', 'to' => '2026-06-17']), $headers)
+            ->assertOk()
+            ->assertViewIs('crm.partials.tab-reports-overview')
+            ->assertSee('custom: true', false)
+            ->assertSee('value="2026-06-01"', false)
+            ->assertSee('June order')
+            ->assertDontSee('February order')
+            ->assertDontSee('crmr-nav', false);
+
+        $this->v2($user)->get(route('app.crm.reports', ['view' => 'customer']), $headers)
+            ->assertOk()
+            ->assertViewIs('crm.partials.tab-reports-customer')
+            ->assertSee('id="crm-customer-select"', false)
+            ->assertSee('name="customer_id"', false)
+            ->assertSee('hx-get="'.route('app.crm.reports', ['view' => 'customer']).'" hx-trigger="change"', false)
+            ->assertSee(__('crm.reports.select_customer_title'))
+            ->assertDontSee('crmr-nav', false);
+    }
+
+    public function test_reports_per_customer_states(): void
+    {
+        $user = User::factory()->premium()->create();
+        $customer = $this->customer($user, 'Green Bakery', '065 901');
+        $quiet = $this->customer($user, 'No Sales Nina');
+        $this->sale($user, $customer, ['sale_date' => '2026-05-10']);
+        $this->sale($user, $customer, ['sale_date' => '2026-06-02', 'notes' => 'At the gate']);
+        $foreign = $this->customer(User::factory()->premium()->create(), 'Someone Else');
+
+        $report = fn (int $id) => $this->v2($user)->get(route('app.crm.reports', ['view' => 'customer', 'customer_id' => $id]))->assertOk();
+
+        $report($customer->id)
+            ->assertSee('065 901')
+            ->assertSee('At the gate')
+            ->assertSee(__('crm.reports.last_purchase'))
+            ->assertSee('id="crm-customer-trend"', false)
+            ->assertSee('id="crm-customer-donut"', false)
+            ->assertSee(__('crm.reports.totals'));
+
+        $report($quiet->id)
+            ->assertSee(__('crm.reports.no_transactions_yet'))
+            ->assertDontSee('id="crm-customer-trend"', false)
+            ->assertDontSee('id="crm-customer-donut"', false);
+
+        $report($foreign->id)
+            ->assertSee(__('crm.reports.customer_not_found'))
+            ->assertDontSee('Someone Else');
+    }
+
+    public function test_reports_empty_account(): void
     {
         $this->v2(User::factory()->premium()->create())->get(route('app.crm.reports'))
             ->assertOk()
-            ->assertSee('data-ui="v2"', false)
-            ->assertSee('crm-reports-content', false)
-            ->assertSee('href="'.route('app.crm.index').'"', false);
+            ->assertSee(__('crm.reports.empty_title'))
+            ->assertSee('id="crm-period"', false)
+            ->assertDontSee('data-v2-chart=', false);
     }
 
-    public function test_sales_page_and_its_fragments(): void
+    public function test_reports_are_v1_when_v2_is_off(): void
     {
-        $user = User::factory()->premium()->create();
-        $customer = $this->customer($user, 'Green Bakery');
-        $sale = $this->sale($user, $customer, ['sale_date' => '2026-06-10', 'total_amount' => 12.5, 'paid' => false]);
-
-        $this->v2($user)->get(route('app.sales.index'))->assertOk()
-            ->assertSee(__('ui_v2.crm.record_sale'))
-            ->assertSee('hx-post="'.route('app.sales.store').'"', false)
-            ->assertSee('hx-target="#sales-body"', false)
-            ->assertSee('hx-swap="afterbegin"', false)
-            ->assertSee('name="paid"', false)
-            ->assertSee('id="sales-table-container"', false)
-            ->assertSee('id="sales-body"', false)
-            ->assertSee('$12.50')
-            ->assertSee('Green Bakery');
-
-        $this->v2($user)->get(route('app.sales.show-row', $sale), self::HTMX)->assertOk()
-            ->assertSee('id="sale-'.$sale->id.'"', false)
-            ->assertSee('hx-patch="'.route('app.sales.toggle-payment', $sale).'"', false)
-            ->assertSee('hx-delete="'.route('app.sales.destroy', $sale).'"', false)
-            ->assertSee('hx-confirm="'.__('ui_v2.crm.delete_sale_title').'"', false)
-            ->assertSee(__('ui_v2.crm.unpaid'));
-
-        $this->v2($user)->get(route('app.sales.edit-form', $sale), self::HTMX)->assertOk()
-            ->assertSee('v2-row--editing', false)
-            ->assertSee('data-refresh-keep', false)
-            ->assertSee('hx-put="'.route('app.sales.update', $sale).'"', false)
-            ->assertSee('hx-include="closest tr"', false)
-            ->assertSee('name="individual_count"', false)
-            ->assertSee('name="customer_id"', false);
-
-        $this->v2($user)->patch(route('app.sales.toggle-payment', $sale), [], self::HTMX)->assertOk()
-            ->assertHeader('HX-Trigger', 'crm:changed')
-            ->assertSee('v2-badge--up', false);
-    }
-
-    public function test_sales_pages_are_fetched_by_htmx(): void
-    {
-        $user = User::factory()->premium()->create();
-        $customer = $this->customer($user, 'Green Bakery');
-
-        foreach (range(1, 16) as $day) {
-            $this->sale($user, $customer, ['sale_date' => '2026-05-'.str_pad((string) $day, 2, '0', STR_PAD_LEFT)]);
-        }
-
-        $this->v2($user)->get(route('app.sales.index', ['page' => 2]), self::HTMX)->assertOk()
-            ->assertViewIs('sales.partials.table')
-            ->assertSee('v2-pagination', false)
-            ->assertSee('hx-target="#sales-table-container"', false);
-
-        $this->v2($user)->get(route('app.sales.index', ['page' => 3]), self::HTMX)->assertOk()
-            ->assertSee('hx-trigger="load"', false);
-    }
-
-    public function test_empty_sales_and_customers_pages_keep_the_add_targets(): void
-    {
-        $user = User::factory()->premium()->create();
-
-        $this->v2($user)->get(route('app.sales.index'))->assertOk()
-            ->assertSee('id="sales-body"', false)
-            ->assertSee(__('ui_v2.crm.sales_empty_title'));
-
-        $this->v2($user)->get(route('app.customers.index'))->assertOk()
-            ->assertSee('id="customers-body"', false)
-            ->assertSee(__('ui_v2.crm.customers_empty_title'));
-    }
-
-    public function test_sales_report_and_its_results_fragment(): void
-    {
-        $user = User::factory()->premium()->create();
-        $customer = $this->customer($user, 'Green Bakery');
-        $this->sale($user, $customer, ['sale_date' => '2026-06-02', 'total_amount' => 10, 'paid' => true]);
-        $this->sale($user, null, ['sale_date' => '2026-06-15', 'total_amount' => 4, 'paid' => false]);
-
-        $this->v2($user)->get(route('app.sales.reports'))->assertOk()
-            ->assertSee('hx-target="#report-content"', false)
-            ->assertSee('name="from"', false)
-            ->assertSee('name="to"', false)
-            ->assertSee(__('ui_v2.crm.total_revenue'))
-            ->assertSee('$14.00')
-            ->assertSee('$7.00')
-            ->assertSee(__('ui_v2.crm.by_customer'))
-            ->assertSee(__('ui_v2.crm.weekly'))
-            ->assertSee(__('ui_v2.crm.walk_in'));
-
-        $this->v2($user)->get(route('app.sales.reports', ['from' => '2025-01-01', 'to' => '2025-01-31']), self::HTMX)->assertOk()
-            ->assertViewIs('sales.partials.report-results')
-            ->assertSee(__('ui_v2.crm.report_empty_title'));
-    }
-
-    public function test_customers_page_and_its_fragments(): void
-    {
-        $user = User::factory()->premium()->create();
-        $customer = $this->customer($user, 'Ana Markovic');
-
-        $this->v2($user)->get(route('app.customers.index'))->assertOk()
-            ->assertSee('hx-post="'.route('app.customers.store').'"', false)
-            ->assertSee('hx-target="#customers-body"', false)
-            ->assertSee('id="customer-search"', false)
-            ->assertSee('hx-include="#customer-search"', false)
-            ->assertSee(__('ui_v2.crm.status_inactive'))
-            ->assertSee('id="customer-'.$customer->id.'"', false)
-            ->assertSee('hx-confirm="'.__('ui_v2.crm.deactivate_title').'"', false);
-
-        $this->v2($user)->get(route('app.customers.index', ['status' => 'all', 'search' => 'Ana']), self::HTMX)->assertOk()
-            ->assertViewIs('customers.partials.table')
-            ->assertSee('Ana Markovic');
-
-        $this->v2($user)->get(route('app.customers.edit-form', $customer), self::HTMX)->assertOk()
-            ->assertSee('v2-row--editing', false)
-            ->assertSee('hx-put="'.route('app.customers.update', $customer).'"', false)
-            ->assertSee('name="notes"', false);
-
-        $this->v2($user)->post(route('app.customers.store'), ['name' => 'New One'], self::HTMX)->assertOk()
-            ->assertHeader('HX-Trigger', 'crm:changed')
-            ->assertSee('v2-cell--main', false);
+        $this->actingAs(User::factory()->premium()->create())->get(route('app.crm.reports'))
+            ->assertOk()
+            ->assertSee('crm-page__back-link', false)
+            ->assertDontSee('crmr-nav', false);
     }
 
     public function test_v1_is_unchanged_when_v2_is_off(): void

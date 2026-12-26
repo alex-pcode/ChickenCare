@@ -4,33 +4,34 @@
     </template>
 
     <x-v2.card :title="__('crm.quick_sale.form.title')" :subtitle="__('crm.quick_sale.form.subtitle')">
-        <form class="v2-form" hx-boost="false" x-on:submit.prevent="submitSale">
+        <form class="v2-form crmv2-saleform" hx-boost="false" x-on:submit.prevent="submitSale">
             @csrf
-            <x-v2.form-row :cols="2">
+            <div class="crmv2-half">
                 <x-v2.select id="qs-customer" :label="__('crm.quick_sale.form.fields.customer')" required x-model="customer_id"
                     :disabled="$customers->isEmpty()"
                     :placeholder="$customers->isEmpty() ? __('crm.quick_sale.form.placeholders.customer_empty') : __('crm.quick_sale.form.placeholders.customer')"
                     :options="$customers->pluck('name', 'id')->all()" />
-                <x-v2.date id="qs-date" :label="__('crm.quick_sale.form.fields.sale_date')" required x-model="sale_date" :max="today()->format('Y-m-d')" />
-            </x-v2.form-row>
-
-            <div class="crmv2-pair">
-                <x-v2.input id="qs-eggs" type="number" min="0" :label="__('crm.quick_sale.form.fields.number_of_eggs')" required
-                    :placeholder="__('crm.quick_sale.form.placeholders.eggs_count')"
-                    x-model.number="eggs_count" x-on:input="recalcTotal()" x-on:click="$el.select()" x-on:focus="$el.select()" />
-                <x-v2.input id="qs-price-per-egg" type="number" step="0.01" min="0" :label="__('crm.quick_sale.form.fields.price_per_egg')"
-                    :placeholder="__('crm.quick_sale.form.placeholders.price_per_egg')"
-                    x-model.number="price_per_egg" x-on:input="recalcTotal()" x-on:click="$el.select()" x-on:focus="$el.select()" />
             </div>
+            <div class="crmv2-half">
+                <x-v2.date id="qs-date" :label="__('crm.quick_sale.form.fields.sale_date')" required x-model="sale_date" :max="today()->format('Y-m-d')" />
+            </div>
+            <x-v2.input id="qs-eggs" type="number" min="0" :label="__('crm.quick_sale.form.fields.number_of_eggs')" required
+                :placeholder="__('crm.quick_sale.form.placeholders.eggs_count')"
+                x-model.number="eggs_count" x-on:input="recalcTotal()" x-on:click="$el.select()" x-on:focus="$el.select()" />
+            <x-v2.input id="qs-price-per-egg" type="number" step="0.01" min="0" :label="__('crm.quick_sale.form.fields.price_per_egg')"
+                :placeholder="__('crm.quick_sale.form.placeholders.price_per_egg')"
+                x-model.number="price_per_egg" x-on:input="recalcTotal()" x-on:click="$el.select()" x-on:focus="$el.select()" />
 
             <template x-if="eggs_count >= 12">
-                <p class="v2-muted">
+                <p class="v2-muted crmv2-dozen">
                     <span x-text="Math.floor(eggs_count / 12)"></span> {{ __('crm.quick_sale.form.labels.dozen') }} + <span x-text="eggs_count % 12"></span> {{ __('crm.quick_sale.form.labels.individual') }}
                 </p>
             </template>
 
-            <x-v2.textarea id="qs-notes" :rows="2" :label="__('crm.quick_sale.form.fields.notes')"
-                :placeholder="__('crm.quick_sale.form.placeholders.notes')" x-model="notes" />
+            <div class="crmv2-notes">
+                <x-v2.textarea id="qs-notes" :rows="2" :label="__('crm.quick_sale.form.fields.notes')"
+                    :placeholder="__('crm.quick_sale.form.placeholders.notes')" x-model="notes" />
+            </div>
 
             <button type="submit" class="v2-btn v2-btn--yolk crmv2-submit"
                 x-bind:class="{ 'crmv2-submit--done': success }"
