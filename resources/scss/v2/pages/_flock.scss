@@ -11,13 +11,6 @@
     gap: 1.25rem;
     container-type: inline-size;
 
-    &-top {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 1.25rem;
-        min-width: 0;
-    }
-
     // A banner above the form card
     &-entry {
         display: flex;
@@ -26,46 +19,26 @@
         min-width: 0;
     }
 
-    &-entry #event-form-container { display: flex; flex: 1; flex-direction: column; scroll-margin-top: 1rem; }
-    &-entry #event-form-container > .v2-card { flex: 1; }
+    &-entry #event-form-container { scroll-margin-top: 1rem; }
 
     &-expected { display: block; }
+
+    .fv2-stats__icon { margin-inline-end: 0.125rem; font-size: 0.8em; }
 
     &-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
     &-actions > .v2-btn[type='submit'] { min-width: 12rem; }
 
-    &-stats {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(5.25rem, 1fr));
-        gap: 1rem 0.75rem;
-
-        > div { min-width: 0; }
-        dt { color: var(--muted); overflow-wrap: break-word; }
-        .fv2-stats__icon { display: block; margin-bottom: 0.25rem; font-size: 1.75rem; line-height: 1.2; }
-        dd { font-size: clamp(1.625rem, 6cqi, 2.5rem); font-weight: $font-weight-bold; line-height: 1.15; letter-spacing: -0.03em; }
-
-        small {
-            display: block;
-            color: var(--muted);
-            font-size: 0.875rem;
-            font-weight: $font-weight-normal;
-            letter-spacing: 0;
-            line-height: 1.35;
-        }
-    }
-
+    // Across the panel: what there is to say, then the way there
     &-notice {
-        display: grid;
-        justify-items: start;
-        gap: 0.75rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 2rem;
 
-        ul { padding-inline-start: 1.25rem; }
-    }
-
-    #fv2-recount:has(.v2-comparison) {
-        margin-top: 1rem;
-        padding-top: 1rem;
-        border-top: 1px solid var(--line);
+        p { flex: 1 1 24rem; }
+        h3 { flex: 1 0 100%; }
+        ul { display: flex; flex: 1 1 24rem; flex-wrap: wrap; gap: 0.25rem 2.5rem; padding-inline-start: 1.25rem; }
     }
 
     .v2-timeline__item.htmx-swapping { opacity: 0; transition: opacity 500ms linear; }
@@ -74,6 +47,38 @@
     .v2-timeline__actions .v2-link { margin-inline-end: auto; }
 }
 
+// Seven or six figures don't fit one row below this: keep the rows full
+@container (min-width: 40.01rem) and (max-width: 64rem) {
+    .ui-v2 .fv2 .fv2-facts:has(> li:nth-child(6)) {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: none;
+    }
+
+    .ui-v2 .fv2 .fv2-facts:has(> li:nth-child(7)) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+
+        > li { grid-column: span 3; }
+        > li:nth-child(n + 5) { grid-column: span 4; }
+    }
+}
+
+// Two across on a phone. A figure left alone takes its whole row: with seven that is the fifth,
+// so the two counts stay side by side.
+@container (max-width: 40rem) {
+    .ui-v2 .fv2 .fv2-facts {
+        > li:nth-child(5):last-child,
+        > li:nth-child(5):nth-last-child(3) { grid-column: 1 / -1; }
+    }
+}
+
+// The form runs across the page: what, when and how many, then the words and the button
 @container (min-width: 56rem) {
-    .ui-v2 .fv2 > .fv2-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .ui-v2 .fv2-entry .v2-form {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+        align-items: start;
+
+        > .v2-form-row { grid-column: 1 / -1; }
+        > :last-child { align-self: end; }
+    }
 }

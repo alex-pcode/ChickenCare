@@ -42,7 +42,6 @@ class UiV2FlockTest extends TestCase
             ->assertSee(__('flock.hero.status.up_to_date_title'))
             ->assertSee(__('flock.hero.status.up_to_date_short', ['count' => 14]))
             ->assertSee(__('flock.hero.status.up_to_date_detail', ['count' => 14, 'birds' => __('flock.hero.status.birds'), 'date' => '10. Jun 2026']))
-            ->assertSee(__('flock.hero.comparison.title'))
             ->assertSee(__('flock.hero.comparison.recount_label'))
             ->assertSee(__('flock.hero.comparison.system_label'))
             ->assertSee(__('flock.overview.manage_batches'));
@@ -54,6 +53,10 @@ class UiV2FlockTest extends TestCase
         foreach (['🐔', '⏳', '🪺', '🐓', '🐥'] as $icon) {
             $response->assertSee('<span class="fv2-stats__icon" aria-hidden="true">'.$icon.'</span>', false);
         }
+
+        // One band across the panel: the figures, then the last count against the system's
+        $response->assertSeeInOrder(['v2-panel__facts fv2-facts', __('flock.overview.cards.chicks'), __('flock.hero.comparison.recount_label'), '10. Jun 2026.', __('flock.hero.comparison.system_label'), 'v2-change'], false)
+            ->assertDontSee('v2-panel__band', false);
 
         $response->assertSee(trans_choice('flock.overview.labels.laying_batches', 0, ['count' => 0]))
             ->assertSee('id="flock-overview-container"', false)

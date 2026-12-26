@@ -66,6 +66,33 @@ class UiV2BatchesTest extends TestCase
             ->assertDontSee('batches-hero', false);
     }
 
+    public function test_the_panel_totals_every_active_batch_of_the_user(): void
+    {
+        $user = User::factory()->premium()->create();
+        $counts = ['hens_count' => 3, 'brooding_count' => 1, 'roosters_count' => 2, 'chicks_count' => 4, 'current_count' => 10];
+        // More than one page of the list
+        FlockBatch::factory()->for($user)->count(12)->create($counts);
+        FlockBatch::factory()->for($user)->create(['is_active' => false] + $counts);
+        FlockBatch::factory()->create($counts);
+
+        foreach ([[], ['filter' => 'archived']] as $query) {
+            $response = $this->v2($user)->get(route('app.batches.index', $query))->assertOk();
+
+            $response->assertViewHas('activeTotals', fn (object $totals): bool => array_map('intval', (array) $totals) === [
+                'batches' => 12, 'birds' => 120, 'hens' => 36, 'brooding' => 12, 'roosters' => 24, 'chicks' => 48,
+            ])->assertSeeInOrder(['id="bl2-facts"', __('ui_v2.batches.active_batches'), '12', __('ui_v2.batches.birds'), '120', '36', '12', '24', '48'], false);
+        }
+
+        $this->v2($user)->get(route('app.batches.index'), self::HTMX)->assertViewMissing('activeTotals');
+    }
+
+    public function test_an_account_without_batches_has_no_figures(): void
+    {
+        $this->v2(User::factory()->premium()->create())->get(route('app.batches.index'))
+            ->assertOk()
+            ->assertDontSee('v2-panel__facts', false);
+    }
+
     public function test_sorting_paging_and_filters_return_the_v2_table(): void
     {
         $user = User::factory()->premium()->create();

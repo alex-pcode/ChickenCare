@@ -39,7 +39,17 @@ class FlockBatchController extends Controller
             return view('batches.partials.batches-table', compact('batches', 'sort', 'dir'));
         }
 
-        return view('batches.index', compact('batches', 'filter', 'sort', 'dir'));
+        // The v2 page heads the list with totals the paginated, filtered list can't give
+        $activeTotals = $request->user()->flockBatches()->active()->toBase()
+            ->selectRaw('COUNT(*) as batches')
+            ->selectRaw('COALESCE(SUM(current_count), 0) as birds')
+            ->selectRaw('COALESCE(SUM(hens_count), 0) as hens')
+            ->selectRaw('COALESCE(SUM(brooding_count), 0) as brooding')
+            ->selectRaw('COALESCE(SUM(roosters_count), 0) as roosters')
+            ->selectRaw('COALESCE(SUM(chicks_count), 0) as chicks')
+            ->first();
+
+        return view('batches.index', compact('batches', 'filter', 'sort', 'dir', 'activeTotals'));
     }
 
     public function create()

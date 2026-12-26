@@ -26,7 +26,7 @@
     <span id="xv2-hero-status" data-refresh><span class="d-none-mobile">{{ $detail }}</span></span>
     <x-slot:facts id="xv2-hero-figures" data-refresh>
         <x-v2.panel.fact :label="__('expenses.hero.comparison.this_month')" :value="\App\Support\Money::usd($thisMonth)">
-            <x-slot:note><x-v2.change :before="$lastMonth" :after="$thisMonth" :up-is-good="false" /></x-slot:note>
+            <x-slot:change><x-v2.change :before="$lastMonth" :after="$thisMonth" :up-is-good="false" /></x-slot:change>
         </x-v2.panel.fact>
         <x-v2.panel.fact :label="__('expenses.hero.comparison.last_month')" :value="\App\Support\Money::usd($lastMonth)" />
         <x-v2.panel.fact :label="__('ui_v2.expenses.all_time')" :value="\App\Support\Money::usd($stats['grandTotal'])" />

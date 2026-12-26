@@ -146,6 +146,19 @@
 
     // Solid pills: the tinted ones lose contrast on violet, above all in dark mode
     .v2-change { background: #fff; }
+
+    // Beside the number; compact, and into the padding, so it also fits a narrow column
+    .v2-panel__fact:has(.v2-panel__value > .v2-change) { padding-inline-end: 0; }
+
+    .v2-panel__value:has(> .v2-change) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.125rem 0.5rem;
+        overflow-wrap: normal;
+    }
+
+    .v2-panel__value > .v2-change { padding: 0.125rem 0.5rem; font-size: 0.8125rem; letter-spacing: 0; }
     .v2-change--up { color: #166534; }
     .v2-change--down { color: #b91c1c; }
 
