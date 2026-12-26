@@ -145,3 +145,6 @@ window.addEventListener('htmx:beforeSwap', (event) => {
         event.detail.isError = true;
     }
 });
+
+// For saves made with fetch() rather than htmx: document.dispatchEvent(new CustomEvent('v2:refresh'))
+document.addEventListener('v2:refresh', () => regions().length && refresh());

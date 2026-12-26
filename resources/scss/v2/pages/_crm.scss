@@ -1,2 +1,170 @@
 @use '../../variables' as *;
 @use '../tokens' as *;
+
+// ==========================================================================
+// CRM v2: tabs, quick sale, customers, and the standalone sales pages.
+// ==========================================================================
+
+// All three tabs stay on one line at 360px
+.ui-v2 .crmv2-tabs { flex-wrap: nowrap; }
+
+.ui-v2 .crmv2-tabs .v2-tab {
+    min-width: 0;
+    flex-basis: 0;
+    padding-inline: 0.5rem;
+}
+
+// ---------- CRM page ----------
+
+.ui-v2 .crmv2 { container-type: inline-size; }
+
+.ui-v2 .crmv2-grid,
+.ui-v2 .crmv2-main,
+.ui-v2 .crmv2-quick,
+.ui-v2 .crmv2-customers,
+.ui-v2 .salesv2,
+.ui-v2 #report-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+.ui-v2 #crm-tab-content { min-width: 0; }
+
+// Panel beside the tabs. Only the short sale form stretches it to the same height.
+@container (min-width: 56rem) {
+    .ui-v2 .crmv2 > .crmv2-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+
+    .ui-v2 .crmv2 > .crmv2-grid:has(.crmv2-quick) > .v2-panel { align-self: stretch; }
+}
+
+// Eggs and price stay side by side, also on a phone
+.ui-v2 .crmv2-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 1rem;
+}
+
+.ui-v2 .crmv2-quick .v2-form > .crmv2-submit { justify-self: stretch; }
+
+.ui-v2 .salesv2 .v2-form > .crmv2-submit { justify-self: start; min-width: 12rem; }
+
+.ui-v2 .v2-btn.crmv2-submit--done:disabled { background: var(--up-bg); color: var(--up); }
+
+.ui-v2 .crmv2-form {
+    margin-bottom: 1.25rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--line);
+
+    > p { margin-bottom: 1rem; }
+
+    &__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+}
+
+.ui-v2 .crmv2-error { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
+
+.ui-v2 .crmv2-delete.crmv2-delete--armed {
+    width: auto;
+    max-width: 100%;
+    padding-inline: 1rem;
+    background: #b42318;
+    color: #fff;
+    font-size: 0.9375rem;
+    white-space: normal;
+
+    &:hover { background: #b42318; color: #fff; }
+}
+
+// ---------- Rows ----------
+
+.ui-v2 .crmv2-compact { display: none; }
+
+.ui-v2 .crmv2-rows {
+    .crmv2-nowrap { white-space: nowrap; }
+    .crmv2-right { text-align: end; font-variant-numeric: tabular-nums lining-nums; }
+    .crmv2-wide { overflow-wrap: anywhere; }
+}
+
+// Compact rows: name and amount first, the details run on underneath, then the actions
+@container (max-width: 40rem) {
+    .ui-v2 .crmv2-rows .crmv2-compact { display: inline; }
+
+    .ui-v2 .crmv2-rows .v2-table tbody tr:not(.v2-row--editing) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: 0.75rem;
+
+        .v2-cell--main { order: -2; flex: 1 1 55%; }
+        .v2-cell--num { order: -1; margin-inline-start: auto; }
+        .crmv2-right { text-align: start; }
+        .v2-cell--actions { flex: 1 1 auto; min-width: 0; white-space: normal; text-align: end; }
+        .crmv2-dash { display: none; }
+        td:has(> .crmv2-dash) { display: none; }
+    }
+
+    .ui-v2 .crmv2-rows .v2-table tbody tr.v2-row--editing .crmv2-compact {
+        display: block;
+        font-weight: $font-weight-semibold;
+        font-size: 0.9375rem;
+        text-align: start;
+    }
+}
+
+.ui-v2 .crmv2-status {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    border: 2px solid currentColor;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.ui-v2 .crmv2-check {
+    display: flex;
+    align-items: center;
+    align-self: end;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    font-weight: $font-weight-semibold;
+    cursor: pointer;
+
+    input { width: 1.25rem; height: 1.25rem; accent-color: $violet; }
+}
+
+.ui-v2 .crmv2-count { max-width: 6rem; }
+
+// ---------- Standalone sales and customers pages ----------
+
+.ui-v2 .salesv2-filter {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    align-items: end;
+    gap: 1rem;
+
+    .v2-btn { justify-self: start; }
+}
+
+.ui-v2 .salesv2-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.ui-v2 .salesv2-search { flex: 1 1 14rem; }
+
+.ui-v2 .salesv2-filters { flex: 0 1 auto; padding: 0; }
+
+.ui-v2 #report-content .v2-figures {
+    padding: 1.5rem 1.75rem;
+    border-radius: 1.75rem;
+    background: var(--card);
+
+    @media (max-width: 40rem) { padding: 1.25rem 1.125rem; }
+}
+
+.ui-v2 .salesv2-owed,
+.ui-v2 .salesv2-owed .v2-figure__value { color: var(--down); }
