@@ -45,5 +45,8 @@
 @use 'pages/landing-v2';
 @use 'pages/privacy';
 
-// Dark mode overrides (must be last to win specificity)
+// Dark mode overrides (after everything in v1 to win specificity)
 @use 'dark-mode';
+
+// UI v2. After the dark overrides, and scoped to .ui-v2, so v1 pages never change
+@use 'v2';

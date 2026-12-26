@@ -2,6 +2,7 @@ import htmx from 'htmx.org';
 import Alpine from 'alpinejs';
 import intersect from '@alpinejs/intersect';
 import { createOfflineQueueManager } from './offline-queue.js';
+import { syncUiVersion } from './ui-version.js';
 import './viability-calculator.js';
 import './landing-v2.js';
 import './dashboard-v2.js';
@@ -735,7 +736,7 @@ Alpine.plugin(intersect);
 window.ChickenCare.pwa.initialize();
 window.ChickenCare.offlineQueue.initialize();
 
-window.ChickenCare.routeWarmup.warmRoutesFromBody();
+void syncUiVersion().finally(() => window.ChickenCare.routeWarmup.warmRoutesFromBody());
 window.ChickenCare.prefetch.initialize();
 
 document.getElementById('fp-skeleton')?.remove();
@@ -803,7 +804,7 @@ htmxEventTarget.addEventListener('htmx:sendError', function() {
 
 htmxEventTarget.addEventListener('htmx:afterSettle', function(evt) {
     if (evt.detail.requestConfig?.boosted) {
-        window.ChickenCare.routeWarmup.warmRoutesFromBody();
+        void syncUiVersion().finally(() => window.ChickenCare.routeWarmup.warmRoutesFromBody());
     }
 
     const target = evt.detail.target;

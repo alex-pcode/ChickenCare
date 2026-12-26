@@ -90,6 +90,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Interface Version
+    |--------------------------------------------------------------------------
+    |
+    | The interface shown to anyone who has not picked one themselves: "v1" or
+    | "v2". Visiting any page with ?ui=v2 or ?ui=v1 stores a personal choice
+    | in the cookie below, which takes priority over this default.
+    |
+    */
+
+    'ui_version' => env('APP_UI_VERSION', 'v1'),
+
+    'ui_cookie' => 'chickencare_ui',
+
+    /*
+    |--------------------------------------------------------------------------
     | Encryption Key
     |--------------------------------------------------------------------------
     |

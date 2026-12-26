@@ -5,6 +5,8 @@ use App\Http\Middleware\EnsurePremiumTier;
 use App\Http\Middleware\ResolveLocale;
 use App\Http\Middleware\ServerTiming;
 use App\Http\Middleware\SetDynamicResponseCacheHeaders;
+use App\Http\Middleware\UseUiVersion;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -24,7 +26,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->web(append: [
             ResolveLocale::class,
+            UseUiVersion::class,
         ]);
+        // Before auth, so ?ui= also sticks when the visit ends in a redirect to login.
+        $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: UseUiVersion::class);
         $middleware->append(DetectHtmx::class);
         $middleware->alias([
             'premium' => EnsurePremiumTier::class,

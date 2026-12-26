@@ -1,0 +1,50 @@
+@use '../variables' as *;
+
+// ==========================================================================
+// UI v2 colours and motion: the one place they are defined. Outputs no CSS.
+// ==========================================================================
+
+$violet: $color-indigo-600;
+$violet-deep: #3f36cf;
+$violet-ground: #3a31bd; // the darker band under a violet panel
+$violet-edge: #2f279f; // solid lower edge of a violet button
+$plum: $color-indigo-darkest;
+$ink: #1a1440;
+$yolk: #ffc83d;
+$yolk-edge: #c98a00; // solid lower edge of a yolk button
+$yolk-text: #ffd977; // small yellow text on violet
+$amber: #c98500;
+
+$spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+$settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+@mixin palette-light {
+    --paper: #f7f6ff;
+    --text: #{$ink};
+    --muted: #575078;
+    --card: #ffffff;
+    --line: #e6e3f5;
+    --tint: #e8e5ff;
+    --link: #{$violet};
+    --eggs: #{$violet};
+    --spent: #{$amber};
+    --up: #{$color-success-text};
+    --up-bg: #{$color-success-bg};
+    --down: #{$color-error-text};
+    --down-bg: #fee2e2;
+}
+
+@mixin palette-dark {
+    --paper: #120e2b;
+    --text: #f1efff;
+    --muted: #b6b0d8;
+    --card: #1e1844;
+    --line: #352d66;
+    --tint: #2b2360;
+    --link: #a5a0ff;
+    --eggs: #8179f5;
+    --up: #4ade80;
+    --up-bg: #16a34a33;
+    --down: #fca5a5;
+    --down-bg: #dc262640;
+}
