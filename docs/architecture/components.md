@@ -10,12 +10,15 @@
 
 ## Reusable UI Blade Components
 
+These are the v1 components. v2 pages use `<x-v2.*>` (`resources/views/components/v2`): `card`, `form-card`, `input`, `select`, `submit`, `banner`, `dialog`, `confirm-delete`, `table.*`, `tabs.*`, `pagination` and more.
+
 | Blade Component | Replaces React Component | Purpose |
 |----------------|------------------------|---------|
 | `<x-ui.stat-card>` | `StatCard` | Dashboard metric display with icon, value, label, trend |
 | `<x-ui.progress-card>` | `ProgressCard` | Progress bar card for targets/goals |
 | `<x-ui.empty-state>` | `EmptyState` | Friendly message when no data exists |
-| `<x-ui.flash>` | N/A | Toast/flash message with auto-dismiss |
+| `<x-ui.flash>` | N/A | Flash message after a full page load |
+| `<x-ui.toast>` | N/A | Short message. Listens for `toast:success`, `toast:error` and `request:failed` |
 | `<x-ui.timeline>` | `EventTimeline` | Chronological event display |
 | `<x-ui.chart>` | N/A | Chart.js canvas wrapper |
 | `<x-forms.input>` | `TextInput` / `NumberInput` | Text/number input with error state |
@@ -26,6 +29,7 @@
 | `<x-forms.form-group>` | `FormGroup` | Label + input + error message wrapper |
 | `<x-forms.form-row>` | `FormRow` | Horizontal group of form fields |
 | `<x-forms.submit-button>` | `SubmitButton` | Form submit button |
+| `<x-forms.errors>` | N/A | Where a rejected save shows its messages (`hx-status:422`) |
 | `<x-tables.data-table>` | `DataTable` | Sortable table with optional HTMX pagination |
 | `<x-tables.pagination>` | `Pagination` | Page navigation using Laravel's paginator |
 | `<x-modals.modal>` | `FormModal` / `ConfirmDialog` | HTMX-powered modal dialog |
@@ -39,6 +43,9 @@
 | Controller | Feature | Tier | Key Actions |
 |-----------|---------|------|-------------|
 | `DashboardController` | Dashboard analytics | auth | `index`, `data` — aggregates data from all models |
+| `DashboardV2Controller` | Dashboard v2 | auth | `index`, `storeEggs` |
+| `EggsV2Controller` | Eggs v2 | free | `index`, `storeDay`, `fill`, `storeGroup`, `updateGroup`, `destroyGroup` |
+| `LandingController` | Landing page | public | `index`, `v2` |
 | `EggEntryController` | Egg tracking | free | Full CRUD + pagination + `backfillForm`, `backfill`, `editForm`, `deleteConfirm` |
 | `FlockProfileController` | Flock profile | premium | `index`, `store`, `update` |
 | `FlockEventController` | Flock timeline | premium | `store`, `update`, `destroy` |
@@ -89,6 +96,7 @@
 
 | Class | Purpose |
 |-------|---------|
+| `HtmxHeaders` | Reads `HX-Target` and Back requests for the trait and the macros |
 | `Money` | Money formatting and arithmetic helpers |
 | `SavingsPeriod` | Value object representing a date range for savings analysis |
 | `WeekStart` | Week boundary calculation utility |
@@ -98,7 +106,8 @@
 | Command | Purpose |
 |---------|---------|
 | `ExpensesNormalizeCategories` | Normalizes legacy expense category values to enum format |
-| `WarmupRoutes` | Pre-caches route definitions for performance |
+| `WarmupRoutes` | Requests the main pages so that opcache and compiled views stay warm |
+| `RedisCheck` | Reports whether Redis can be used |
 
 ## Middleware
 
@@ -106,7 +115,11 @@
 |-----------|---------|
 | `auth` (Breeze) | Ensures user is logged in |
 | `EnsurePremiumTier` | Blocks free-tier users from premium routes |
-| `DetectHtmx` | Sets `$request->isHtmx()` helper |
+| `DetectHtmx` | Does nothing at the moment. The `isHtmx()` macros are in `AppServiceProvider` |
+| `UseUiVersion` | Picks v1 or v2 |
+| `SetDynamicResponseCacheHeaders` | `no-store` for pages, 5 seconds for boosted navigation |
+| `ResolveLocale` | Picks the language |
+| `ServerTiming` | Adds the `Server-Timing` header |
 
 ## Form Requests (Validation)
 

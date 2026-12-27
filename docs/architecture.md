@@ -1,5 +1,7 @@
 # ChickenCare Fullstack Architecture Document
 
+> **Outdated.** This is the original single-file version from April 2026. The current one is the folder [`docs/architecture/`](./architecture/index.md).
+
 ## Introduction
 
 This document outlines the complete fullstack architecture for ChickenCare, a poultry farm management application being rebuilt from a React + Supabase + Netlify SPA into a **Laravel 12 + HTMX + Blade** monolithic application backed by **MariaDB 10.6.22**. It serves as the single source of truth for AI-driven development.

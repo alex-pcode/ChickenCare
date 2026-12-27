@@ -14,7 +14,8 @@ class EggEntryController extends Controller
             ->orderBy('date', 'desc')
             ->paginate(15);
 
-        if ($this->isHtmx($request) && $request->has('page')) {
+        // Back needs the full page, or it would be replaced by a bare table
+        if ($this->isHtmx($request) && ! $this->isHistoryRestore($request) && $request->has('page')) {
             return view('eggs.partials.table', compact('entries'));
         }
 
@@ -37,7 +38,7 @@ class EggEntryController extends Controller
 
     public function update(StoreEggEntryRequest $request, EggEntry $egg)
     {
-        $this->authorize('update', $egg);
+        Gate::authorize('update', $egg);
         $egg->update($request->validated());
 
         if ($this->isHtmx($request)) {
@@ -50,7 +51,7 @@ class EggEntryController extends Controller
 
     public function destroy(Request $request, EggEntry $egg)
     {
-        $this->authorize('delete', $egg);
+        Gate::authorize('delete', $egg);
         $egg->delete();
 
         if ($this->isHtmx($request)) {
@@ -68,22 +69,15 @@ class EggEntryController extends Controller
 ```php
 trait HandlesHtmx
 {
-    protected function isHtmx(Request $request): bool
-    {
-        return $request->hasHeader('HX-Request');
-    }
-
-    protected function htmxRedirect(string $url): Response
-    {
-        return response('', 200)->header('HX-Redirect', $url);
-    }
-
-    protected function htmxTrigger(string $event, $body = ''): Response
-    {
-        return response($body, 200)->header('HX-Trigger', $event);
-    }
+    public function isHtmx(Request $request): bool;                       // HX-Request is present
+    public function htmxTargetIs(Request $request, string $id): bool;     // "foo" and "div#foo" both match "foo"
+    public function isHistoryRestore(Request $request): bool;             // Back without a saved copy: full page
+    public function htmxRedirect(string $url): Response;                  // HX-Redirect
+    public function htmxTrigger(string $event, string $body = ''): Response; // HX-Trigger
 }
 ```
+
+The first three are also `Request` macros (`$request->isHtmx()`). Reading the headers is in `App\Support\HtmxHeaders`, so the trait and the macros can't disagree.
 
 ## Model Pattern
 
@@ -279,14 +273,15 @@ class EnsurePremiumTier
             return $next($request);
         }
 
-        if ($request->header('HX-Request')) {
+        // Back swaps the answer in as the whole page, so it can't be the fragment
+        if ($request->header('HX-Request') && ! HtmxHeaders::isHistoryRestore($request)) {
             return response()->view('partials.premium-gate', [
-                'feature' => $request->route()->getName(),
+                'feature' => $this->resolveFeatureLabel($request),
             ]);
         }
 
         return redirect()->route('app.dashboard')
-            ->with('warning', 'Upgrade to Premium to access this feature.');
+            ->with('warning', __('premium.redirect_warning'));
     }
 }
 ```

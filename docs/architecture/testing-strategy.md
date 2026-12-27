@@ -2,21 +2,22 @@
 
 ## Test Distribution
 
-- **Unit (~45%):** Models, Services, Policies, Enums, Support classes (~40+ test files)
-- **Feature (~55%):** HTTP requests, CRUD, validation, HTMX responses, middleware, auth flows (~45+ test files)
+- **Unit (~50 files):** Models, Services, Policies, Enums, Support classes
+- **Feature (~90 files):** HTTP requests, CRUD, validation, HTMX responses, middleware, auth flows, v2 pages
+- **Scripts (`resources/js/*.test.js`):** htmx adapter, CSRF header, Back copies, offline queue, service worker
 
 ### Test Organization
 
 ```
 tests/
-├── Feature/                        # 45+ files
+├── Feature/                        # ~90 files
 │   ├── Auth/                      # Login, Logout, Registration, PasswordReset, AuthRedirect
 │   ├── FlockBatches/              # BatchDetail, BatchDetailModals
 │   ├── Http/Controllers/          # ExpenseStatsEndpoint
 │   ├── *ControllerTest.php        # Per-controller CRUD tests
 │   ├── *DataLayerTest.php         # Database query tests
 │   └── *EdgeCaseTest.php          # Boundary condition tests
-├── Unit/                           # 40+ files
+├── Unit/                           # ~50 files
 │   ├── Enums/                     # BatchAgeAtAcquisition, BatchEventType, DeathCause
 │   ├── Models/                    # FlockBatchComposition
 │   ├── Services/                  # ExpenseStatsService, FlockBatchStatsService
@@ -33,7 +34,23 @@ tests/
 php artisan test --compact                          # All tests
 php artisan test --compact --filter=EggEntry        # Specific test
 php artisan test --compact tests/Feature/ExampleTest.php  # Specific file
+node --test resources/js/*.test.js                  # Scripts
 ```
+
+The PHP tests run on an in-memory database, and `tests/TestCase.php` refuses anything else. An exported `.env` overrides `phpunit.xml`, so if it refuses, check the `DB_*` variables of your shell instead of bypassing it.
+
+## Guard Tests
+
+These fail when new code breaks a rule that htmx itself would let pass silently:
+
+| Test | Rule |
+|---|---|
+| `HtmxInheritanceGuardTest` | No element relies on an htmx attribute of a parent, except `hx-boost` on `<body>` |
+| `HtmxAdapterGuardTest`, `htmx-adapter.test.js` | Views and scripts read htmx events only through the adapter |
+| `HtmxErrorPolicyTest` | Every v1 form that saves shows its messages, and `hx-on` sets no Alpine state |
+| `HtmxRequestContractTest` | Back gets a full page, other htmx requests the fragment |
+| `HtmxCsrfHeaderTest` | A delete works with the token in the header only |
+| `BoostedNavigationCacheTest` | Cache headers of boosted pages, partials and Back |
 
 ## Key Testing Patterns
 

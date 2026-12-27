@@ -2,8 +2,9 @@
 
 ## Tools
 
-- **Laravel Telescope** (`/telescope`) — requests, queries, exceptions, mail, cache, models
-- **Laravel Debugbar** (optional) — in-page query/timing overlay
+- **`Server-Timing` header** — PHP time of every web response (see `security-and-performance.md`)
+- **`php artisan pail`** — live log output
+- **`php artisan redis:check`** — whether Redis can be used
 - **`storage/logs/laravel.log`** — application log file
 - **`php artisan tinker`** — interactive REPL for query experiments
 
@@ -33,9 +34,8 @@ php artisan boost:install
 
 ## Key Monitoring Points
 
-- Slow queries (>100ms flagged by Telescope)
-- N+1 query detection via Telescope Queries tab
-- Exception stack traces with request context
+- PHP time per page through `Server-Timing`
+- Exception stack traces in the log
 - Mail captures (password reset emails in log driver)
 
 ---

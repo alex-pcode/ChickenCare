@@ -2,9 +2,9 @@
 
 ## Overview
 
-ChickenCare implements PWA capabilities to provide a native app-like experience on mobile devices. The PWA implementation is built in stages across Epic 8 stories.
+ChickenCare implements PWA capabilities to provide a native app-like experience on mobile devices. It was built in Epic 8 (`docs/stories/8.*.story.md`).
 
-## Install Experience (Story 8.1)
+## Install Experience
 
 ### Web App Manifest
 
@@ -46,7 +46,7 @@ PWA icons are served from `public/images/pwa/` and follow Epic 7's unhashed publ
 
 ### Blade Integration
 
-The authenticated app layout (`resources/views/layouts/app.blade.php`) emits the PWA metadata:
+The authenticated app layouts (`layouts/app.blade.php` and `v2/layouts/app.blade.php`) emit the PWA metadata:
 
 ```blade
 <link rel="manifest" href="/manifest.webmanifest">
@@ -56,13 +56,33 @@ The authenticated app layout (`resources/views/layouts/app.blade.php`) emits the
 
 These tags are placed before the first-paint styles and theme-cookie bootstrap script to ensure no rendering disruption.
 
-## Service Worker (Story 8.2+)
+## Service Worker
 
-The service worker at `public/sw.js` provides:
-- Caching for offline functionality
-- HTMX boost-aware request handling
-- Update detection and user prompting
-- CSRF token refresh endpoint
+`public/sw.js` handles requests by kind:
+
+| Request | Answer |
+|---|---|
+| `/build/assets/*` | Saved copy first (hashed file names) |
+| A page under `/app`: opened directly, boosted, or requested by Back | Network first. The saved page if the network fails, or after 2.5 s if there is one. Otherwise `/offline` |
+| An htmx fragment | Network only. Offline, a small "you are offline" fragment |
+
+- Back requests (`HX-History-Restore-Request`) count as pages, because the answer replaces the whole body.
+- **Raise `SW_VERSION` when you change `sw.js`.** The new version clears the old caches, and the app offers a reload.
+
+## Offline Saves
+
+Forms with `data-offline-queue` (eggs, expenses, feed) can be saved without a connection. `resources/js/offline-queue.js` keeps the save in IndexedDB, and the service worker or the page sends it later with a fresh CSRF token.
+
+A save is queued when the browser is offline, or when the request got no answer (`isNetworkFailure()`). Other saving forms, including the loss form on the batch page, say that they need a connection and keep what was typed. What happens when it is sent again:
+
+| Answer | Result |
+|---|---|
+| Success | Removed from the queue |
+| 419 | New token, then tried again |
+| 5xx or no connection | Stays queued |
+| Other errors, a redirect or a whole page (signed out), a question back to the user | Marked as failed |
+
+**Known problem:** if the connection drops after the server has saved but before the answer arrives, the save is sent again and creates a second record.
 
 ## Cache Contracts (Epic 7)
 
@@ -72,9 +92,7 @@ The service worker at `public/sw.js` provides:
 | PWA Icons | `/images/pwa/*` | Unhashed media (not immutable) |
 | Service Worker | `/sw.js` | Conservative root-public-file (not immutable) |
 
-## Future Stories
+## Tests
 
-- **8.2**: Service worker registration and install/update prompt handling
-- **8.3**: Precaching and offline read behavior
-- **8.5**: Production MIME types, rewrite rules, and cache hardening (Apache/Plesk)
-- **8.6**: Feature tests and Lighthouse installability verification
+- `resources/js/service-worker.test.js` and `offline-queue.test.js`: which request gets which answer, and every replay outcome
+- `tests/Feature/Http/PwaFoundationTest.php`: manifest, icons, layout metadata, `/offline` and the CSRF token endpoint

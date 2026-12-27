@@ -1,6 +1,21 @@
 # Frontend Architecture
 
+## Two Interfaces: v1 and v2
+
+Both use the same routes and controllers. v2 is the default; v1 is kept and not linked from anywhere.
+
+- **Choosing:** `APP_UI_VERSION` sets the default. `?ui=v1` or `?ui=v2` on any address stores a personal choice in the `chickencare_ui` cookie.
+- **Views:** with v2 on, `UseUiVersion` searches `resources/views/v2` before `resources/views`. `view('expenses.index')` finds the v2 page, and a view without a v2 version falls back to the old one. `UseUiVersion::isV2()` is for controllers whose v2 page needs other data.
+- **Eggs and dashboard** have separate v2 controllers and views (`eggs/v2`, `dashboard/v2`).
+- **Components:** v2 pages use `<x-v2.*>` (`resources/views/components/v2`), styled in `resources/scss/v2`.
+- **Refreshing figures:** after a save, `v2-refresh.js` fetches the parts marked `data-refresh` again. How to use it is at the top of that file.
+- **Switching** empties the browser's saved pages (`ui-version.js`), but never the offline queue.
+
+A change to shared behaviour has to work in both.
+
 ## Component Organization
+
+The v1 views. `resources/views/v2` has the same folders.
 
 ```
 resources/views/
@@ -10,8 +25,9 @@ resources/views/
 ├── components/
 │   ├── ui/                          # stat-card, progress-card, empty-state, flash, timeline, chart,
 │   │                                #   breadcrumbs, comparison-card, confirm-dialog, metric-display,
-│   │                                #   summary-card, theme-toggle
-│   ├── forms/                       # input, select, textarea, date-input, form-card, form-group, form-row, submit-button
+│   │                                #   summary-card, theme-toggle, toast, skel, pwa-banner
+│   ├── v2/                          # The v2 component set
+│   ├── forms/                       # input, select, textarea, date-input, form-card, form-group, form-row, submit-button, errors
 │   ├── tables/                      # data-table, pagination
 │   ├── modals/                      # modal, confirm-delete
 │   ├── layout/                      # sidebar, navbar, page-header, section, mobile-dock
@@ -60,6 +76,9 @@ resources/scss/
 ├── _base.scss                        # Reset, global typography
 ├── _layout.scss                      # App shell, sidebar, navbar, grid
 ├── _animations.scss                  # HTMX swap transitions, fade, slide
+├── _dark-mode.scss                   # Dark theme of v1
+├── v2/                               # UI v2: tokens, shell, controls, panels, pages/
+├── pages/                            # Landing and privacy pages
 ├── components/
 │   ├── _badges.scss
 │   ├── _buttons.scss
@@ -72,14 +91,15 @@ resources/scss/
 │   ├── _shiny-cta.scss
 │   ├── _showcase.scss
 │   ├── _tables.scss
-│   └── _timeline.scss
+│   ├── _timeline.scss
+│   └── _toast.scss, _skeleton.scss, _empty-state.scss, _pwa-banner.scss
 └── features/
     ├── _account.scss
     ├── _auth.scss
     ├── _batches.scss
     ├── _crm.scss
-    ├── _dashboard.scss
-    ├── _egg-counter.scss
+    ├── _dashboard.scss, _dashboard-v2.scss
+    ├── _egg-counter.scss, _eggs-v2.scss
     ├── _expenses.scss
     ├── _feed.scss
     ├── _flock.scss
@@ -129,16 +149,19 @@ resources/scss/
 
 ## State Management
 
-No client-side state management. The server is the single source of truth:
+No client-side state library. The server is the single source of truth:
 
 - **Page state** — Blade receives data from controller via `compact()`
-- **Form state** — `old()` helper restores input on validation failure
-- **Flash messages** — `session()->flash()` with auto-dismiss
+- **Form state** — a rejected htmx save leaves the form as it was; `old()` restores input after a full page load
+- **Flash messages** — `session()->flash()`, or a toast through `HX-Trigger`
+- **Unsent saves** — the offline queue (see `pwa.md`)
 - **Tab state** — URL query parameter `?tab=events`
 - **Modal state** — Alpine.js `x-data` or HTMX loads content on demand
 - **Filter/search state** — URL query parameters
 
 ## Routing
+
+The main routes; `routes/web.php` has them all.
 
 ```php
 // routes/web.php
@@ -235,9 +258,24 @@ Route::middleware(['auth'])->prefix('app')->name('app.')->group(function () {
 
 **`hx-boost:inherited="true"` on `<body>`** (htmx 4 hands an attribute down only when it says so; this is the only one that does) — all `<a href>` and `<form>` submissions within the layout are intercepted by HTMX and issued as AJAX `GET`/`POST` requests. HTMX then swaps the `<body>` content in place, so CSS, JS, fonts, and Alpine state are not re-parsed on navigation. Server-side routing and controllers are unchanged — the server still returns full HTML pages; `hx-boost` is transparent to PHP. Exempt individual links/forms with `hx-boost="false"` if they must full-reload (e.g. third-party redirects, file downloads).
 
+## Scripts
+
+| File in `resources/js` | What it does |
+|---|---|
+| `app.js` | Entry point: htmx and Alpine setup, errors, skeletons, link prefetch, charts |
+| `htmx-adapter.js` | The only file that knows htmx's event names and details |
+| `htmx-csrf.js` | Sends the CSRF token with every htmx request |
+| `history-cache.js` | Back and Forward from saved copies |
+| `offline-queue.js` | Keeps saves made offline and sends them later |
+| `v2-refresh.js`, `v2-charts.js` | Refreshing figures and drawing charts in v2 |
+| `dashboard-v2.js`, `eggs-v2.js`, `landing-v2.js` | Behaviour of single v2 pages |
+| `ui-version.js` | Empties saved pages when switching between v1 and v2 |
+
 ## JavaScript Entry Point
 
 The app runs on **htmx 4** (`htmx.org` 4.x with its `hx-history-cache` extension, no htmx 2 compatibility layer). Scripts and views never name htmx events or read their details directly: they go through `resources/js/htmx-adapter.js` (on `window.ChickenCare.htmx` for views). Inline bindings use htmx 4's names (`hx-on::before:request`, `x-on:htmx:finally:request`).
+
+`hx-on` runs as plain JavaScript and cannot reach Alpine state: `errors = …` there creates a global that no banner sees. Use `x-on:htmx:…` with `$event` for that (`HtmxErrorPolicyTest` checks it).
 
 ```javascript
 // resources/js/app.js

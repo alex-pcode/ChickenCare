@@ -1,15 +1,16 @@
 # Deployment Architecture
 
-**Local only** — no CI/CD, no staging, no production pipeline.
-
-| Environment | URL | Database | Purpose |
+| Environment | Where | Database | Sessions and cache |
 |-------------|-----|----------|---------|
-| Local Dev | `http://127.0.0.1:8000` | `chickencare-db` Docker container | Development and testing |
+| Local | `http://127.0.0.1:8000` | `chickencare-db` Docker container | Files |
+| Production | Plesk shared host | Remote | Redis |
 
-## Production Build (If Ever Needed)
+There is no CI/CD and no staging. Plesk pulls `main`; `public/build/` is not in git and is uploaded by hand. A change to both PHP and front-end files is live only when both halves are there. The steps, the htmx 4 note and the PWA limits are in `DEPLOY.md`.
+
+## Production Build
 
 ```bash
-pnpm build                          # Minified CSS/JS
+pnpm run build                      # Minified CSS/JS
 php artisan optimize                 # Cache config, routes, views
 ```
 

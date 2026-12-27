@@ -26,6 +26,10 @@
 7. **Models are thin:** `$fillable`, `$casts`, relationships, scopes only
 8. **Policies for authorization:** Never check ownership in controllers directly
 9. **No Eloquent in Blade:** Pass all data from controllers
+10. **htmx attributes on the requesting element:** Nothing is inherited except `hx-boost` on `<body>`
+11. **htmx events through the adapter:** `window.ChickenCare.htmx` in views, `htmx-adapter.js` in scripts
+12. **Every form says where its errors go:** `hx-status:422` with `<x-forms.errors>`, or a banner filled by `extractErrors()` or `rejectedMessages()`
+13. **Back gets a full page:** Return a fragment only when `isHistoryRestore()` is false
 
 ## Naming Conventions
 
@@ -41,7 +45,7 @@
 | Blade components | dot-namespaced | `<x-forms.date-input>` |
 | Routes | kebab-case, RESTful | `/app/flock-batches/{batch}` |
 | Route names | dot-separated | `app.batches.store` |
-| SCSS files | `_` prefix, kebab-case | `_stat-card.scss` |
+| SCSS files | `_` prefix, kebab-case | `_empty-state.scss` |
 | SCSS classes | BEM | `.stat-card__value--positive` |
 | Test methods | snake_case with test_ | `test_user_can_view_their_eggs()` |
 

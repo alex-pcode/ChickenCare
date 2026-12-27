@@ -21,6 +21,8 @@ class ExampleController extends Controller
 
 `HandlesHtmx` provides:
 - `$this->isHtmx($request)` — checks for `HX-Request` header
+- `$this->htmxTargetIs($request, $id)` — whether the request targets that element (never compare `HX-Target` yourself, htmx 4 sends `div#id`)
+- `$this->isHistoryRestore($request)` — Back without a saved copy: answer with the full page
 - `$this->htmxRedirect($url)` — returns `200` with `HX-Redirect` header
 - `$this->htmxTrigger($event, $body)` — returns `200` with `HX-Trigger` header
 
@@ -63,7 +65,7 @@ if ($this->isHtmx($request)) {
 
 ### Authorization
 
-Use `Gate::authorize()`, **not** `$this->authorize()` — Laravel 12's base Controller does not include `AuthorizesRequests`.
+Use `Gate::authorize()`, as most controllers do. `$this->authorize()` works too (the batch, batch event and death record controllers use it).
 
 ```php
 use Illuminate\Support\Facades\Gate;
@@ -353,13 +355,17 @@ resources/views/{feature}/
         hx-post="{{ route('app.feature.store') }}"
         hx-target="#feature-entries-body"
         hx-swap="afterbegin"
-        hx-on::finally:request="if(window.ChickenCare.htmx.responseOf(event).ok) this.reset()">
+        hx-status:422="target:#feature-form-errors swap:innerHTML"
+        hx-on::finally:request="if (window.ChickenCare.htmx.responseOf(event).ok) this.reset()">
+        <x-forms.errors id="feature-form-errors" />
         {{-- Form fields using <x-forms.*> components --}}
     </x-forms.form-card>
 
     @if($items->isEmpty())
         <x-ui.empty-state title="No items yet" description="..." icon="..." />
     @else
+        {{-- Outside the container, so that a swap doesn't remove it --}}
+        <x-forms.errors id="feature-row-errors" />
         <div id="feature-table-container">
             @include('feature.partials.table', ['items' => $items])
         </div>
@@ -401,6 +407,7 @@ resources/views/{feature}/
     <td class="data-table__cell feature__actions">
         <button class="btn btn--sm btn--primary"
             hx-put="{{ route('app.feature.update', $item) }}"
+            hx-status:422="target:#feature-row-errors swap:innerHTML"
             hx-include="closest tr"
             hx-target="closest tr"
             hx-swap="outerHTML">Save</button>
@@ -422,7 +429,11 @@ Wraps the `<table>`, `<thead>`, `<tbody>`, and pagination. Used for HTMX page sw
 - Create form uses `hx-swap="afterbegin"` (new row at top of tbody)
 - Delete uses `hx-swap="outerHTML swap:500ms"` (fade-out animation)
 - Edit form uses `hx-include="closest tr"` to collect all inputs in the row
-- Pagination uses HTMX when `page` param is present: `if ($this->isHtmx($request) && $request->has('page'))`
+- Pagination uses HTMX when `page` param is present: `if ($this->isHtmx($request) && ! $this->isHistoryRestore($request) && $request->has('page'))`
+- A rejected save (422) puts its messages into the area named by `hx-status:422`; the row or form stays as it is. Without an area they appear as a toast. See `error-handling-strategy.md`
+- Every element carries its own `hx-*` attributes, nothing is inherited from a container
+- To change Alpine state in a handler use `x-on:htmx:…` with `$event`, not `hx-on`
+- A v2 page (`resources/views/v2/{feature}`) uses `<x-v2.*>` components and shows messages in a banner filled by `rejectedMessages()` or `extractErrors()`. Look at `v2/customers/index.blade.php`
 
 ---
 
@@ -542,6 +553,7 @@ php artisan test --compact                       # Full suite
 | `<x-forms.select>` | `name`, `label`, `:options="[...]"`, `required`, `placeholder` |
 | `<x-forms.textarea>` | `name`, `label`, `:rows`, `placeholder` |
 | `<x-forms.submit-button>` | — |
+| `<x-forms.errors>` | `id` — the error area of a form, emptied when the next request starts |
 
 All form components auto-handle `@error` display with `aria-invalid` and `aria-describedby`.
 
@@ -573,8 +585,8 @@ All form components auto-handle `@error` display with `aria-invalid` and `aria-d
 `EnsurePremiumTier` (aliased as `premium` in `bootstrap/app.php`):
 
 - Passes through if `$request->user()->isPremium()` (tier is `'premium'` OR `is_admin` is true)
-- HTMX requests: returns `partials.premium-gate` view
-- Standard requests: redirects to `app.dashboard` with warning flash
+- HTMX requests: returns `partials.premium-gate` view with status 200
+- Standard requests and Back: redirects to `app.dashboard` with warning flash
 
 `User::isPremium()` — returns `true` for premium tier OR admin users.
 `User::isFree()` — returns `true` for free tier AND non-admin users.

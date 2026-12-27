@@ -6,7 +6,8 @@
 - **CSRF:** Token in every form (`@csrf`) and in an `X-CSRF-TOKEN` header on every htmx request (`resources/js/htmx-csrf.js`, on `htmx:config:request`)
 - **SQL Injection:** Eloquent parameterized queries
 - **Mass Assignment:** `$fillable` whitelist on every model
-- **Authentication:** Laravel Breeze (bcrypt, session cookies, login throttling)
+- **Authentication:** Laravel Breeze (bcrypt, session cookies, login throttling), Google and Facebook through Socialite
+- **Ended sessions:** every htmx answer that means "signed out" opens the login page before anything is swapped in (`isSignedOut()`)
 - **Authorization:** Policies check `$user->id === $model->user_id` on every record access
 - **Query Scoping:** All queries start from `$request->user()->relationship()`
 - **Tier Enforcement:** `EnsurePremiumTier` middleware on route groups
@@ -49,7 +50,7 @@
 
 ### Navigation (HTMX)
 
-- **`hx-boost:inherited="true"`** on `<body>` in `layouts/app.blade.php` — sidebar/navbar links and forms AJAX-swap the body instead of full-reloading. Eliminates re-parse of CSS/JS/fonts and Alpine re-init on every nav. See `frontend-architecture.md` for details.
+- **`hx-boost:inherited="true"`** on `<body>` in both `app` layouts (v1 and v2) — sidebar/navbar links and forms AJAX-swap the body instead of full-reloading. Eliminates re-parse of CSS/JS/fonts and Alpine re-init on every nav. See `frontend-architecture.md` for details.
 - **No `hx-boost` on** logout and external links if they must full-reload (opt out with `hx-boost="false"`).
 
 #### Back and forward
