@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\BatchAgeAtAcquisition;
-use App\Enums\ChickenGoal;
 use App\Models\User;
 use App\Support\SavingsPeriod;
 use Carbon\Carbon;
@@ -16,7 +15,7 @@ final class SavingsAnalysisService
     public function financialSummary(User $user, SavingsPeriod $period): array
     {
         $eggPrice = (float) ($user->egg_price ?? 0.30);
-        $isBusinessGoal = ($user->chicken_goal ?? ChickenGoal::Hobby) === ChickenGoal::Business;
+        $isBusinessGoal = $user->isBusiness();
 
         // Query eggs for period
         $eggsQuery = $user->eggEntries();

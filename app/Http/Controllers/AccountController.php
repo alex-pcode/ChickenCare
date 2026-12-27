@@ -97,7 +97,7 @@ class AccountController extends Controller
             $tab = 'farm';
 
             return response()
-                ->view('account.partials.tab-farm', [...compact('user', 'tab'), ...$this->farmTabData($user)])
+                ->view('account.partials.tab-farm', [...compact('user', 'tab'), 'saved' => true, ...$this->farmTabData($user)])
                 ->header('HX-Trigger', 'account-preferences-updated');
         }
 

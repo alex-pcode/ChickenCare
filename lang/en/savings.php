@@ -10,6 +10,12 @@ return [
         'detail_short' => 'Compared to buying eggs',
         'detail' => 'See how much your flock is saving you compared to store-bought eggs.',
     ],
+    'business_hero' => [
+        'title' => 'Your profit',
+        'title_short' => 'Profit',
+        'detail_short' => 'What your eggs bring in',
+        'detail' => 'See what you earn from your eggs after costs.',
+    ],
     'preferences' => [
         'egg_price' => 'Egg Price ($)',
         'apply' => 'Apply',

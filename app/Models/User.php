@@ -97,6 +97,19 @@ class User extends Authenticatable
         return $this->hasMany(SocialAccount::class);
     }
 
+    public function isBusiness(): bool
+    {
+        return $this->chicken_goal === ChickenGoal::Business;
+    }
+
+    /**
+     * What the savings page is called for this user: a business looks at profit, not savings.
+     */
+    public function savingsPageName(): string
+    {
+        return $this->isBusiness() ? __('navigation.premium.profit') : __('navigation.premium.savings');
+    }
+
     public function isPremium(): bool
     {
         return $this->tier === 'premium' || $this->is_admin;

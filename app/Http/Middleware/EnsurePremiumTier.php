@@ -40,7 +40,7 @@ class EnsurePremiumTier
             str_starts_with($routeName, 'app.crm.') => __('navigation.premium.crm'),
             str_starts_with($routeName, 'app.expenses.') => __('navigation.premium.expenses'),
             str_starts_with($routeName, 'app.feed.') => __('navigation.premium.feed'),
-            str_starts_with($routeName, 'app.savings.') => __('navigation.premium.savings'),
+            str_starts_with($routeName, 'app.savings.') => $request->user()->savingsPageName(),
             str_starts_with($routeName, 'app.viability.') => __('navigation.premium.viability'),
             default => null,
         };

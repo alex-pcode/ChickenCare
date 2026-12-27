@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', __('savings.page.title'))
+@section('title', auth()->user()->isBusiness() ? __('navigation.premium.profit') : __('savings.page.title'))
 
 @section('content')
 <div class="savings">

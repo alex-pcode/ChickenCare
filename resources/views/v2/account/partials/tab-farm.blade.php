@@ -62,3 +62,5 @@
         </x-v2.card>
     @endif
 </div>
+
+@includeWhen(($saved ?? false) && $user->isPremium(), 'account.partials.savings-name')

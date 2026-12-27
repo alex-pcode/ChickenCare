@@ -13,7 +13,7 @@
         ['route' => 'app.flock.index', 'pattern' => 'app.flock.*', 'label' => __('navigation.premium.flock'), 'emoji' => '🐔'],
         ['route' => 'app.batches.index', 'pattern' => 'app.batches.*', 'label' => __('navigation.premium.batches'), 'emoji' => '📦'],
         ['route' => 'app.feed.index', 'pattern' => 'app.feed.*', 'label' => __('navigation.premium.feed'), 'emoji' => '🌾'],
-        ['route' => 'app.savings.index', 'pattern' => 'app.savings.*', 'label' => __('navigation.premium.savings'), 'emoji' => '📈'],
+        ['route' => 'app.savings.index', 'pattern' => 'app.savings.*', 'label' => auth()->user()->savingsPageName(), 'label_id' => 'dock-savings-name', 'emoji' => '📈'],
         ['route' => 'app.viability.index', 'pattern' => 'app.viability.*', 'label' => __('navigation.premium.viability'), 'emoji' => '🧮'],
         ['route' => 'app.account.index', 'pattern' => 'app.account.*', 'label' => __('navigation.menu.account'), 'emoji' => '⚙️'],
     ];
@@ -76,7 +76,7 @@
                            class="mobile-dock-sheet__item {{ request()->routeIs($link['pattern']) ? 'mobile-dock-sheet__item--active' : '' }}"
                            @if(request()->routeIs($link['pattern'])) aria-current="page" @endif>
                             <span class="mobile-dock-sheet__emoji" role="img" aria-hidden="true">{{ $link['emoji'] }}</span>
-                            <span>{{ $link['label'] }}</span>
+                            <span @isset($link['label_id']) id="{{ $link['label_id'] }}" @endisset>{{ $link['label'] }}</span>
                         </a>
                         @endif
                     @endforeach

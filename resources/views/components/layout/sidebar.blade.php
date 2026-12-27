@@ -11,7 +11,7 @@
         ['route' => 'app.crm.index', 'pattern' => 'app.crm.*', 'label' => __('navigation.premium.crm'), 'emoji' => '💼'],
         ['route' => 'app.expenses.index', 'pattern' => 'app.expenses.*', 'label' => __('navigation.premium.expenses'), 'emoji' => '💰'],
         ['route' => 'app.feed.index', 'pattern' => 'app.feed.*', 'label' => __('navigation.premium.feed'), 'emoji' => '🌾'],
-        ['route' => 'app.savings.index', 'pattern' => 'app.savings.*', 'label' => __('navigation.premium.savings'), 'emoji' => '📈'],
+        ['route' => 'app.savings.index', 'pattern' => 'app.savings.*', 'label' => auth()->user()->savingsPageName(), 'label_id' => 'sidebar-savings-name', 'emoji' => '📈'],
         ['route' => 'app.viability.index', 'pattern' => 'app.viability.*', 'label' => __('navigation.premium.viability'), 'emoji' => '🧮'],
     ];
 @endphp
@@ -67,7 +67,7 @@
                class="sidebar__link {{ request()->routeIs($link['pattern']) ? 'sidebar__link--active' : '' }}"
                @if(request()->routeIs($link['pattern'])) aria-current="page" @endif>
                 <span class="sidebar__emoji" role="img" aria-hidden="true">{{ $link['emoji'] }}</span>
-                {{ $link['label'] }}
+                <span @isset($link['label_id']) id="{{ $link['label_id'] }}" @endisset>{{ $link['label'] }}</span>
             </a>
             @else
             <span class="sidebar__link" aria-disabled="true">

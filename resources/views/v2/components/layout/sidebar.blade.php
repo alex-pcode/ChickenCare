@@ -11,7 +11,7 @@
         ['route' => 'app.crm.index', 'pattern' => 'app.crm.*', 'label' => __('navigation.premium.crm'), 'icon' => 'images/v2/nav-crm.webp'],
         ['route' => 'app.expenses.index', 'pattern' => 'app.expenses.*', 'label' => __('navigation.premium.expenses'), 'icon' => 'images/v2/nav-expenses.webp'],
         ['route' => 'app.feed.index', 'pattern' => 'app.feed.*', 'label' => __('navigation.premium.feed'), 'icon' => 'images/v2/nav-feed.webp'],
-        ['route' => 'app.savings.index', 'pattern' => 'app.savings.*', 'label' => __('navigation.premium.savings'), 'icon' => 'images/v2/nav-savings.webp'],
+        ['route' => 'app.savings.index', 'pattern' => 'app.savings.*', 'label' => auth()->user()->savingsPageName(), 'label_id' => 'sidebar-savings-name', 'icon' => 'images/v2/nav-savings.webp'],
         ['route' => 'app.viability.index', 'pattern' => 'app.viability.*', 'label' => __('navigation.premium.viability'), 'icon' => 'images/v2/nav-viability.webp'],
     ];
 @endphp
@@ -59,7 +59,7 @@
                class="sidebar__link {{ request()->routeIs($link['pattern']) ? 'sidebar__link--active' : '' }}"
                @if(request()->routeIs($link['pattern'])) aria-current="page" @endif>
                 <img src="{{ asset($link['icon']) }}" class="sidebar__icon-img" alt="" aria-hidden="true" width="28" height="28" />
-                {{ $link['label'] }}
+                <span @isset($link['label_id']) id="{{ $link['label_id'] }}" @endisset>{{ $link['label'] }}</span>
             </a>
             @else
             <span class="sidebar__link" aria-disabled="true">

@@ -1,3 +1,4 @@
+@php($words = $user->isBusiness() ? 'savings.business_hero' : 'savings.hero')
 <div class="savings__hero">
     <div class="savings__corner-badge" aria-hidden="true">
         <span class="savings__corner-badge-icon">💰</span>
@@ -15,11 +16,11 @@
         <div class="savings__hero-status" role="status">
             <div class="savings__hero-status-text">
                 <h2 class="savings__hero-status-title">
-                    <span class="d-none-mobile">{{ __('savings.hero.title') }}</span>
-                    <span class="d-only-mobile">{{ __('savings.hero.title_short') }}</span>
+                    <span class="d-none-mobile">{{ __($words.'.title') }}</span>
+                    <span class="d-only-mobile">{{ __($words.'.title_short') }}</span>
                 </h2>
-                <p class="savings__hero-status-detail">{{ __('savings.hero.detail_short') }}</p>
-                <p class="savings__hero-status-detail d-none-mobile">{{ __('savings.hero.detail') }}</p>
+                <p class="savings__hero-status-detail">{{ __($words.'.detail_short') }}</p>
+                <p class="savings__hero-status-detail d-none-mobile">{{ __($words.'.detail') }}</p>
             </div>
         </div>
 

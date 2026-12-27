@@ -22,6 +22,7 @@ return [
         'expenses' => 'Troškovi',
         'feed' => 'Hrana',
         'savings' => 'Ušteda',
+        'profit' => 'Zarada',
         'viability' => 'Održivost',
     ],
     'sidebar' => [

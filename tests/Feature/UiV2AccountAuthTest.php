@@ -98,6 +98,23 @@ class UiV2AccountAuthTest extends TestCase
             ->assertSee('value="500"', false);
     }
 
+    public function test_saving_the_goal_renames_the_savings_page_in_both_menus(): void
+    {
+        $user = User::factory()->premium()->hobby()->create(['locale' => 'en']);
+        $save = fn (User $user, string $goal) => $this->v2($user)->patch(route('app.account.update-preferences'),
+            ['chicken_goal' => $goal, 'yearly_egg_goal' => 500, 'egg_price' => '0.45'], self::HTMX)->assertOk();
+
+        foreach (['business' => 'Profit', 'hobby' => 'Savings'] as $goal => $name) {
+            $save($user, $goal)
+                ->assertSee('<span id="sidebar-savings-name" hx-swap-oob="true">'.$name.'</span>', false)
+                ->assertSee('<span id="dock-savings-name" hx-swap-oob="true">'.$name.'</span>', false);
+        }
+
+        // Nothing to rename: not saved yet, or no such link in the menu
+        $this->v2($user)->get(route('app.account.index', ['tab' => 'farm']), self::HTMX)->assertOk()->assertDontSee('hx-swap-oob', false);
+        $save(User::factory()->create(), 'business')->assertDontSee('hx-swap-oob', false);
+    }
+
     public function test_account_skeleton_is_v2(): void
     {
         $this->v2(User::factory()->premium()->create())->get(route('app.skeleton.account'))->assertOk()

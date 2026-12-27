@@ -22,6 +22,7 @@ return [
         'expenses' => 'Expenses',
         'feed' => 'Feed',
         'savings' => 'Savings',
+        'profit' => 'Profit',
         'viability' => 'Viability',
     ],
     'sidebar' => [

@@ -10,6 +10,12 @@ return [
         'detail_short' => 'U poređenju sa kupovinom jaja',
         'detail' => 'Pogledajte koliko vam jato štedi u poređenju sa kupovnim jajima.',
     ],
+    'business_hero' => [
+        'title' => 'Vaša zarada',
+        'title_short' => 'Zarada',
+        'detail_short' => 'Koliko vam jaja donose',
+        'detail' => 'Pogledajte koliko zarađujete od jaja kad se odbiju troškovi.',
+    ],
     'preferences' => [
         'egg_price' => 'Cena jajeta (€)',
     ],

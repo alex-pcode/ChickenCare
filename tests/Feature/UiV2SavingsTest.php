@@ -8,6 +8,7 @@ use App\Models\FlockBatch;
 use App\Models\Sale;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class UiV2SavingsTest extends TestCase
@@ -58,6 +59,39 @@ class UiV2SavingsTest extends TestCase
 
             $this->assertFileExists(public_path('images/v2/lifetime-'.$card.'.webp'));
         }
+    }
+
+    #[DataProvider('names')]
+    public function test_the_page_and_menus_are_named_after_the_goal(string $ui, string $goal, string $locale, string $name, string $title): void
+    {
+        $user = User::factory()->premium()->create(['chicken_goal' => $goal, 'locale' => $locale]);
+
+        $html = $this->actingAs($user)->withCookie('chickencare_ui', $ui)
+            ->get(route('app.savings.index'))->assertOk()
+            ->assertSee($title)
+            ->assertSee($ui === 'v2' ? 'class="sv2"' : 'class="savings"', false)
+            ->getContent();
+
+        foreach (['sidebar-savings-name', 'dock-savings-name'] as $id) {
+            $this->assertMatchesRegularExpression('/<span\s+id="'.$id.'"\s*>'.$name.'<\/span>/', $html);
+        }
+
+        $other = $goal === 'business' ? 'savings.hero.detail' : 'savings.business_hero.detail';
+        $this->assertStringNotContainsString(e(__($other, [], $locale)), $html);
+    }
+
+    /**
+     * @return array<string, array{string, string, string, string, string}>
+     */
+    public static function names(): array
+    {
+        return [
+            'business in English' => ['v2', 'business', 'en', 'Profit', 'Your profit'],
+            'business in Serbian' => ['v2', 'business', 'sr', 'Zarada', 'Vaša zarada'],
+            'hobby in English' => ['v2', 'hobby', 'en', 'Savings', 'Savings Calculator'],
+            'hobby in Serbian' => ['v2', 'hobby', 'sr', 'Ušteda', 'Kalkulator uštede'],
+            'business in the old design' => ['v1', 'business', 'en', 'Profit', 'Your profit'],
+        ];
     }
 
     public function test_hobby_summary_and_analysis_figures(): void

@@ -2,15 +2,16 @@
 @php
     use Illuminate\Support\HtmlString;
 
+    $words = $user->isBusiness() ? 'savings.business_hero' : 'savings.hero';
     $title = new HtmlString(
-        '<span class="d-none-mobile">'.e(__('savings.hero.title')).'</span>'
-        .'<span class="d-only-mobile">'.e(__('savings.hero.title_short')).'</span>'
+        '<span class="d-none-mobile">'.e(__($words.'.title')).'</span>'
+        .'<span class="d-only-mobile">'.e(__($words.'.title_short')).'</span>'
     );
 @endphp
 
 <x-v2.panel class="sv2-panel" :title="$title" image="images/cute-chicken-pecking-a-calculator.webp" heading-id="savings-hero-title">
-    {{ __('savings.hero.detail_short') }}
-    <span class="d-none-mobile sv2-detail">{{ __('savings.hero.detail') }}</span>
+    {{ __($words.'.detail_short') }}
+    <span class="d-none-mobile sv2-detail">{{ __($words.'.detail') }}</span>
 
     <x-slot:action class="sv2-action">
         {{-- The reply isn't swapped in: it is always this month's, whatever period is shown --}}
