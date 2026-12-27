@@ -358,6 +358,7 @@ return [
         'laying_status' => 'Laying Status',
         'laying_since' => 'Laying since :date',
         'set_laying_date' => 'Set laying date',
+        'edit_laying_date' => 'Edit laying date',
         'add_event_title' => 'Add Timeline Event',
         'add_event_subtitle' => 'Record important events for this batch',
         'date' => 'Date',

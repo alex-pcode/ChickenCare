@@ -103,12 +103,10 @@
         }
     }
 
-    // Centred on the title's first line (line-height 1.08)
+    // Centred on the title and the line under it
     &__lead {
         grid-area: lead;
-        align-self: start;
-        height: 2.75rem;
-        margin-block: calc((1.08 * var(--title-size) - 2.75rem) / 2);
+        align-self: center;
     }
 
     &__facts {

@@ -220,6 +220,36 @@ class UiV2BatchesTest extends TestCase
             ->assertDontSee('bv2-details__notes', false);
     }
 
+    public function test_the_laying_date_is_edited_once_it_is_set(): void
+    {
+        $user = User::factory()->premium()->create(['locale' => 'sr']);
+
+        foreach ([[null, 'Upiši datum nošenja'], ['2026-03-01', 'Uredi datum nošenja']] as [$date, $label]) {
+            $batch = FlockBatch::factory()->for($user)->create(['actual_laying_start_date' => $date]);
+
+            $this->v2($user)->get(route('app.batches.show', $batch))->assertOk()
+                ->assertSee('<span id="bv2-laying-label" data-refresh>'.$label.'</span>', false)
+                ->assertSee('Grupe');
+        }
+
+        $this->v2($user)->get(route('app.batches.laying-date-modal', $batch), self::HTMX)->assertSee('Uredi datum nošenja');
+    }
+
+    public function test_the_timeline_runs_from_the_oldest_event_to_the_newest(): void
+    {
+        $user = User::factory()->premium()->create();
+        $batch = FlockBatch::factory()->for($user)->create();
+
+        foreach (['Moved house' => '2026-05-10', 'Arrived' => '2026-01-04', 'First jabs' => '2026-05-10', 'First egg' => '2026-06-01', 'Added later' => '2026-03-02'] as $description => $date) {
+            $batch->batchEvents()->create(['user_id' => $user->id, 'date' => $date, 'type' => 'other', 'description' => $description]);
+        }
+
+        $this->v2($user)->get(route('app.batches.show', $batch))->assertOk()
+            // Two on one day stay in the order they were added
+            ->assertSeeInOrder(['id="batch-timeline-events" data-refresh', 'Arrived', 'Added later', 'Moved house', 'First jabs', 'First egg'], false)
+            ->assertSee('hx-swap="beforeend"', false);
+    }
+
     public function test_the_batch_dialogs_history_and_saves_come_back_in_v2(): void
     {
         $user = User::factory()->premium()->create();

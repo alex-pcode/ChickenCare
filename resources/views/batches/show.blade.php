@@ -161,7 +161,7 @@
                 class="form-card__form"
                 hx-post="{{ route('app.batches.events.store', $batch) }}"
                 hx-target="#batch-timeline-events"
-                hx-swap="afterbegin"
+                hx-swap="beforeend"
                 hx-status:422="target:#batch-event-errors swap:innerHTML"
                 x-on:htmx:before:request="submitting = true"
                 x-on:htmx:finally:request="submitting = false; if (window.ChickenCare.htmx.responseOf($event).ok) { window.ChickenCare.htmx.resetForm($event); }">
@@ -237,7 +237,7 @@
                     ])
                 @endforeach
                 {{-- Kept in the DOM and hidden via CSS when entries exist, so the
-                     first event added via hx-swap="afterbegin" auto-hides it. --}}
+                     first event added via hx-swap="beforeend" auto-hides it. --}}
                 <div class="batches__timeline-empty">
                     <span aria-hidden="true">📅</span>
                     No events recorded yet. Add a timeline event above to track health checks, vaccinations, and more.

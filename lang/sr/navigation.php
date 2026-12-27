@@ -17,7 +17,7 @@ return [
     'premium' => [
         'section' => 'Premium',
         'flock' => 'Moje jato',
-        'batches' => 'Ture',
+        'batches' => 'Grupe',
         'crm' => 'CRM',
         'expenses' => 'Troškovi',
         'feed' => 'Hrana',

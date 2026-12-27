@@ -130,7 +130,7 @@ class FlockBatchController extends Controller
         $this->authorize('view', $batch);
 
         $batch->load([
-            'batchEvents' => fn ($q) => $q->orderBy('date', 'desc')->orderBy('id', 'desc'),
+            'batchEvents' => fn ($q) => $q->orderBy('date')->orderBy('id'),
         ]);
 
         return view('batches.show', compact('batch'));

@@ -358,6 +358,7 @@ return [
         'laying_status' => 'Status nošenja',
         'laying_since' => 'Nosi od :date',
         'set_laying_date' => 'Upiši datum nošenja',
+        'edit_laying_date' => 'Uredi datum nošenja',
         'add_event_title' => 'Dodaj događaj',
         'add_event_subtitle' => 'Zabeležite važne događaje za ovu grupu',
         'date' => 'Datum',

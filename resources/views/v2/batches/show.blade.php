@@ -87,7 +87,7 @@
     <x-v2.card id="bv2-details" :title="$t('details')">
         <x-slot:actions>
             <x-v2.button variant="quiet" size="small"
-                hx-get="{{ route('app.batches.laying-date-modal', $batch) }}" hx-target="#modal-container" hx-swap="innerHTML">{{ $t('set_laying_date') }}</x-v2.button>
+                hx-get="{{ route('app.batches.laying-date-modal', $batch) }}" hx-target="#modal-container" hx-swap="innerHTML"><span id="bv2-laying-label" data-refresh>{{ $t($laying ? 'edit_laying_date' : 'set_laying_date') }}</span></x-v2.button>
         </x-slot:actions>
         <dl class="bv2-details" id="bv2-details-list" data-refresh>
             <div><dt>{{ $t('age_at_acquisition') }}</dt><dd>{{ $batch->age_at_acquisition ? __('batches.age.'.$batch->age_at_acquisition->value) : '—' }}</dd></div>
@@ -109,7 +109,7 @@
             <x-v2.form-card :title="$t('add_event_title')" :subtitle="$t('add_event_subtitle')" :action="route('app.batches.events.store', $batch)"
                 hx-post="{{ route('app.batches.events.store', $batch) }}"
                 hx-target="#batch-timeline-events"
-                hx-swap="afterbegin"
+                hx-swap="beforeend"
                 hx-on::finally:request="if (window.ChickenCare.htmx.responseOf(event).ok) this.reset()">
                 <x-v2.form-row :cols="4">
                     <x-v2.date id="event_date" name="date" :label="$t('date')" :value="$today" :max="$today" required />
@@ -123,7 +123,8 @@
         </div>
 
         <x-v2.card id="batch-timeline" class="bv2-timeline" :title="$t('timeline')">
-            <ol class="v2-timeline" id="batch-timeline-events">
+            {{-- Oldest first. Fetched again after a save, which puts an event with an earlier date in its place --}}
+            <ol class="v2-timeline" id="batch-timeline-events" data-refresh>
                 @foreach ($batch->batchEvents as $event)
                     @include('batches.partials.timeline-event-row', ['event' => $event])
                 @endforeach

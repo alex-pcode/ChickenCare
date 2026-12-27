@@ -1,6 +1,6 @@
 @php($t = fn (string $key, array $replace = []) => __('ui_v2.batches.'.$key, $replace))
 
-<x-v2.dialog id="flock-modal" :title="$t('set_date_title')" size="sm">
+<x-v2.dialog id="flock-modal" :title="$t($batch->actual_laying_start_date ? 'edit_laying_date' : 'set_date_title')" size="sm">
     @if (in_array($batch->type, ['hens', 'mixed']))
         <p>{{ $t('laying_question') }}</p>
     @else
