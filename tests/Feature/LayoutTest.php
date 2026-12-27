@@ -183,7 +183,7 @@ class LayoutTest extends TestCase
         $response->assertSee('<html lang="sr">', false);
         $response->assertSee('Kontrolna tabla');
         $response->assertSee('Nalog');
-        $response->assertSee('Prikazi ili sakrij navigaciju');
+        $response->assertSee('Glavna navigacija');
     }
 
     public function test_layout_uses_english_fallback_when_serbian_key_is_missing(): void

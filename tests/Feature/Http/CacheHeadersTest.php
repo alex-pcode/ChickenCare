@@ -41,7 +41,7 @@ class CacheHeadersTest extends TestCase
         $this->assertPrivateNoStore($response);
     }
 
-    public function test_boosted_authenticated_full_page_returns_private_no_store(): void
+    public function test_boosted_authenticated_full_page_is_cached_privately_for_five_seconds(): void
     {
         $user = User::factory()->premium()->create();
 
@@ -55,7 +55,14 @@ class CacheHeadersTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('expenses.index');
 
-        $this->assertPrivateNoStore($response);
+        $cacheControl = $response->headers->get('Cache-Control', '');
+
+        $this->assertStringContainsString('private', $cacheControl);
+        $this->assertStringContainsString('max-age=5', $cacheControl);
+        $this->assertStringNotContainsString('public', $cacheControl);
+        $this->assertContains('HX-Request', $response->baseResponse->getVary());
+        $response->assertHeaderMissing('ETag');
+        $response->assertHeaderMissing('Last-Modified');
     }
 
     public function test_authenticated_htmx_partial_returns_private_no_store(): void

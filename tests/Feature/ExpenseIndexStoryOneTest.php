@@ -19,14 +19,14 @@ class ExpenseIndexStoryOneTest extends TestCase
         $this->user = User::factory()->premium()->create();
     }
 
-    public function test_expenses_index_renders_hero_image_and_badge(): void
+    public function test_expenses_index_renders_hero_image_and_status(): void
     {
         $response = $this->actingAs($this->user)
             ->get(route('app.expenses.index'));
 
         $response->assertStatus(200);
         $response->assertSee('/images/chicken-coin.webp');
-        $response->assertSee('💰 Expense Tracker');
+        $response->assertSee('No Expenses This Month');
         $response->assertSee('expenses-hero__status', false);
     }
 

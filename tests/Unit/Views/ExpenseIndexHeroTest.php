@@ -30,7 +30,7 @@ class ExpenseIndexHeroTest extends TestCase
         $heroView = view('expenses.partials.hero', compact('stats'))->render();
 
         $this->assertStringContainsString('chicken-coin.webp', $heroView, 'Hero should contain chicken-coin.webp');
-        $this->assertStringContainsString('💰 Expense Tracker', $heroView, 'Hero should contain badge text');
+        $this->assertStringContainsString('No Expenses This Month', $heroView, 'Hero should contain status text');
         $this->assertStringContainsString('expenses-hero__status', $heroView, 'Hero should contain status card');
         $this->assertStringContainsString('expenses-hero__side', $heroView, 'Hero should use two-column layout');
     }

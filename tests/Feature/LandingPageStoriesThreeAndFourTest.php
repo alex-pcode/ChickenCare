@@ -12,12 +12,11 @@ class LandingPageStoriesThreeAndFourTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Everything You Need to', false);
-        $response->assertSee('Trusted by 25 Chickens', false);
+        $response->assertSeeTextInOrder(['Trusted by', '25 Chickens']);
         $response->assertSee('Head of Laying Operations', false);
-        $response->assertSee('Choose Your Plan', false);
-        $response->assertSee('$5/month', false);
-        $response->assertSee('A Message from Your Chickens', false);
-        $response->assertSee('Yes, My Chickens Deserve Recognition! 🐓', false);
+        $response->assertSeeTextInOrder(['Choose Your', 'Plan', '$5/month']);
+        $response->assertSee('Log a few eggs. Log a few feed bags.', false);
+        $response->assertSee('Upgrade or buy lifetime when you', false);
         $response->assertSee('id="pricing"', false);
         $response->assertSee(route('register'), false);
     }

@@ -22,7 +22,7 @@ class CrmPageTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertViewIs('crm.index');
-        $response->assertSee('CRM System');
+        $response->assertSee('Monthly Sales');
         $response->assertSee('data-loading-skeleton="crm-tab"', false);
     }
 
@@ -33,7 +33,7 @@ class CrmPageTest extends TestCase
         $response = $this->actingAs($user)->get('/app/crm');
 
         $response->assertStatus(200);
-        $response->assertSee('Quick Sale ⚡');
+        $response->assertSee('Enter sale details and pricing below');
     }
 
     public function test_query_string_selects_customers_tab(): void
@@ -46,27 +46,29 @@ class CrmPageTest extends TestCase
         $response->assertSee('Customers');
     }
 
-    public function test_query_string_selects_reports_tab(): void
+    public function test_crm_page_links_to_the_reports_page(): void
     {
         $user = User::factory()->premium()->create();
 
-        $response = $this->actingAs($user)->get('/app/crm?tab=reports');
+        $response = $this->actingAs($user)->get('/app/crm');
 
         $response->assertStatus(200);
-        $response->assertSee('Overview');
+        $response->assertSee('href="'.route('app.crm.reports').'"', false);
     }
 
-    public function test_reports_tab_ignores_invalid_date_params(): void
+    public function test_reports_page_ignores_invalid_date_params(): void
     {
         $user = User::factory()->premium()->create();
 
         $this->actingAs($user)
-            ->get('/app/crm?tab=reports&period=custom&from=garbage&to=2026-13-45')
-            ->assertStatus(200);
+            ->get('/app/crm/reports?period=custom&from=garbage&to=2026-13-45')
+            ->assertStatus(200)
+            ->assertViewIs('crm.reports');
 
         $this->actingAs($user)
-            ->get('/app/crm?tab=reports&period=custom&from[]=2026-01-01')
-            ->assertStatus(200);
+            ->get('/app/crm/reports?period=custom&from[]=2026-01-01')
+            ->assertStatus(200)
+            ->assertViewIs('crm.reports');
     }
 
     public function test_htmx_request_returns_partial_only(): void
@@ -78,7 +80,7 @@ class CrmPageTest extends TestCase
             ->get('/app/crm?tab=quick-sale');
 
         $response->assertStatus(200);
-        $response->assertSee('Quick Sale');
+        $response->assertSee('Enter sale details and pricing below');
         $response->assertDontSee('<!DOCTYPE html>');
     }
 
@@ -89,7 +91,7 @@ class CrmPageTest extends TestCase
         $response = $this->actingAs($user)->get('/app/crm?tab=invalid');
 
         $response->assertStatus(200);
-        $response->assertSee('Quick Sale ⚡');
+        $response->assertSee('Enter sale details and pricing below');
     }
 
     public function test_free_user_cannot_access_crm(): void
@@ -194,11 +196,11 @@ class CrmPageTest extends TestCase
 
     // ── Story 4: Reports Overview ──
 
-    public function test_reports_tab_shows_overview_by_default(): void
+    public function test_reports_page_shows_overview_by_default(): void
     {
         $user = User::factory()->premium()->create();
 
-        $response = $this->actingAs($user)->get('/app/crm?tab=reports');
+        $response = $this->actingAs($user)->get('/app/crm/reports');
 
         $response->assertStatus(200);
         $response->assertSee('Overview');
@@ -217,17 +219,18 @@ class CrmPageTest extends TestCase
             'individual_count' => 0,
         ]);
 
-        $response = $this->actingAs($user)->get('/app/crm?tab=reports&view=overview&period=month');
+        $response = $this->actingAs($user)->get('/app/crm/reports?view=overview&period=month');
 
         $response->assertStatus(200);
         $response->assertSee('Revenue Overview');
+        $response->assertSee('$25.50');
     }
 
     public function test_reports_overview_empty_state(): void
     {
         $user = User::factory()->premium()->create();
 
-        $response = $this->actingAs($user)->get('/app/crm?tab=reports');
+        $response = $this->actingAs($user)->get('/app/crm/reports');
 
         $response->assertStatus(200);
         $response->assertSee('No Data Yet');
@@ -246,7 +249,7 @@ class CrmPageTest extends TestCase
             'individual_count' => 3,
         ]);
 
-        $response = $this->actingAs($user)->get('/app/crm?tab=reports&view=overview&period=all');
+        $response = $this->actingAs($user)->get('/app/crm/reports?view=overview&period=all');
 
         $response->assertStatus(200);
         $response->assertSee('$15.00');
@@ -259,7 +262,7 @@ class CrmPageTest extends TestCase
         $user = User::factory()->premium()->create();
         Customer::factory()->create(['user_id' => $user->id, 'name' => 'Carol Hen']);
 
-        $response = $this->actingAs($user)->get('/app/crm?tab=reports&view=customer');
+        $response = $this->actingAs($user)->get('/app/crm/reports?view=customer');
 
         $response->assertStatus(200);
         $response->assertSee('Carol Hen');
@@ -279,7 +282,7 @@ class CrmPageTest extends TestCase
             'individual_count' => 0,
         ]);
 
-        $response = $this->actingAs($user)->get("/app/crm?tab=reports&view=customer&customer_id={$customer->id}");
+        $response = $this->actingAs($user)->get("/app/crm/reports?view=customer&customer_id={$customer->id}");
 
         $response->assertStatus(200);
         $response->assertSee('Dave Egg');
@@ -290,7 +293,7 @@ class CrmPageTest extends TestCase
     {
         $user = User::factory()->premium()->create();
 
-        $response = $this->actingAs($user)->get('/app/crm?tab=reports&view=customer');
+        $response = $this->actingAs($user)->get('/app/crm/reports?view=customer');
 
         $response->assertStatus(200);
         $response->assertSee('Select a Customer');

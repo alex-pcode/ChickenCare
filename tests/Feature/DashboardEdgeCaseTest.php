@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\EggEntry;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -31,14 +32,26 @@ class DashboardEdgeCaseTest extends TestCase
         $response->assertSee('Premium Feature');
     }
 
-    public function test_dashboard_recent_activity_empty_state_shown_for_new_user(): void
+    public function test_dashboard_hides_recent_activity_for_new_user(): void
     {
         $user = User::factory()->create();
 
         $response = $this->actingAs($user)->get('/app/');
 
         $response->assertStatus(200);
-        $response->assertSee('No Recent Activity');
+        $response->assertDontSee('Recent Activity');
+    }
+
+    public function test_dashboard_shows_recent_activity_once_there_is_some(): void
+    {
+        $user = User::factory()->create();
+        EggEntry::factory()->create(['user_id' => $user->id, 'date' => today(), 'count' => 7]);
+
+        $response = $this->actingAs($user)->get('/app/');
+
+        $response->assertStatus(200);
+        $response->assertSee('Recent Activity');
+        $response->assertSee('7 eggs collected');
     }
 
     public function test_dashboard_chart_data_contains_thirty_labels(): void

@@ -23,7 +23,7 @@ class ExpensesTranslationTest extends TestCase
         $response = $this->actingAs($user)->get(route('app.expenses.index'));
 
         $response->assertOk();
-        $response->assertSee('Pracenje troskova');
+        $response->assertSee('Mesecni troskovi');
         $response->assertSee('Dodaj novi trosak');
         $response->assertSee('Pregled kategorija');
         $response->assertSee('Evidencija troskova');

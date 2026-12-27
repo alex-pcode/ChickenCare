@@ -16,7 +16,7 @@ class PwaFoundationTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('rel="manifest" href="/manifest.webmanifest"', false);
-        $response->assertSee('name="theme-color" content="#4a7c59"', false);
+        $response->assertSee('name="theme-color" content="#4F46E5"', false);
         $response->assertSee('rel="apple-touch-icon" href="/images/pwa/apple-touch-icon.png"', false);
         $response->assertSee('x-data="window.ChickenCare.pwa.banner()"', false);
         $response->assertSee('data-install-title="Install ChickenCare"', false);

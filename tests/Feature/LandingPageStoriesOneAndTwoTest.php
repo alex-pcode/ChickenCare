@@ -16,8 +16,8 @@ class LandingPageStoriesOneAndTwoTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('class="landing"', false);
-        $response->assertSee('Turn Chicken Chaos', false);
-        $response->assertSee('Stop Flying Blind with Your Flock', false);
+        $response->assertSee('Know what your chickens', false);
+        $response->assertSee('Flying Blind on Costs', false);
         $response->assertSee('Who is this', false);
         $response->assertSee(route('costs'), false);
         $response->assertSee(route('login'), false);
@@ -43,7 +43,7 @@ class LandingPageStoriesOneAndTwoTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Know Your', false);
-        $response->assertSee('Choose Your Plan', false);
+        $response->assertSeeTextInOrder(['Choose Your', 'Plan', '$5/month']);
         $response->assertSee(route('register'), false);
     }
 }

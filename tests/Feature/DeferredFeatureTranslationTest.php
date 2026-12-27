@@ -31,7 +31,7 @@ class DeferredFeatureTranslationTest extends TestCase
         $response->assertOk();
         $response->assertSee('Zalihe hrane');
         $response->assertSee('Dodaj novu hranu');
-        $response->assertSee('Pratite svoju hranu!');
+        $response->assertSee('Poslednja kupovina');
         $response->assertSee('Evidencija hrane');
         $response->assertDontSee('Feed Inventory');
         $response->assertDontSee('Add New Feed');
@@ -71,9 +71,9 @@ class DeferredFeatureTranslationTest extends TestCase
         $pageResponse = $this->actingAs($user)->get(route('app.crm.index'));
 
         $pageResponse->assertOk();
-        $pageResponse->assertSee('CRM sistem');
-        $pageResponse->assertSee('Upravljajte svojim kupcima!');
-        $pageResponse->assertSee('Brza prodaja');
+        $pageResponse->assertSee('CRM sekcije');
+        $pageResponse->assertSee('Nema prodaje ovog meseca');
+        $pageResponse->assertSee('Prodaja');
         $pageResponse->assertSee('Kupci');
         $pageResponse->assertSee('Izvestaji');
 
@@ -108,7 +108,7 @@ class DeferredFeatureTranslationTest extends TestCase
         $quickSaleResponse->assertSee('Izaberite kupca');
         $quickSaleResponse->assertSee('Datum prodaje');
         $quickSaleResponse->assertSee('Broj jaja');
-        $quickSaleResponse->assertSee('Ukupan iznos ($)');
+        $quickSaleResponse->assertSee('Evidentiraj prodaju - ');
         $quickSaleResponse->assertSee('Napomene (opciono)');
         $quickSaleResponse->assertDontSee('Record Sale');
         $quickSaleResponse->assertDontSee('Enter sale details and pricing below');
@@ -139,8 +139,7 @@ class DeferredFeatureTranslationTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Analiza ustede');
-        $response->assertSee('Pratite svoju ustedu!');
-        $response->assertSee('Podesavanja ustede');
+        $response->assertSee('Finansijski pregled');
         $response->assertSee('Cena jajeta');
         $response->assertSee('Dobili ste');
         $response->assertSee('Ustedeli ste');
@@ -166,7 +165,6 @@ class DeferredFeatureTranslationTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Kalkulator isplativosti');
-        $response->assertSee('Izracunajte svoju kokosarsku avanturu!');
         $response->assertSee('Pocetno ulaganje');
         $response->assertSee('Minimalna postavka');
         $response->assertSee('Metod nabavke');

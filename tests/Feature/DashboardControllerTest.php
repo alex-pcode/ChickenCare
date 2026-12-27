@@ -159,6 +159,7 @@ class DashboardControllerTest extends TestCase
     public function test_free_user_sees_serbian_dashboard_labels_and_premium_teaser(): void
     {
         $user = User::factory()->create(['tier' => 'free', 'locale' => 'sr', 'name' => 'Aleks']);
+        EggEntry::factory()->create(['user_id' => $user->id, 'date' => today(), 'count' => 7]);
 
         $response = $this->actingAs($user)->get('/app/');
 
@@ -167,7 +168,6 @@ class DashboardControllerTest extends TestCase
         $response->assertSee('Metrike proizvodnje');
         $response->assertSee('Nedavne aktivnosti');
         $response->assertSee('Premium funkcija');
-        $response->assertSee('Nema nedavnih aktivnosti');
     }
 
     public function test_premium_user_sees_serbian_financial_and_analytics_sections(): void
