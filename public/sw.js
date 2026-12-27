@@ -1,4 +1,4 @@
-const SW_VERSION = '2026-12-27-2';
+const SW_VERSION = '2026-12-27-3';
 const CACHE_PREFIX = 'chickencare-sw-';
 const PRECACHE_NAME = `${CACHE_PREFIX}precache-v${SW_VERSION}`;
 const ASSET_CACHE_NAME = `${CACHE_PREFIX}assets-v${SW_VERSION}`;
@@ -16,9 +16,9 @@ const PRECACHE_URLS = [
     '/manifest.webmanifest',
     '/favicon.ico',
     '/images/pwa/apple-touch-icon.png',
-    '/images/pwa/icon-192-maskable.png',
-    '/images/pwa/icon-512-maskable.png',
-    '/images/pwa/icon-512.png',
+    '/images/pwa/rooster-192-maskable.png',
+    '/images/pwa/rooster-512-maskable.png',
+    '/images/pwa/rooster-512.png',
 ];
 const CURRENT_CACHE_NAMES = [PRECACHE_NAME, ASSET_CACHE_NAME, HTML_CACHE_NAME];
 

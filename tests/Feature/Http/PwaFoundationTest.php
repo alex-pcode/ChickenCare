@@ -59,16 +59,16 @@ class PwaFoundationTest extends TestCase
         $this->assertSame('/app', $manifest['start_url']);
         $this->assertSame('/', $manifest['scope']);
         $this->assertSame('standalone', $manifest['display']);
-        $this->assertSame('#4a7c59', $manifest['theme_color']);
+        $this->assertSame('#4F46E5', $manifest['theme_color']);
         $this->assertSame('#fafafa', $manifest['background_color']);
         $this->assertCount(3, $manifest['icons']);
     }
 
     public function test_pwa_icons_exist(): void
     {
-        $this->assertFileExists(public_path('images/pwa/icon-192-maskable.png'));
-        $this->assertFileExists(public_path('images/pwa/icon-512-maskable.png'));
-        $this->assertFileExists(public_path('images/pwa/icon-512.png'));
+        $this->assertFileExists(public_path('images/pwa/rooster-192-maskable.png'));
+        $this->assertFileExists(public_path('images/pwa/rooster-512-maskable.png'));
+        $this->assertFileExists(public_path('images/pwa/rooster-512.png'));
         $this->assertFileExists(public_path('images/pwa/apple-touch-icon.png'));
     }
 

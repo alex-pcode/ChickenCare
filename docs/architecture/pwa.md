@@ -25,9 +25,9 @@ The `public/manifest.webmanifest` file defines the install metadata for ChickenC
 
 When updating the visual theme, update these values in the manifest:
 
-- **`theme_color`**: Must match `$color-primary` in `resources/scss/_variables.scss`
-  - Current value: `#4a7c59` (Farm green)
-  - This color appears in the browser address bar and as the splash screen background
+- **`theme_color`**: Must match the `theme-color` meta tag in `v2/layouts/app.blade.php`
+  - Current value: `#4F46E5` (purple)
+  - Android uses it for the system bars of the installed app
 
 - **`background_color`**: Must match `$color-neutral-50` in `resources/scss/_variables.scss`
   - Current value: `#fafafa` (Light neutral)
@@ -39,9 +39,9 @@ PWA icons are served from `public/images/pwa/` and follow Epic 7's unhashed publ
 
 | Icon | Size | Purpose | Path |
 |------|------|---------|------|
-| Maskable icon | 192x192 | `maskable` | `/images/pwa/icon-192-maskable.png` |
-| Maskable icon | 512x512 | `maskable` | `/images/pwa/icon-512-maskable.png` |
-| Standard icon | 512x512 | `any` | `/images/pwa/icon-512.png` |
+| Maskable icon | 192x192 | `maskable` | `/images/pwa/rooster-192-maskable.png` |
+| Maskable icon | 512x512 | `maskable` | `/images/pwa/rooster-512-maskable.png` |
+| Standard icon | 512x512 | `any` | `/images/pwa/rooster-512.png` |
 | Apple touch icon | 180x180 | iOS | `/images/pwa/apple-touch-icon.png` |
 
 ### Blade Integration
