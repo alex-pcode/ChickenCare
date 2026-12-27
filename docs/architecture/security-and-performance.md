@@ -8,6 +8,9 @@
 - **Mass Assignment:** `$fillable` whitelist on every model
 - **Authentication:** Laravel Breeze (bcrypt, session cookies, login throttling), Google and Facebook through Socialite
 - **Ended sessions:** every htmx answer that means "signed out" opens the login page before anything is swapped in (`isSignedOut()`)
+- **Changed password:** `authenticateSessions()` in `bootstrap/app.php` ends the user's other sessions
+- **Social sign-in:** linking to an account whose email was never confirmed replaces its password, so whoever registered the address first loses access (`SocialAuthController`)
+- **Saved pages:** the service worker's pages and the tab's copies are deleted on sign-out and when another user signs in (`public/sw.js`, `resources/js/history-cache.js`)
 - **Authorization:** Policies check `$user->id === $model->user_id` on every record access
 - **Query Scoping:** All queries start from `$request->user()->relationship()`
 - **Tier Enforcement:** `EnsurePremiumTier` middleware on route groups
@@ -71,7 +74,7 @@ Without a copy, the page is requested again with `HX-Request` and `HX-History-Re
 
 This requires the boosted navigation response to be cacheable, so `SetDynamicResponseCacheHeaders` gives **boosted GET navigations** `Cache-Control: private, max-age=5` + `Vary: HX-Request`. Direct (non-boosted) page loads and non-boosted htmx partials stay `no-store`. The 5s window only needs to span hover→click (a few hundred ms); it's deliberately short to keep the stale-revisit window tiny. The JS dedup TTL (`TTL_MS = 4000`) sits just under it so an expired cache entry re-warms on the next intent.
 
-Prefetch is connection-aware (skips on `save-data` and 2G via `navigator.connection`), deduped per path, and delegated on `document` so links added by boosted swaps are covered automatically. It pairs with the route warmup (`window.ChickenCare.routeWarmup`), which warms the *server* (opcache, compiled views, query plans) but not the browser cache. Covered by `tests/Feature/BoostedNavigationCacheTest.php`.
+Prefetch is connection-aware (skips on `save-data` and 2G via `navigator.connection`), deduped per path, and delegated on `document` so links added by boosted swaps are covered automatically. Nothing else is fetched ahead: pages are saved for offline use only once they have been visited. Covered by `tests/Feature/BoostedNavigationCacheTest.php`.
 
 ### Skeleton loading
 
@@ -98,7 +101,6 @@ Wired through HTMX events in `resources/js/app.js` (`window.ChickenCare.skeleton
 1. If the destination path is in `SKELETON_ROUTES` (`/app`, `/app/eggs`, `/app/account`), look up the matching skeleton URL and check `sessionStorage` for cached HTML.
 2. If cached, mount it into the target's `.skeleton-loader-host` overlay immediately.
 3. If not cached, mount the generic `<template id="skeleton-template-page-shell">` (inlined in `layouts/app.blade.php`) as a fallback, and kick off a fetch in the background to warm `sessionStorage` for the next nav.
-4. After page boot, `requestIdleCallback` prewarms all skeleton URLs so the first nav already hits the cache.
 
 ##### `SHOW_DELAY_MS` deferral (boosted navigations only)
 
@@ -138,6 +140,10 @@ opcache.revalidate_freq=2
 - **`validate_timestamps=1` + `revalidate_freq=2`** is the right tradeoff for local dev: PHP still picks up code edits within 2 seconds, but skips the filesystem stat on ~99% of requests.
 - **Production:** set `opcache.validate_timestamps=0` and `opcache.revalidate_freq=0`; run `php artisan opcache:clear` (or restart PHP-FPM) on deploy.
 - **`opcache.max_accelerated_files=20000`** — Laravel has ~5–8k PHP files; the default 10k is tight once vendor autoloading warms up.
+
+### Database round trips
+
+`PDO::ATTR_EMULATE_PREPARES` is on for MySQL and MariaDB (`config/database.php`), so each query takes one trip to the server instead of two (prepare, then execute). Several statements in one query stay switched off. Set `DB_EMULATE_PREPARES=false` to go back.
 
 ### Session and cache drivers
 
@@ -181,7 +187,7 @@ Avoid cache-tag-based invalidation for CRM/report payloads. Versioned cache keys
 
 ### Route warmup
 
-`app/Console/Commands/WarmupRoutes.php` (`php artisan app:warmup-routes`) hits the hot routes over HTTP so opcache, compiled views, and MariaDB query plans stay primed. Scheduled in `routes/console.php` every 5 minutes with `withoutOverlapping()` + `runInBackground()`. In local dev, trigger the scheduler via `php artisan schedule:work` in a separate terminal, or Windows Task Scheduler running `php artisan schedule:run` every minute.
+`app/Console/Commands/WarmupRoutes.php` (`php artisan app:warmup-routes`) requests the hot routes at `APP_URL` (or `--base`). It is not signed in, so every route answers with the redirect to the login page: it primes opcache for the framework, not the pages or their queries. It is run by hand, not scheduled.
 
 ### Config / route / view cache
 

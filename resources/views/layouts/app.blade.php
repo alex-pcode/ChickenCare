@@ -21,28 +21,7 @@
     @include('partials.first-paint-styles')
     @vite(['resources/scss/app.scss', 'resources/js/app.js'])
 </head>
-@php
-    $warmRoutes = [
-        route('app.dashboard'),
-        route('app.eggs.index'),
-        route('app.account.index'),
-    ];
-
-    if (auth()->user()->isPremium()) {
-        $warmRoutes = array_merge($warmRoutes, [
-            route('app.crm.index'),
-            route('app.crm.reports'),
-            route('app.expenses.index'),
-            route('app.flock.index'),
-            route('app.batches.index'),
-            route('app.feed.index'),
-            route('app.savings.index'),
-            route('app.viability.index'),
-        ]);
-    }
-@endphp
-<body hx-boost:inherited="true"
-      data-warm-routes='@json(array_values(array_unique($warmRoutes)))'>
+<body hx-boost:inherited="true">
     @php
         $fpRoute = request()->route()?->getName() ?? '';
         $fpVariant = match (true) {

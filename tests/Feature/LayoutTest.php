@@ -131,34 +131,13 @@ class LayoutTest extends TestCase
         $response->assertDontSee('hx-headers', false);
     }
 
-    public function test_free_tier_layout_exposes_only_free_route_warmup_targets(): void
-    {
-        $user = User::factory()->create();
-
-        $response = $this->actingAs($user)->get('/app');
-        $warmRoutes = $this->extractWarmRoutes($response->getContent());
-
-        $response->assertStatus(200);
-        $response->assertSee('data-warm-routes=', false);
-        $this->assertContains(route('app.eggs.index'), $warmRoutes);
-        $this->assertContains(route('app.account.index'), $warmRoutes);
-        $this->assertNotContains(route('app.crm.index'), $warmRoutes);
-        $this->assertNotContains(route('app.expenses.index'), $warmRoutes);
-    }
-
-    public function test_premium_layout_exposes_premium_route_warmup_targets(): void
+    public function test_layout_requests_no_other_pages_in_the_background(): void
     {
         $user = User::factory()->premium()->create();
 
-        $response = $this->actingAs($user)->get('/app');
-        $warmRoutes = $this->extractWarmRoutes($response->getContent());
-
-        $response->assertStatus(200);
-        $response->assertSee('data-warm-routes=', false);
-        $this->assertContains(route('app.crm.index'), $warmRoutes);
-        $this->assertContains(route('app.expenses.index'), $warmRoutes);
-        $this->assertContains(route('app.feed.index'), $warmRoutes);
-        $this->assertContains(route('app.viability.index'), $warmRoutes);
+        $this->actingAs($user)->get('/app')
+            ->assertOk()
+            ->assertDontSee('data-warm-routes', false);
     }
 
     public function test_premium_layout_scopes_mobile_dock_sheet_state_locally(): void
@@ -191,17 +170,5 @@ class LayoutTest extends TestCase
         app()->setLocale('sr');
 
         $this->assertSame('Dashboard Fallback Probe', __('dashboard.fallback_probe'));
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private function extractWarmRoutes(string $content): array
-    {
-        preg_match("/data-warm-routes='([^']+)'/", $content, $matches);
-
-        $decoded = html_entity_decode($matches[1] ?? '[]', ENT_QUOTES);
-
-        return json_decode($decoded, true, flags: JSON_THROW_ON_ERROR);
     }
 }

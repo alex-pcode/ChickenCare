@@ -28,25 +28,11 @@ class UiV2ShellTest extends TestCase
         $this->assertNotContains(route('app.dashboard.v2'), $this->hrefs($response, 'sidebar__link'));
     }
 
-    public function test_v2_preloads_real_pages(): void
+    public function test_v2_requests_no_other_pages_in_the_background(): void
     {
-        $response = $this->page(User::factory()->premium()->create(), 'v2');
-
-        preg_match("/data-warm-routes='([^']*)'/", (string) $response->getContent(), $match);
-
-        $this->assertSame([
-            route('app.dashboard.v2'),
-            route('app.eggs.v2'),
-            route('app.account.index'),
-            route('app.crm.index'),
-            route('app.crm.reports'),
-            route('app.expenses.index'),
-            route('app.flock.index'),
-            route('app.batches.index'),
-            route('app.feed.index'),
-            route('app.savings.index'),
-            route('app.viability.index'),
-        ], json_decode($match[1] ?? '', true));
+        $this->page(User::factory()->premium()->create(), 'v2')
+            ->assertOk()
+            ->assertDontSee('data-warm-routes', false);
     }
 
     public function test_v2_marks_everything_the_new_styles_apply_to(): void
@@ -121,13 +107,6 @@ class UiV2ShellTest extends TestCase
                 $class,
             );
         }
-
-        preg_match("/data-warm-routes='([^']+)'/", $new->getContent(), $matches);
-        $warm = json_decode(html_entity_decode($matches[1], ENT_QUOTES), true, flags: JSON_THROW_ON_ERROR);
-
-        $this->assertContains(route('app.dashboard.v2'), $warm);
-        $this->assertContains(route('app.eggs.v2'), $warm);
-        $this->assertNotContains(route('app.eggs.index'), $warm);
     }
 
     #[DataProvider('dashboardAndEggsRoutes')]

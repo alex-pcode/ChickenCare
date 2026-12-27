@@ -54,6 +54,31 @@ class WarmupRoutesTest extends TestCase
         }
     }
 
+    public function test_command_uses_the_app_url_when_no_base_is_given(): void
+    {
+        config(['app.url' => 'https://farm.test']);
+        Http::preventStrayRequests();
+        Http::fake(['*' => Http::response('ok')]);
+
+        $this->artisan('app:warmup-routes')->assertSuccessful();
+
+        Http::assertSent(fn (Request $request): bool => $request->url() === 'https://farm.test/app');
+    }
+
+    public function test_command_fails_without_an_exception_when_the_site_is_unreachable(): void
+    {
+        Http::fake(['*' => Http::failedConnection()]);
+
+        $this->artisan('app:warmup-routes', ['--base' => 'http://down.test'])
+            ->expectsOutputToContain('Could not reach http://down.test')
+            ->assertFailed();
+    }
+
+    public function test_command_is_not_scheduled(): void
+    {
+        $this->artisan('schedule:list')->doesntExpectOutputToContain('app:warmup-routes');
+    }
+
     /**
      * @return array<string, array{string, string}>
      */

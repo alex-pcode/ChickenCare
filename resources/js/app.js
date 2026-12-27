@@ -528,109 +528,6 @@ window.ChickenCare.skeletons = (() => {
     };
 })();
 
-window.ChickenCare.routeWarmup = (() => {
-    const warmedRoutesKey = 'chickencare:warmed-routes';
-    let queueStarted = false;
-
-    function canWarmRoutes() {
-        const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-
-        if (connection?.saveData) {
-            return false;
-        }
-
-        return !['slow-2g', '2g'].includes(connection?.effectiveType || '');
-    }
-
-    function warmedRoutes() {
-        try {
-            return new Set(JSON.parse(sessionStorage.getItem(warmedRoutesKey) || '[]'));
-        } catch {
-            return new Set();
-        }
-    }
-
-    function markRouteWarmed(pathname) {
-        const warmed = warmedRoutes();
-        warmed.add(pathname);
-        sessionStorage.setItem(warmedRoutesKey, JSON.stringify(Array.from(warmed)));
-    }
-
-    function normalizePath(route) {
-        try {
-            return new URL(route, window.location.origin).pathname;
-        } catch {
-            return null;
-        }
-    }
-
-    function warmRoutesFromBody() {
-        if (queueStarted || !canWarmRoutes()) {
-            return;
-        }
-
-        const routesJson = document.body?.dataset?.warmRoutes;
-        if (!routesJson) {
-            return;
-        }
-
-        let routes;
-
-        try {
-            routes = JSON.parse(routesJson);
-        } catch {
-            return;
-        }
-
-        const currentPath = window.location.pathname;
-        const warmed = warmedRoutes();
-        const queue = routes
-            .map(normalizePath)
-            .filter((pathname) => pathname && pathname !== currentPath && !warmed.has(pathname));
-
-        if (queue.length === 0) {
-            return;
-        }
-
-        queueStarted = true;
-
-        const run = async () => {
-            for (const pathname of queue) {
-                try {
-                    await fetch(pathname, {
-                        method: 'GET',
-                        credentials: 'same-origin',
-                        headers: {
-                            'HX-Request': 'true',
-                            'HX-Boosted': 'true',
-                            'X-Requested-With': 'XMLHttpRequest',
-                        },
-                    });
-                    markRouteWarmed(pathname);
-                } catch {
-                    // Best-effort warmup only.
-                }
-            }
-
-            queueStarted = false;
-        };
-
-        if ('requestIdleCallback' in window) {
-            window.requestIdleCallback(() => {
-                void run();
-            }, { timeout: 1500 });
-        } else {
-            window.setTimeout(() => {
-                void run();
-            }, 600);
-        }
-    }
-
-    return {
-        warmRoutesFromBody,
-    };
-})();
-
 // Intent-based prefetch: on hover / touch-start / focus of a boosted nav link,
 // fetch its page in the background so the boosted GET response lands in the
 // browser cache (boosted nav responses carry a short private max-age — see
@@ -733,26 +630,10 @@ Alpine.plugin(intersect);
 window.ChickenCare.pwa.initialize();
 window.ChickenCare.offlineQueue.initialize();
 
-void syncUiVersion().finally(() => window.ChickenCare.routeWarmup.warmRoutesFromBody());
+void syncUiVersion();
 window.ChickenCare.prefetch.initialize();
 
 document.getElementById('fp-skeleton')?.remove();
-
-// Not on signed-out pages: a late answer would put the old session cookie back and undo a quick sign-in
-if ('requestIdleCallback' in window && document.querySelector('.app-layout')) {
-    const prewarmSkeletons = ['/app/__skeleton', '/app/eggs/__skeleton', '/app/account/__skeleton'];
-
-    window.requestIdleCallback(() => {
-        prewarmSkeletons.forEach((url) => {
-            const cacheKey = `chickencare:skel:${url}`;
-            if (sessionStorage.getItem(cacheKey)) return;
-            fetch(url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-                .then(r => r.ok ? r.text() : null)
-                .then(html => { if (html) try { sessionStorage.setItem(cacheKey, html); } catch {} })
-                .catch(() => null);
-        });
-    }, { timeout: 2000 });
-}
 
 onHtmx('beforeSwap', function(evt) {
     // Not only the content (see NOT_SWAPPED): cancelling also keeps the address and out-of-band parts
@@ -833,7 +714,7 @@ onHtmx('afterSettle', function(evt) {
     const { boosted, target } = requestOf(evt);
 
     if (boosted) {
-        void syncUiVersion().finally(() => window.ChickenCare.routeWarmup.warmRoutesFromBody());
+        void syncUiVersion();
     }
 
     if (target) {

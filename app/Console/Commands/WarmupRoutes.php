@@ -5,9 +5,10 @@ namespace App\Console\Commands;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
-#[Signature('app:warmup-routes {--base=http://127.0.0.1:8000}')]
+#[Signature('app:warmup-routes {--base= : Address of the site, APP_URL when left out}')]
 #[Description('Hit the hot routes over HTTP so PHP opcache, view cache, and query plans are primed.')]
 class WarmupRoutes extends Command
 {
@@ -28,17 +29,23 @@ class WarmupRoutes extends Command
 
     public function handle(): int
     {
-        $base = rtrim($this->option('base'), '/');
+        $base = rtrim($this->option('base') ?: config('app.url'), '/');
         $slowest = 0;
 
         foreach ($this->routes as $path) {
             $start = microtime(true);
 
-            $response = Http::withHeaders([
-                'HX-Request' => 'true',
-                'HX-Boosted' => 'true',
-                'User-Agent' => 'ChickenCare-Warmup/1.0',
-            ])->timeout(10)->get($base.$path);
+            try {
+                $response = Http::withHeaders([
+                    'HX-Request' => 'true',
+                    'HX-Boosted' => 'true',
+                    'User-Agent' => 'ChickenCare-Warmup/1.0',
+                ])->timeout(10)->get($base.$path);
+            } catch (ConnectionException) {
+                $this->error("Could not reach {$base}. Check APP_URL or pass --base.");
+
+                return self::FAILURE;
+            }
 
             $ms = (int) ((microtime(true) - $start) * 1000);
             $slowest = max($slowest, $ms);
