@@ -40,7 +40,7 @@
         @include('expenses.partials.banner-errors', ['list' => 'rowErrors'])
 
         <div id="expense-records" data-refresh>
-            @if ($expenses->isEmpty() && ! $currentCategory && $expenses->total() === 0)
+            @if ($expenses->isEmpty() && ! $currentCategory && ! $period && $expenses->total() === 0)
                 <x-v2.card>
                     <x-v2.empty :title="__('expenses.records.empty_title')" :description="__('expenses.records.empty_description')" image="images/v2/hen-shrug-sm.webp" />
                     {{-- The add form's target has to exist before the first expense --}}
@@ -48,6 +48,11 @@
                 </x-v2.card>
             @else
                 <x-v2.card :title="__('expenses.records.heading')">
+                    <x-slot:actions>
+                        <x-v2.period-filter id="records-period" :months="$periodMonths" :period="$period"
+                            hx-get="{{ route('app.expenses.index', request()->only('category')) }}" hx-include="#records-sort, #records-dir"
+                            hx-target="#records-table" hx-swap="outerHTML" hx-push-url="true" hx-sync="this:replace" hx-indicator="#records-spinner" />
+                    </x-slot:actions>
                     <p id="records-spinner" class="htmx-indicator v2-muted" role="status">…</p>
                     @include('expenses.partials.records-table')
                 </x-v2.card>

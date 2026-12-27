@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\EggEntry;
 use App\Models\User;
 use App\Support\MonthToDate;
+use App\Support\RecordPeriod;
 use Carbon\CarbonInterface;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Carbon;
@@ -66,7 +67,7 @@ class EggsV2Service
             'calendar' => is_int($view)
                 ? $this->getRange($days, $view, $day, $today, $firstEntry)
                 : $this->getMonth($days, $month, $day, $today, $firstEntry),
-            'months' => $this->getMonthChoices($month, $today),
+            'months' => $this->getMonthChoices($user, $month, $today),
             'year' => $year,
             'goal' => $this->getMonthlyGoal($user, $day, $today, $current),
             'figures' => $this->getFigures($user, $current, $today),
@@ -119,15 +120,20 @@ class EggsV2Service
     }
 
     /**
-     * The last 12 months, and the shown month when it is older than that.
+     * The last 12 months, so an empty one can be filled in, and every older month with eggs. The shown month is always there.
      *
      * @return list<Carbon>
      */
-    private function getMonthChoices(Carbon $month, Carbon $today): array
+    private function getMonthChoices(User $user, Carbon $month, Carbon $today): array
     {
         $months = array_map(fn (int $ago): Carbon => $today->copy()->startOfMonth()->subMonths($ago), range(0, 11));
+        $older = RecordPeriod::months(
+            $user->eggEntries()->where('date', '<', end($months)->toDateString()),
+            'date',
+            $month->lt(end($months)) ? RecordPeriod::tryFrom($month->format('Y-m')) : null,
+        );
 
-        return $month->lt(end($months)) ? [...$months, $month] : $months;
+        return [...$months, ...$older];
     }
 
     /**

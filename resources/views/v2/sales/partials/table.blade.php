@@ -2,6 +2,8 @@
     @if ($sales->total() > 0)
         {{-- The last row on this page was deleted: show the last page there is --}}
         <div hx-get="{{ $sales->url($sales->lastPage()) }}" hx-trigger="load" hx-target="#sales-table-container" hx-swap="innerHTML" hx-replace-url="true"></div>
+    @elseif ($period ?? null)
+        <x-v2.empty :title="__('ui_v2.crm.sales_none_in_period')" image="images/v2/hen-shrug-sm.webp" />
     @else
         <x-v2.empty :title="__('ui_v2.crm.sales_empty_title')" :description="__('ui_v2.crm.sales_empty_description')" image="images/v2/hen-shrug-sm.webp" />
     @endif

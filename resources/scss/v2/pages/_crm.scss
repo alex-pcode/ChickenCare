@@ -228,6 +228,10 @@
     margin-bottom: 1rem;
 }
 
+.ui-v2 .v2-period { width: auto; max-width: 100%; }
+
+.ui-v2 .salesv2-period:has(select) { margin-bottom: 1rem; }
+
 .ui-v2 .salesv2-search { flex: 1 1 14rem; }
 
 .ui-v2 .salesv2-filters { flex: 0 1 auto; padding: 0; }

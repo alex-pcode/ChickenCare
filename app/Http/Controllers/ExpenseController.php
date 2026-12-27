@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateExpenseRequest;
 use App\Models\Expense;
 use App\Models\User;
 use App\Services\ExpenseStatsService;
+use App\Support\RecordPeriod;
 use App\Traits\HandlesHtmx;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -31,6 +32,9 @@ class ExpenseController extends Controller
         if ($request->filled('category')) {
             $query->where('category', $currentCategory);
         }
+
+        $period = RecordPeriod::tryFrom($request->query('period'));
+        $period?->constrain($query, 'date');
 
         $expenses = $query->paginate(5)->withQueryString();
 
@@ -61,6 +65,8 @@ class ExpenseController extends Controller
             'selectedCategory' => $topCategory,
             'categoryLabel' => $topCategory ? ExpenseCategory::from($topCategory)->label() : null,
             'categoryItems' => $categoryItems,
+            'period' => $period,
+            'periodMonths' => RecordPeriod::months($request->user()->expenses(), 'date', $period),
         ]);
     }
 

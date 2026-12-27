@@ -6,6 +6,11 @@ return [
         'better' => 'Better',
         'worse' => 'Worse',
     ],
+    'period' => [
+        'label' => 'Period',
+        'all' => 'All time',
+        'whole_year' => 'All of :year',
+    ],
     'delete' => [
         'title' => 'Confirm Delete',
         'message' => 'Are you sure you want to delete this? This action cannot be undone.',
@@ -41,6 +46,7 @@ return [
         'notes' => 'Notes',
         'sale_notes_placeholder' => 'Optional notes about this sale',
         'sales_empty_title' => 'No sales recorded yet',
+        'sales_none_in_period' => 'No sales in this period',
         'sales_empty_description' => 'Record your first egg sale to start tracking your revenue.',
         'sales_none_title' => 'No sales found',
         'sales_none_description' => 'No sales match your current filters.',

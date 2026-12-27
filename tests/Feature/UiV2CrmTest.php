@@ -115,6 +115,29 @@ class UiV2CrmTest extends TestCase
         }
     }
 
+    public function test_all_sales_can_be_narrowed_to_a_year_or_a_month(): void
+    {
+        $user = User::factory()->premium()->create();
+        $old = $this->sale($user, null, ['sale_date' => '2024-12-31']);
+        $spring = $this->sale($user, null, ['sale_date' => '2025-03-31']);
+        Sale::factory()->count(16)->create(['user_id' => $user->id, 'customer_id' => null, 'sale_date' => '2026-06-05']);
+
+        $this->v2($user)->get(route('app.sales.index', ['period' => '2025']))->assertOk()
+            ->assertSee('<option value="2025" selected>All of 2025</option>', false)
+            ->assertSee('id="sale-'.$spring->id.'"', false)
+            ->assertDontSee('id="sale-'.$old->id.'"', false);
+
+        // From the menu only the list comes back, and the period goes along to page 2
+        $this->v2($user)->get(route('app.sales.index', ['period' => '2026-06']), self::HTMX)->assertOk()
+            ->assertViewIs('sales.partials.table')
+            ->assertSee('period=2026-06&amp;page=2', false);
+        $this->v2($user)->get(route('app.sales.index', ['period' => '']), self::HTMX)->assertViewIs('sales.partials.table')->assertSee('page=2', false);
+
+        $this->v2($user)->get(route('app.sales.index', ['period' => '2025-05']))
+            ->assertSee(__('ui_v2.crm.sales_none_in_period'))
+            ->assertDontSee(__('ui_v2.crm.sales_empty_title'));
+    }
+
     public function test_new_sales_are_marked_paid_unless_unticked(): void
     {
         $user = User::factory()->premium()->create();

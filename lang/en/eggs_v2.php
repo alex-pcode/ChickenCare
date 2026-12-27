@@ -49,7 +49,6 @@ return [
             '7' => 'Last 7 days',
             '30' => 'Last 30 days',
         ],
-        'by_month' => 'By month',
         'compared' => 'compared with the month before',
         'compared_range' => 'compared with the :count days before',
         'fewer' => 'Fewer than usual',

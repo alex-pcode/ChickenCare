@@ -6,6 +6,11 @@ return [
         'better' => 'Bolje',
         'worse' => 'Lošije',
     ],
+    'period' => [
+        'label' => 'Period',
+        'all' => 'Sve vreme',
+        'whole_year' => 'Cela :year. godina',
+    ],
     'delete' => [
         'title' => 'Potvrda brisanja',
         'message' => 'Da li ste sigurni da želite da obrišete ovo? Radnja se ne može poništiti.',
@@ -41,6 +46,7 @@ return [
         'notes' => 'Napomene',
         'sale_notes_placeholder' => 'Napomene o prodaji (opciono)',
         'sales_empty_title' => 'Još nema evidentiranih prodaja',
+        'sales_none_in_period' => 'Nema prodaje u ovom periodu',
         'sales_empty_description' => 'Evidentirajte prvu prodaju jaja da biste počeli da pratite prihode.',
         'sales_none_title' => 'Nema pronađenih prodaja',
         'sales_none_description' => 'Nijedna prodaja ne odgovara filterima.',

@@ -49,6 +49,45 @@ class UiV2ExpensesTest extends TestCase
             ->assertViewHas('stats', fn (array $stats): bool => $stats['monthOverMonth']['previousMonthTotal'] === 140.0);
     }
 
+    public function test_records_can_be_narrowed_to_a_year_or_a_month(): void
+    {
+        $user = User::factory()->premium()->create();
+        $this->expense($user, 'Feed', 30, '2024-12-31', 'Old straw');
+        $this->expense($user, 'Feed', 30, '2025-03-01', 'Spring feed');
+        $this->expense($user, 'Feed', 30, '2025-08-01', 'Summer feed');
+        $this->expense($user, 'Feed', 30, '2026-06-02', 'New feed');
+        $records = fn (array $query) => $this->v2($user)->get(route('app.expenses.index', $query), self::HTMX)->assertOk();
+
+        $this->v2($user)->get(route('app.expenses.index', ['period' => '2025']))->assertOk()
+            ->assertSee('id="records-period"', false)
+            ->assertSee('hx-include="#records-sort, #records-dir"', false)
+            ->assertSee('<option value="2025" selected>All of 2025</option>', false)
+            ->assertSeeInOrder(['value="2026-06"', 'value="2025-08"', 'value="2025-03"', 'value="2024-12"'], false)
+            ->assertViewHas('expenses', fn ($expenses): bool => $expenses->pluck('description')->all() === ['Summer feed', 'Spring feed']);
+
+        $records(['period' => '2025-03'])->assertSee('Spring feed')->assertDontSee('Summer feed')->assertSee('period=2025-03', false);
+        $records(['period' => '2025', 'sort' => 'date', 'dir' => 'asc'])->assertSeeInOrder(['Spring feed', 'Summer feed']);
+        $records(['period' => ''])->assertSee('Old straw')->assertSee('New feed');
+
+        // Emptied while it was chosen: the menu stays, to get back
+        $this->v2($user)->get(route('app.expenses.index', ['period' => '2025-05']))
+            ->assertSee('<option value="2025-05" selected>', false)
+            ->assertSee(__('expenses.records.filtered_empty_title'));
+    }
+
+    public function test_the_period_stays_on_the_next_pages(): void
+    {
+        $user = User::factory()->premium()->create();
+        foreach (range(1, 7) as $day) {
+            $this->expense($user, 'Feed', $day, '2025-03-0'.$day);
+        }
+
+        // One month of records: nothing to choose
+        $this->v2($user)->get(route('app.expenses.index'))->assertDontSee('id="records-period"', false);
+        $this->v2($user)->get(route('app.expenses.index', ['period' => '2025-03']), self::HTMX)
+            ->assertSee('period=2025-03&amp;sort=date&amp;dir=desc&amp;page=2', false);
+    }
+
     public function test_spending_with_nothing_to_compare_is_not_called_up_or_down(): void
     {
         $user = User::factory()->premium()->create();

@@ -20,16 +20,18 @@
     <div class="ev2-calendar__top">
         <header class="ev2-calendar__bar">
             <h2 class="dv2-title ev2-calendar__title" id="ev2-month-title">{{ __('eggs_v2.calendar.title') }}<span class="dv2-sr">, {{ $calendar['month'] ? $monthName($calendar['month']) : __('eggs_v2.calendar.ranges.'.$calendar['range']) }}</span></h2>
-            <select class="ev2-view" id="ev2-view" name="view" aria-label="{{ __('eggs_v2.calendar.view') }}" autocomplete="off"
+            <select class="ev2-view" id="ev2-view" name="view" aria-label="{{ __('eggs_v2.calendar.view') }}" autocomplete="off" data-chosen="{{ $calendar['view'] }}"
                     hx-get="{{ route('app.eggs.v2') }}" hx-target="#eggs-v2" hx-swap="outerHTML" hx-push-url="true">
                 @foreach (\App\Services\EggsV2Service::RANGES as $range)
                     <option value="{{ $range }}" @selected($calendar['view'] === (string) $range)>{{ __('eggs_v2.calendar.ranges.'.$range) }}</option>
                 @endforeach
-                <optgroup label="{{ __('eggs_v2.calendar.by_month') }}">
-                    @foreach ($months as $choice)
-                        <option value="{{ $choice->format('Y-m') }}" @selected($calendar['view'] === $choice->format('Y-m'))>{{ $monthName($choice) }}</option>
-                    @endforeach
-                </optgroup>
+                @foreach (collect($months)->groupBy('year') as $year => $choices)
+                    <optgroup label="{{ $year }}">
+                        @foreach ($choices as $choice)
+                            <option value="{{ $choice->format('Y-m') }}" @selected($calendar['view'] === $choice->format('Y-m'))>{{ $monthName($choice) }}</option>
+                        @endforeach
+                    </optgroup>
+                @endforeach
             </select>
         </header>
         @if ($calendar['logged'] > 0)

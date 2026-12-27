@@ -49,7 +49,6 @@ return [
             '7' => 'Poslednjih 7 dana',
             '30' => 'Poslednjih 30 dana',
         ],
-        'by_month' => 'Po mesecima',
         'compared' => 'u odnosu na prethodni mesec',
         'compared_range' => 'u odnosu na prethodnih :count dana',
         'fewer' => 'Manje',

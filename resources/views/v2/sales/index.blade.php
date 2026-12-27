@@ -56,6 +56,10 @@
     </x-v2.banner>
 
     <x-v2.card>
+        <div id="sales-period" class="salesv2-period" data-refresh>
+            <x-v2.period-filter id="sales-period-select" :months="$periodMonths" :period="$period"
+                hx-get="{{ route('app.sales.index') }}" hx-target="#sales-table-container" hx-swap="innerHTML" hx-push-url="true" hx-sync="this:replace" />
+        </div>
         <div id="sales-table-container" data-refresh>
             @include('sales.partials.table', ['sales' => $sales])
         </div>

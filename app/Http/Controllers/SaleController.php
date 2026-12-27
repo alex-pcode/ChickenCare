@@ -6,6 +6,7 @@ use App\Http\Requests\StoreSaleRequest;
 use App\Http\Requests\UpdateSaleRequest;
 use App\Models\Sale;
 use App\Services\CrmReportsService;
+use App\Support\RecordPeriod;
 use App\Traits\HandlesHtmx;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -16,13 +17,18 @@ class SaleController extends Controller
 
     public function index(Request $request): mixed
     {
+        $period = RecordPeriod::tryFrom($request->query('period'));
+
         $sales = $request->user()->sales()
             ->with('customer')
+            ->when($period, fn ($query) => $period->constrain($query, 'sale_date'))
             ->orderBy('sale_date', 'desc')
-            ->paginate(15);
+            ->orderBy('id', 'desc')
+            ->paginate(15)
+            ->withQueryString();
 
-        if ($this->isHtmx($request) && ! $this->isHistoryRestore($request) && $request->has('page')) {
-            return view('sales.partials.table', compact('sales'));
+        if ($this->isHtmx($request) && ! $this->isHistoryRestore($request) && $request->hasAny(['page', 'period'])) {
+            return view('sales.partials.table', compact('sales', 'period'));
         }
 
         $customers = $request->user()->customers()
@@ -30,7 +36,12 @@ class SaleController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('sales.index', compact('sales', 'customers'));
+        return view('sales.index', [
+            'sales' => $sales,
+            'customers' => $customers,
+            'period' => $period,
+            'periodMonths' => RecordPeriod::months($request->user()->sales(), 'sale_date', $period),
+        ]);
     }
 
     public function store(StoreSaleRequest $request): mixed

@@ -5,11 +5,11 @@ import test from 'node:test';
 // The module registers an htmx extension and listens on the document as it loads, so the
 // functions are read out of it here rather than imported
 const source = readFileSync(new URL('./history-cache.js', import.meta.url), 'utf8');
-const [forgetSavedPages, forgetOtherSignIns, markMadeByAlpine] = new Function(`
+const [forgetSavedPages, forgetOtherSignIns, markMadeByAlpine, showWhatWasChosen] = new Function(`
     const USER_KEY = 'chickencare:user';
     const MARK = 'data-made-by-alpine';
     ${source.slice(source.indexOf('export function forgetSavedPages'), source.indexOf("onHtmx('beforeHistorySave'")).replaceAll('export ', '')}
-    return [forgetSavedPages, forgetOtherSignIns, markMadeByAlpine];
+    return [forgetSavedPages, forgetOtherSignIns, markMadeByAlpine, showWhatWasChosen];
 `)();
 
 function storageWith(entries) {
@@ -91,4 +91,22 @@ test('what Alpine makes from a template is marked, and only that', () => {
     markMadeByAlpine({ querySelectorAll: (selector) => (selector === 'template' ? templates : [noLongerMade]) });
 
     assert.deepEqual([looped, conditional, teleported, noLongerMade].map(({ marked }) => marked), [true, true, true, false]);
+});
+
+test('a menu goes back to what its page was showing', () => {
+    const menu = (dataset, values, selected) => {
+        const options = values.map((value) => ({ value, selected: value === selected, toggleAttribute(name, on) { this[name] = on; } }));
+
+        return { name: 'period', dataset, options, removeAttribute(name) { this.removed = name; }, shown: () => options.filter((option) => option.selected).map(({ value }) => value) };
+    };
+    const shownAfter = (select, search) => {
+        showWhatWasChosen({ querySelectorAll: () => [select] }, search);
+        assert.equal(select.removed, 'data-htmx-history-value');
+
+        return select.shown();
+    };
+
+    assert.deepEqual(shownAfter(menu({ fromUrl: '' }, ['', '2025', '2025-04'], '2025-04'), '?period=2025&page=2'), ['2025']);
+    assert.deepEqual(shownAfter(menu({ fromUrl: '' }, ['', '2025', '2025-04'], '2025-04'), ''), ['']);
+    assert.deepEqual(shownAfter(menu({ chosen: '7' }, ['7', '30'], '30'), '?view=30'), ['7']);
 });

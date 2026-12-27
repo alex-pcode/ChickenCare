@@ -264,6 +264,25 @@ class EggsV2Test extends TestCase
         }
     }
 
+    public function test_the_month_menu_reaches_every_month_with_eggs(): void
+    {
+        $user = User::factory()->create();
+        $this->logEggs($user, '2023-11-30', 3);
+        $this->logEggs($user, '2025-02-01', 4);
+        $this->logEggs($user, '2025-02-09', 4);
+        $this->logEggs($user, '2026-06-01', 5);
+        $this->logEggs(User::factory()->create(), '2024-04-01', 9);
+
+        $months = fn (array $query = []): array => collect($this->actingAs($user)->get(route('app.eggs.v2', $query))->assertOk()->viewData('months'))->map->format('Y-m')->all();
+
+        // The last 12 months are always there, then only those with eggs
+        $this->assertSame(['2025-07', '2025-02', '2023-11'], array_slice($months(), 11));
+        $this->assertSame(['2025-07', '2025-02', '2024-08', '2023-11'], array_slice($months(['view' => '2024-08']), 11));
+
+        $this->actingAs($user)->get(route('app.eggs.v2', ['view' => '2023-11']))
+            ->assertSeeInOrder(['<optgroup label="2026">', '<optgroup label="2025">', '<optgroup label="2023">', '<option value="2023-11" selected>November 2023'], false);
+    }
+
     public function test_lay_rate_needs_laying_hens(): void
     {
         $premium = User::factory()->premium()->create();
