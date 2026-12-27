@@ -10,6 +10,17 @@ class PwaFoundationTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_banner_uses_one_alpine_subscription_for_install_and_update(): void
+    {
+        $banner = $this->view('components.ui.pwa-banner');
+
+        $banner->assertDontSee('x-init=', false)
+            ->assertSee('role="status" aria-live="polite"', false)
+            ->assertSee('class="v2-btn v2-btn--small"', false);
+
+        $this->assertSame(1, substr_count((string) $banner, 'x-on:pwa:state-changed.window'));
+    }
+
     public function test_guest_layout_emits_pwa_metadata(): void
     {
         $response = $this->get(route('login'));

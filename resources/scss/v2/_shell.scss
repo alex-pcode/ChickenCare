@@ -416,32 +416,6 @@ html:has(> body > .app-layout.ui-v2) { scrollbar-gutter: stable; }
     &--error { background-image: linear-gradient(var(--down-bg), var(--down-bg)); color: var(--down); }
 }
 
-.ui-v2 .pwa-banner {
-    margin-top: $space-4;
-
-    &__panel {
-        border: 1px solid var(--line);
-        border-radius: 1.5rem;
-        background: var(--card);
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-        box-shadow: 0 12px 32px rgba($plum, 0.16);
-    }
-
-    &__title { color: var(--text); }
-    &__message { color: var(--muted); }
-
-    .btn {
-        min-height: 2.75rem;
-        border: 0;
-        border-radius: $radius-pill;
-        box-shadow: none;
-    }
-
-    .btn--primary { background: $violet; color: #fff; }
-    .btn--secondary { background: var(--tint); color: var(--text); }
-}
-
 // ---------- The old confirm dialog, on pages that have no v2 view yet ----------
 
 .ui-v2.confirm-dialog {

@@ -285,25 +285,13 @@ window.ChickenCare.pwa = (() => {
         },
         banner() {
             return {
-                visible: state.visible,
-                mode: state.mode,
-                title: state.title,
-                message: state.message,
-                actionLabel: state.actionLabel,
-                init() {
-                    const sync = (detail = state) => {
-                        this.visible = detail.visible;
-                        this.mode = detail.mode;
-                        this.title = detail.title;
-                        this.message = detail.message;
-                        this.actionLabel = detail.actionLabel;
-                    };
-
-                    sync();
-
-                    window.addEventListener('pwa:state-changed', (event) => {
-                        sync(event.detail);
-                    });
+                ...state,
+                sync(detail) {
+                    this.visible = detail.visible;
+                    this.mode = detail.mode;
+                    this.title = detail.title;
+                    this.message = detail.message;
+                    this.actionLabel = detail.actionLabel;
                 },
                 dismiss() {
                     window.ChickenCare.pwa.dismiss();

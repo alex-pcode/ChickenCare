@@ -1,87 +1,65 @@
 @use '../variables' as *;
-@use '../mixins' as *;
+@use '../v2/tokens' as *;
 
 .pwa-banner {
+    @include palette-light;
+
     position: sticky;
-    top: $space-4;
+    top: $space-3;
     z-index: 20;
-    display: flex;
-    justify-content: center;
-    width: 100%;
-    padding: 0 $space-4;
-    margin: 0 0 $space-4;
-}
+    container-type: inline-size;
+    padding-inline: $space-4;
+    margin-block: $space-4;
 
-.pwa-banner__panel {
-    display: flex;
-    flex-direction: column;
-    gap: $space-4;
-    width: min(100%, 42rem);
-    padding: $space-4;
-    border: 1px solid rgba($color-primary, 0.16);
-    border-radius: $radius-xl;
-    background: rgba(255, 255, 255, 0.96);
-    box-shadow: $shadow-lg, 0 18px 40px rgba($color-primary-dark, 0.12);
-    backdrop-filter: blur(10px);
-}
+    .dark & { @include palette-dark; }
 
-.pwa-banner__copy {
-    display: flex;
-    flex-direction: column;
-    gap: $space-2;
-}
-
-.pwa-banner__title {
-    margin: 0;
-    font-size: $font-size-base;
-    font-weight: $font-weight-bold;
-    color: $color-neutral-900;
-}
-
-.pwa-banner__message {
-    margin: 0;
-    font-size: $font-size-sm;
-    color: $color-neutral-600;
-}
-
-.pwa-banner__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: $space-2;
-}
-
-@media (max-width: $breakpoint-mobile) {
-    .pwa-banner {
-        top: $space-3;
-        padding: 0 $space-3;
+    &__panel {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: $space-4;
+        max-width: 50rem;
+        margin-inline: auto;
+        padding: $space-4;
+        border: 1px solid var(--line);
+        border-radius: 1.5rem;
+        background: var(--card);
+        box-shadow: 0 12px 32px rgba($plum, 0.16);
     }
 
-    .pwa-banner__actions {
-        width: 100%;
+    &__mascot {
+        width: 4rem;
+        height: auto;
     }
 
-    .pwa-banner__actions .btn {
-        flex: 1 1 0;
-        min-width: 0;
+    &__title {
+        margin: 0;
+        color: var(--text);
+        font-size: 1.25rem;
+        font-weight: $font-weight-bold;
     }
-}
 
-@media (prefers-reduced-motion: reduce) {
-    .pwa-banner__panel {
-        backdrop-filter: none;
-        box-shadow: $shadow-md;
+    &__message {
+        margin: $space-1 0 0;
+        color: var(--muted);
+        line-height: 1.4;
     }
-}
 
-.dark .pwa-banner__panel {
-    background: rgba($color-neutral-800, 0.96);
-    border-color: rgba($color-primary, 0.32);
-}
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        grid-column: 1 / -1;
+        gap: $space-3;
 
-.dark .pwa-banner__title {
-    color: $color-neutral-100;
-}
+        > button { flex: 1 1 auto; }
+    }
 
-.dark .pwa-banner__message {
-    color: $color-neutral-400;
+    @container (min-width: 42rem) {
+        &__panel {
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            padding-inline: $space-6;
+        }
+
+        &__actions { grid-column: auto; }
+    }
 }
