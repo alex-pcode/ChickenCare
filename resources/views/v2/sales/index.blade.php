@@ -8,13 +8,13 @@
      messages instead. The listener is on window so that it has the last word. --}}
 <div class="salesv2"
     x-data="{ success: false, errors: [], rowErrors: [] }"
-    x-on:htmx:before-swap.window="
+    x-on:htmx:before:swap.window="
         const messages = window.ChickenCare.htmx.holdRejected($event, ({ target }) => $el.contains(target));
         if (messages) {
             window.ChickenCare.htmx.requestOf($event).element.closest('#sales-table-container') ? rowErrors = messages : errors = messages;
         }
     "
-    x-on:htmx:before-request="if ($event.target.closest('#sales-table-container')) { rowErrors = []; }">
+    x-on:htmx:before:request="if ($event.target.closest('#sales-table-container')) { rowErrors = []; }">
     <x-v2.banner x-show="success" x-cloak>{{ __('crm.messages.sale_recorded') }}</x-v2.banner>
     <x-v2.banner type="error" x-show="errors.length > 0" x-cloak>
         <div>{{ __('ui_v2.crm.errors_heading') }}</div>
@@ -26,8 +26,8 @@
         hx-post="{{ route('app.sales.store') }}"
         hx-target="#sales-body"
         hx-swap="afterbegin"
-        x-on:htmx:before-request="errors = []; success = false"
-        x-on:htmx:after-request="if (window.ChickenCare.htmx.responseOf($event).ok) { success = true; window.ChickenCare.htmx.resetForm($event); setTimeout(() => success = false, 3000); }">
+        x-on:htmx:before:request="errors = []; success = false"
+        x-on:htmx:finally:request="if (window.ChickenCare.htmx.responseOf($event).ok) { success = true; window.ChickenCare.htmx.resetForm($event); setTimeout(() => success = false, 3000); }">
         <x-v2.form-row :cols="4">
             <x-v2.date name="sale_date" :label="__('ui_v2.crm.date')" :value="today()->format('Y-m-d')" :max="today()->format('Y-m-d')" required />
             <x-v2.input name="total_amount" type="number" step="0.01" min="0" :label="__('ui_v2.crm.amount')" required />

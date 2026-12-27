@@ -51,9 +51,9 @@
             :action="route('app.batches.store')"
             hx-post="{{ route('app.batches.store') }}"
             :hx-headers='json_encode(["Accept" => "application/json"])'
-            hx-on::before-request="submitting = true; errors = []; success = false"
-            hx-on::after-request="submitting = false;"
-            hx-on::response-error="errors = window.ChickenCare.htmx.extractErrors(event)"
+            hx-on::before:request="submitting = true; errors = []; success = false"
+            hx-on::finally:request="submitting = false;"
+            hx-on::response:error="if (window.ChickenCare.htmx.responseOf(event).status !== 422) errors = window.ChickenCare.htmx.extractErrors(event)"
         >
             {{-- Basic info --}}
             <x-forms.form-row :cols="2">

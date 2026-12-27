@@ -26,8 +26,8 @@ use Tests\TestCase;
  * nothing here may rely on htmx 2 doing it on its own. An attribute belongs on the element that
  * makes the request.
  *
- * An element makes a request when it has an hx verb, or when it is a link or form that hx-boost
- * on <body> picks up.
+ * An element makes a request when it has an hx verb, hands itself to htmx.ajax(), or is a link or
+ * form that hx-boost on <body> picks up.
  *
  * Two checks, because neither sees everything:
  *
@@ -56,12 +56,12 @@ class HtmxInheritanceGuardTest extends TestCase
     private const VERBS = ['hx-get', 'hx-post', 'hx-put', 'hx-patch', 'hx-delete'];
 
     /**
-     * The only inheritance left. Story 6 writes these as hx-boost:inherited, the one attribute the
-     * epic (docs/stories/htmx4-migration-epic.md, decision 4) does not move onto each element.
+     * The only inheritance left: written hx-boost:inherited on <body>, the one attribute the epic
+     * (docs/stories/htmx4-migration-epic.md, decision 4) does not move onto each element.
      */
     private const ALLOWED = [
-        'layouts/app.blade.php' => ['hx-boost'],
-        'v2/layouts/app.blade.php' => ['hx-boost'],
+        'layouts/app.blade.php' => ['hx-boost:inherited'],
+        'v2/layouts/app.blade.php' => ['hx-boost:inherited'],
     ];
 
     /** Views with htmx attributes that nothing includes, so only the source check covers them */
@@ -150,6 +150,7 @@ class HtmxInheritanceGuardTest extends TestCase
             <x-v2.table.th hx-swap="outerHTML">Not sortable</x-v2.table.th>
             <button type="button" hx-confirm="Sure?">No verb</button>
             @php($link = ['href' => '#', 'hx-target' => '#list']);
+            <form hx-post="/save" hx-target:inherited="#list">
             BLADE;
 
         $this->assertSame([
@@ -158,6 +159,7 @@ class HtmxInheritanceGuardTest extends TestCase
             [9, 'hx-indicator'],
             [10, 'hx-swap'],
             [11, 'hx-confirm'],
+            [13, 'hx-target:inherited'],
             [12, 'hx-target'],
         ], $this->sourceViolations($source));
     }
@@ -198,6 +200,22 @@ class HtmxInheritanceGuardTest extends TestCase
             '<div#region> hx-target is inherited by <a href="/list?page=2">',
             '<div#card> hx-indicator is on an element that requests nothing',
             '<form#save> hx-headers is inherited by <button hx-get="/day">',
+        ], $this->renderedViolations($html));
+    }
+
+    public function test_the_rendered_check_allows_inherited_boost_on_the_body_only(): void
+    {
+        $html = <<<'HTML'
+            <!DOCTYPE html>
+            <html><body hx-boost:inherited="true">
+                <div id="list" hx-target:inherited="#list" hx-boost="true"><a href="/next">Next</a></div>
+            </body></html>
+            HTML;
+
+        $this->assertSame([
+            '<div#list> hx-boost is on an element that requests nothing',
+            '<div#list> hx-boost is inherited by <a href="/next">',
+            '<div#list> hx-target:inherited hands the attribute down',
         ], $this->renderedViolations($html));
     }
 
@@ -249,12 +267,11 @@ class HtmxInheritanceGuardTest extends TestCase
         foreach ($tags as $tag) {
             // What is left of the tag once every value is dropped: the attribute names
             $names = preg_replace('/=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/', ' ', $tag[2][0]);
-            preg_match_all('/(?<![\w-]):?(hx-[a-z-]+)(?![\w:-])/', $names, $attributes);
-            $inheritable = array_values(array_intersect($attributes[1], self::INHERITABLE));
-
-            if ($inheritable === [] || array_intersect($attributes[1], self::VERBS) !== [] || $this->tagRequestsByItself($tag[1][0], $tag[2][0])) {
-                continue;
-            }
+            preg_match_all('/(?<![\w-]):?(hx-[a-z-]+(?::inherited)?)(?![\w:-])/', $names, $attributes);
+            // ":inherited" hands the attribute down whatever element it is on
+            $requests = array_intersect($attributes[1], self::VERBS) !== [] || $this->tagRequestsByItself($tag[1][0], $tag[2][0]);
+            $inheritable = array_filter($attributes[1], fn (string $name): bool => str_ends_with($name, ':inherited')
+                || (! $requests && in_array($name, self::INHERITABLE, true)));
 
             foreach ($inheritable as $attribute) {
                 $found[] = [substr_count($source, "\n", 0, $tag[0][1]) + 1, $attribute];
@@ -286,6 +303,11 @@ class HtmxInheritanceGuardTest extends TestCase
     {
         $has = fn (string $name): bool => preg_match('/(?<![\w-]):?'.$name.'\s*=/', $attributes) === 1;
 
+        // The source of a scripted request: htmx reads its attributes
+        if (str_contains($attributes, 'htmx.ajax(')) {
+            return true;
+        }
+
         return match ($tag) {
             'a', 'x-v2.button', 'x-v2.link' => $has('href') && preg_match('/(?<![\w-])href\s*=\s*["\']#/', $attributes) !== 1,
             'form', 'x-v2.form-card' => true,
@@ -311,12 +333,16 @@ class HtmxInheritanceGuardTest extends TestCase
 
         foreach ($xpath->query('//*') as $element) {
             foreach (self::INHERITABLE as $attribute) {
-                if (! $element->hasAttribute($attribute)) {
+                if ($element->hasAttribute("{$attribute}:inherited")) {
+                    // The allowlist: boost on the app layout's <body>
+                    if ($attribute !== 'hx-boost' || $element->tagName !== 'body') {
+                        $violations[] = "{$this->describe($element)} {$attribute}:inherited hands the attribute down";
+                    }
+
                     continue;
                 }
 
-                // The allowlist: boost on the app layout's <body>
-                if ($attribute === 'hx-boost' && $element->tagName === 'body' && $element->getAttribute($attribute) === 'true') {
+                if (! $element->hasAttribute($attribute)) {
                     continue;
                 }
 
@@ -325,6 +351,11 @@ class HtmxInheritanceGuardTest extends TestCase
 
                 if (! $optsOut && ! $this->makesRequest($element, $isPage)) {
                     $violations[] = "{$this->describe($element)} {$attribute} is on an element that requests nothing";
+                }
+
+                // What a form disables while it saves is its own; the links inside it are not meant to
+                if ($attribute === 'hx-disable' && $this->makesRequest($element, $isPage)) {
+                    continue;
                 }
 
                 foreach ($xpath->query('.//*', $element) as $child) {
@@ -341,6 +372,10 @@ class HtmxInheritanceGuardTest extends TestCase
             }
         }
 
+        foreach ($xpath->query('//form//*[@hx-delete][not(self::form)][not(@hx-include)]') as $element) {
+            $violations[] = "{$this->describe($element)} hx-delete sits in a form whose fields it no longer sends";
+        }
+
         return $violations;
     }
 
@@ -348,6 +383,12 @@ class HtmxInheritanceGuardTest extends TestCase
     {
         foreach (self::VERBS as $verb) {
             if ($element->hasAttribute($verb)) {
+                return true;
+            }
+        }
+
+        foreach ($element->attributes as $attribute) {
+            if (str_contains($attribute->value, 'htmx.ajax(')) {
                 return true;
             }
         }
@@ -365,9 +406,13 @@ class HtmxInheritanceGuardTest extends TestCase
             return false;
         }
 
+        if ($element->hasAttribute('hx-boost')) {
+            return $element->getAttribute('hx-boost') !== 'false';
+        }
+
         for ($node = $element; $node instanceof DOMElement; $node = $node->parentNode) {
-            if ($node->hasAttribute('hx-boost')) {
-                return $node->getAttribute('hx-boost') !== 'false';
+            if ($node->hasAttribute('hx-boost:inherited')) {
+                return $node->getAttribute('hx-boost:inherited') !== 'false';
             }
         }
 

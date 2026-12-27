@@ -16,6 +16,7 @@
                 value="{{ $search ?? '' }}"
                 hx-get="{{ route('app.customers.index') }}"
                 hx-trigger="keyup changed delay:300ms"
+                hx-sync="this:queue last"
                 hx-target="#customers-table-container"
                 hx-swap="innerHTML"
                 hx-vals='{"status": "{{ $currentStatus ?? 'active' }}"}'>
@@ -47,7 +48,7 @@
         hx-post="{{ route('app.customers.store') }}"
         hx-target="#customers-body"
         hx-swap="afterbegin"
-        hx-on::after-request="if(window.ChickenCare.htmx.responseOf(event).ok) this.reset()">
+        hx-on::finally:request="if(window.ChickenCare.htmx.responseOf(event).ok) this.reset()">
 
         <x-forms.form-row :cols="2">
             <x-forms.input name="name" label="Name" required placeholder="Customer name" />

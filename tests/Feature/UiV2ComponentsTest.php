@@ -87,8 +87,8 @@ class UiV2ComponentsTest extends TestCase
         $html = Blade::render('<x-v2.submit label="Add" data-test="go" />');
 
         $this->assertStringContainsString('type="submit"', $html);
-        $this->assertStringContainsString('htmx:beforeRequest', $html);
-        $this->assertStringContainsString('htmx:afterRequest', $html);
+        $this->assertStringContainsString('htmx:before:request', $html);
+        $this->assertStringContainsString('htmx:finally:request', $html);
         $this->assertStringContainsString(__('ui.submit_button.saving'), $html);
         $this->assertStringContainsString(__('ui.submit_button.saved'), $html);
         $this->assertStringContainsString('data-test="go"', $html);

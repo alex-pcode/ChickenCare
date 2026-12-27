@@ -16,7 +16,7 @@
     :attributes="$htmx"
     hx-target="#events-timeline"
     hx-swap="innerHTML"
-    hx-on::after-request="if(window.ChickenCare.htmx.responseOf(event).ok && !{{ $isEdit ? 'true' : 'false' }}) { this.reset(); }">
+    hx-on::finally:request="if(window.ChickenCare.htmx.responseOf(event).ok && !{{ $isEdit ? 'true' : 'false' }}) { this.reset(); }">
     <x-v2.form-row :cols="4">
         {{-- autofocus: Edit brings the form into view, and the keyboard with it --}}
         <x-v2.select name="type" :label="__('flock.form.fields.type')" :options="$types"

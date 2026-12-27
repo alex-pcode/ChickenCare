@@ -9,7 +9,7 @@
             hx-target="#egg-entries-body"
             hx-swap="afterbegin"
             hx-vals='@json(array_merge($formData, ["confirm_update" => 1]))'
-            hx-on::after-request="document.getElementById('duplicate-confirm-area').innerHTML = ''">
+            hx-on::finally:request="document.getElementById('duplicate-confirm-area').innerHTML = ''">
             {{ __('eggs.duplicate.confirm') }}
         </button>
         <button type="button" class="btn btn--sm btn--secondary"

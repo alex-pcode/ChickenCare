@@ -30,7 +30,7 @@
 
                     <div x-show="open === {{ $group->id }}" x-cloak x-data="{ deleting: false }">
                         <form class="ev2-form" method="POST" action="{{ route('app.eggs.v2.groups.update', $group) }}"
-                              hx-put="{{ route('app.eggs.v2.groups.update', $group) }}" hx-target="#eggs-v2" hx-swap="outerHTML" hx-disabled-elt="find .dv2-btn">
+                              hx-put="{{ route('app.eggs.v2.groups.update', $group) }}" hx-target="#eggs-v2" hx-swap="outerHTML" hx-disable="find .dv2-btn">
                             @csrf
                             @method('PUT')
                             @include('eggs.v2.partials.group-fields', ['prefix' => 'group-'.$group->id, 'group' => $group, 'count' => $group->count])
@@ -67,7 +67,7 @@
     </button>
 
     <form class="ev2-form" x-show="open === 'new'" x-cloak method="POST" action="{{ route('app.eggs.v2.groups.store') }}"
-          hx-post="{{ route('app.eggs.v2.groups.store') }}" hx-target="#eggs-v2" hx-swap="outerHTML" hx-disabled-elt="find .dv2-btn">
+          hx-post="{{ route('app.eggs.v2.groups.store') }}" hx-target="#eggs-v2" hx-swap="outerHTML" hx-disable="find .dv2-btn">
         @csrf
         <input type="hidden" name="date" value="{{ $day['date']->toDateString() }}">
         @include('eggs.v2.partials.group-fields', ['prefix' => 'ev2-new', 'group' => null, 'count' => $day['plain']])

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\HtmxHeaders;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,7 +15,8 @@ class EnsurePremiumTier
             return $next($request);
         }
 
-        if ($request->header('HX-Request')) {
+        // Back swaps the answer in as the whole page, so it can't be the fragment
+        if ($request->header('HX-Request') && ! HtmxHeaders::isHistoryRestore($request)) {
             return response()->view('partials.premium-gate', [
                 'feature' => $this->resolveFeatureLabel($request),
             ]);

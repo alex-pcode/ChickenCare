@@ -41,7 +41,7 @@
         ]);
     }
 @endphp
-<body hx-boost="true"
+<body hx-boost:inherited="true"
       data-warm-routes='@json(array_values(array_unique($warmRoutes)))'>
     @php
         $fpRoute = request()->route()?->getName() ?? '';
@@ -66,7 +66,7 @@
             <x-layout.navbar :title="$__env->yieldContent('title', __('dashboard.page.title'))" />
             <x-ui.flash />
             <x-ui.pwa-banner />
-            <div class="app-layout__content has-loading-skeleton{{ request()->routeIs('app.dashboard', 'app.dashboard.v2', 'app.eggs.index', 'app.eggs.v2', 'app.expenses.index', 'app.feed.index', 'app.crm.*', 'app.sales.*', 'app.customers.*', 'app.flock.*', 'app.batches.*', 'app.savings.*', 'app.viability.*', 'app.account.*', 'app.import.*') ? '' : ' app-layout__content--narrow' }}" id="main-content" data-loading-skeleton="page-shell">
+            <div class="app-layout__content has-loading-skeleton{{ request()->routeIs('app.dashboard', 'app.dashboard.v2', 'app.eggs.index', 'app.eggs.v2', 'app.expenses.index', 'app.feed.index', 'app.crm.*', 'app.sales.*', 'app.customers.*', 'app.flock.*', 'app.batches.*', 'app.savings.*', 'app.viability.*', 'app.account.*', 'app.import.*') ? '' : ' app-layout__content--narrow' }}" id="main-content" data-loading-skeleton="page-shell" data-user="{{ auth()->id() }}">
                 @yield('content')
             </div>
         </main>

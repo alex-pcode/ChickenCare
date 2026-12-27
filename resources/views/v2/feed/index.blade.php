@@ -112,14 +112,14 @@
     }"
     x-init="fetchStats()"
     x-on:feed:changed.window="fetchStats()"
-    x-on:htmx:before-swap.window="window.ChickenCare.htmx.holdRejected($event, ({ element }) => $root.contains(element))"
-    x-on:htmx:response-error="
+    x-on:htmx:before:swap.window="window.ChickenCare.htmx.holdRejected($event, ({ element }) => $root.contains(element))"
+    x-on:htmx:response:error="
         if (window.ChickenCare.htmx.responseOf($event).status === 422 && $event.target.closest('#feed-records')) {
             rowErrors = errorsFrom($event);
         }
     "
-    x-on:htmx:before-request="if ($event.target.closest('#feed-records')) { rowErrors = []; }"
-    x-on:htmx:after-settle="
+    x-on:htmx:before:request="if ($event.target.closest('#feed-records')) { rowErrors = []; }"
+    x-on:htmx:after:swap="
         {{-- A row swapped for another takes the focus with it: put it on the new one --}}
         const row = $event.target;
         if (['put', 'patch', 'get'].includes(window.ChickenCare.htmx.requestOf($event).verb) && row.matches?.('tr[id^=feed-]') && document.activeElement === document.body) {

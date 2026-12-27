@@ -1,7 +1,7 @@
 <x-v2.link
     hx-get="{{ route('app.flock.events.edit', [$profile, $event]) }}"
     hx-target="#event-form-container"
-    hx-swap="innerHTML scroll:#event-form-container:top"
+    hx-swap="innerHTML scroll:top scrollTarget:#event-form-container"
     :aria-label="__('flock.timeline.actions.edit_aria_label', ['description' => $event->description])">{{ __('flock.timeline.actions.edit') }}</x-v2.link>
 <x-v2.button variant="ghost" size="small" :icon="true"
     hx-delete="{{ route('app.flock.events.destroy', [$profile, $event]) }}"

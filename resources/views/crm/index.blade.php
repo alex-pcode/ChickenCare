@@ -98,7 +98,7 @@
                     hx-target="#crm-tab-content"
                     hx-swap="innerHTML"
                     hx-push-url="true"
-                    hx-on::before-request="document.querySelectorAll('.crm-page__tab').forEach(t => { t.classList.remove('crm-page__tab--active'); t.setAttribute('aria-selected', 'false'); }); this.classList.add('crm-page__tab--active'); this.setAttribute('aria-selected', 'true');"
+                    hx-on::before:request="document.querySelectorAll('.crm-page__tab').forEach(t => { t.classList.remove('crm-page__tab--active'); t.setAttribute('aria-selected', 'false'); }); this.classList.add('crm-page__tab--active'); this.setAttribute('aria-selected', 'true');"
                 >
                     {{ $tab['label'] }}
                 </button>

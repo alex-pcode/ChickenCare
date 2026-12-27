@@ -353,7 +353,7 @@ resources/views/{feature}/
         hx-post="{{ route('app.feature.store') }}"
         hx-target="#feature-entries-body"
         hx-swap="afterbegin"
-        hx-on::after-request="if(event.detail.successful) this.reset()">
+        hx-on::finally:request="if(window.ChickenCare.htmx.responseOf(event).ok) this.reset()">
         {{-- Form fields using <x-forms.*> components --}}
     </x-forms.form-card>
 
@@ -418,7 +418,7 @@ Wraps the `<table>`, `<thead>`, `<tbody>`, and pagination. Used for HTMX page sw
 
 ### Key HTMX conventions
 
-- CSRF is handled globally via `hx-headers` on `<body>` in the app layout — no per-form CSRF needed for HTMX
+- CSRF is handled globally by `resources/js/htmx-csrf.js`, which adds an `X-CSRF-TOKEN` header to every htmx request — no per-form CSRF needed for HTMX
 - Create form uses `hx-swap="afterbegin"` (new row at top of tbody)
 - Delete uses `hx-swap="outerHTML swap:500ms"` (fade-out animation)
 - Edit form uses `hx-include="closest tr"` to collect all inputs in the row

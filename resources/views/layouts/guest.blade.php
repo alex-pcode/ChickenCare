@@ -26,5 +26,12 @@
         </main>
     @endif
     <x-ui.pwa-banner />
+    {{-- history-cache.js forgets the pages saved for Back. Not on the offline page, which a
+         signed-in user sees too. --}}
+    @guest
+        @unless (request()->routeIs('offline'))
+            <span data-signed-out hidden></span>
+        @endunless
+    @endguest
 </body>
 </html>

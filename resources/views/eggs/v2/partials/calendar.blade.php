@@ -139,7 +139,7 @@
         @if ($calendar['month'] && $calendar['empty'] > 1)
             <details class="ev2-fill">
                 <summary>{{ trans_choice('eggs_v2.fill.summary', $calendar['empty'], ['month' => str($calendar['month']->translatedFormat('F'))->ucfirst()]) }}</summary>
-                <form method="POST" action="{{ route('app.eggs.v2.fill') }}" hx-post="{{ route('app.eggs.v2.fill') }}" hx-target="#eggs-v2" hx-swap="outerHTML" hx-disabled-elt="find .dv2-btn">
+                <form method="POST" action="{{ route('app.eggs.v2.fill') }}" hx-post="{{ route('app.eggs.v2.fill') }}" hx-target="#eggs-v2" hx-swap="outerHTML" hx-disable="find .dv2-btn">
                     @csrf
                     <input type="hidden" name="month" value="{{ $calendar['view'] }}">
                     <input type="hidden" name="view" value="{{ $calendar['view'] }}">

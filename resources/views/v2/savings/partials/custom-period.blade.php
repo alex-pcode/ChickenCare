@@ -6,6 +6,7 @@
         hx-target="#savings-financial-summary"
         hx-swap="innerHTML"
         hx-trigger="change"
+        hx-sync="this:queue last"
         hx-push-url="true"
         hx-include="[name='period'],[name='to']" />
     <x-v2.date name="to" :label="__('ui_v2.savings.to')"
@@ -16,6 +17,7 @@
         hx-target="#savings-financial-summary"
         hx-swap="innerHTML"
         hx-trigger="change"
+        hx-sync="this:queue last"
         hx-push-url="true"
         hx-include="[name='period'],[name='from']" />
 </div>

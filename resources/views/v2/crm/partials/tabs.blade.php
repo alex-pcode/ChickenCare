@@ -18,7 +18,7 @@
                 hx-get="{{ route('app.crm.index', ['tab' => $id, 'partial' => 1]) }}"
                 hx-target="#crm-tab-content" hx-swap="innerHTML" hx-push-url="{{ route('app.crm.index', ['tab' => $id]) }}"
                 x-data
-                x-on:htmx:before-request="$el.parentElement.querySelectorAll('.v2-tab').forEach((tab) => tab.removeAttribute('aria-current')); $el.setAttribute('aria-current', 'page')"
+                x-on:htmx:before:request="$el.parentElement.querySelectorAll('.v2-tab').forEach((tab) => tab.removeAttribute('aria-current')); $el.setAttribute('aria-current', 'page')"
             @endif>{{ $label }}</a>
     @endforeach
     <a href="{{ route('app.crm.reports') }}" class="v2-tab" @if ($active === 'reports') aria-current="page" @endif>{{ __('crm.tabs.reports') }}</a>

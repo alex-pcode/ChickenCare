@@ -25,9 +25,9 @@
             hx-swap="afterbegin"
             data-offline-queue="feed"
             :hx-headers='json_encode(["Accept" => "application/json"])'
-            hx-on::before-request="submitting = true; errors = []; success = false"
-            hx-on::after-request="submitting = false; if (window.ChickenCare.htmx.responseOf(event).ok) { success = true; window.ChickenCare.htmx.resetForm(event); setTimeout(() => success = false, 3000); }"
-            hx-on::response-error="errors = window.ChickenCare.htmx.extractErrors(event)"
+            hx-on::before:request="submitting = true; errors = []; success = false"
+            hx-on::finally:request="submitting = false; if (window.ChickenCare.htmx.responseOf(event).ok) { success = true; window.ChickenCare.htmx.resetForm(event); setTimeout(() => success = false, 3000); }"
+            hx-on::response:error="if (window.ChickenCare.htmx.responseOf(event).status !== 422) errors = window.ChickenCare.htmx.extractErrors(event)"
         >
             <x-forms.form-row :cols="2">
                 <x-forms.input name="brand" :label="__('feed.form.fields.brand')" required :placeholder="__('feed.form.placeholders.brand')" />

@@ -42,8 +42,8 @@
             input.placeholder = @js($t('max', ['count' => '#'])).replace('#', count);
         },
     }"
-    x-on:htmx:before-request="if (window.ChickenCare.htmx.requestOf($event).verb !== 'get') $data[which(window.ChickenCare.htmx.requestOf($event).element)] = []"
-    x-on:htmx:before-swap.window="
+    x-on:htmx:before:request="if (window.ChickenCare.htmx.requestOf($event).verb !== 'get') $data[which(window.ChickenCare.htmx.requestOf($event).element)] = []"
+    x-on:htmx:before:swap.window="
         const messages = window.ChickenCare.htmx.holdRejected($event, ({ element }) => $root.contains(element));
         if (messages) $data[which(window.ChickenCare.htmx.requestOf($event).element)] = messages;
     "
@@ -110,7 +110,7 @@
                 hx-post="{{ route('app.batches.events.store', $batch) }}"
                 hx-target="#batch-timeline-events"
                 hx-swap="afterbegin"
-                hx-on::after-request="if (window.ChickenCare.htmx.responseOf(event).ok) this.reset()">
+                hx-on::finally:request="if (window.ChickenCare.htmx.responseOf(event).ok) this.reset()">
                 <x-v2.form-row :cols="4">
                     <x-v2.date id="event_date" name="date" :label="$t('date')" :value="$today" :max="$today" required />
                     <x-v2.select id="event_type" name="type" :label="$t('event_type')" :options="$types" value="other" placeholder="" required />

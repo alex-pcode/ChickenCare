@@ -40,7 +40,7 @@
           hx-post="{{ route('app.eggs.v2.day') }}"
           hx-target="#eggs-v2"
           hx-swap="outerHTML"
-          hx-disabled-elt="find .dv2-btn"
+          hx-disable="find .dv2-btn"
           data-offline-queue="eggs"
           @submit="rememberGoal()"
           x-data="eggLogger(@js($loggerConfig))">

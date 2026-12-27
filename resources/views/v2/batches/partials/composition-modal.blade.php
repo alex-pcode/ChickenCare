@@ -25,8 +25,8 @@
                 return 'mixed';
             },
         }"
-        x-on:htmx:before-request="errors = []"
-        x-on:htmx:before-swap.window="
+        x-on:htmx:before:request="errors = []"
+        x-on:htmx:before:swap.window="
             const messages = window.ChickenCare.htmx.holdRejected($event, ({ element }) => element === $root);
             if (messages) errors = messages;
         ">

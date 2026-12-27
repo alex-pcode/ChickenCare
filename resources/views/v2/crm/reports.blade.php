@@ -10,7 +10,7 @@
         {{-- The current link follows the address, after htmx has saved the page it is leaving --}}
         <nav class="crmr-view" aria-label="{{ __('crm.reports.page_title') }}"
              x-data
-             x-on:htmx:pushed-into-history.window="
+             x-on:htmx:after:history:push.window="
                 const view = new URLSearchParams(location.search).get('view') === 'customer' ? 'customer' : 'overview';
                 $el.querySelectorAll('a').forEach((link) => link.dataset.view === view ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current'));
              ">

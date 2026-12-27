@@ -15,8 +15,8 @@
         const form = $el.closest('form');
         if (!form) return;
         const isHtmx = ['hx-post','hx-get','hx-put','hx-patch','hx-delete'].some(a => form.hasAttribute(a));
-        form.addEventListener('htmx:beforeRequest', () => { submitting = true; success = false; });
-        form.addEventListener('htmx:afterRequest', (e) => {
+        form.addEventListener('htmx:before:request', () => { submitting = true; success = false; });
+        form.addEventListener('htmx:finally:request', (e) => {
             submitting = false;
             if (window.ChickenCare.htmx.responseOf(e).ok) {
                 success = true;

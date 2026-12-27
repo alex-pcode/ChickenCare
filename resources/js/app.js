@@ -11,6 +11,8 @@ import {
     formErrors,
     holdRejected,
     isNetworkFailure,
+    keepSwapDelay,
+    createSubmitGuard,
     onHtmx,
     requestHeaders,
     requestOf,
@@ -24,7 +26,7 @@ import './dashboard-v2.js';
 import './eggs-v2.js';
 import './v2-charts.js';
 import './v2-refresh.js';
-import './v2-history.js';
+import './history-cache.js';
 
 window.htmx = htmx;
 applyHtmxConfig(htmx);
@@ -751,8 +753,13 @@ if ('requestIdleCallback' in window && document.querySelector('.app-layout')) {
 
 // Handle 422 validation errors in HTMX
 onHtmx('beforeSwap', function(evt) {
-    if (responseOf(evt).status === 422) {
+    const { status } = responseOf(evt);
+
+    if (status === 422) {
         forceSwap(evt);
+    } else if (status >= 400) {
+        // Not only the content (see NOT_SWAPPED): cancelling also keeps the address and out-of-band parts
+        cancelSwap(evt);
     }
 
     // Destroy Chart.js instances inside content about to be removed, so their
@@ -765,9 +772,19 @@ onHtmx('beforeSwap', function(evt) {
     }
 });
 
-onHtmx('configRequest', (evt) => attachCsrfToken(evt));
+const submitGuard = createSubmitGuard();
+
+onHtmx('afterRequest', submitGuard.finished);
+
+onHtmx('configRequest', (evt) => {
+    if (submitGuard.drop(evt)) return;
+
+    attachCsrfToken(evt);
+    keepSwapDelay(evt);
+});
 
 onHtmx('beforeRequest', function(evt) {
+    submitGuard.started(evt);
     window.ChickenCare.skeletons.show(evt);
 });
 
@@ -788,6 +805,8 @@ onHtmx('responseError', function(evt) {
 
 onHtmx('afterSwap', function(evt) {
     window.ChickenCare.skeletons.hideFromEvent(evt);
+    // A page fetched again for Back carries the first-paint placeholder
+    document.getElementById('fp-skeleton')?.remove();
 });
 
 onHtmx('sendError', function() {
@@ -971,6 +990,10 @@ window.flockModal = function flockModal() {
         close() {
             document.body.style.overflow = '';
             document.getElementById('modal-container').innerHTML = '';
+        },
+        // A save swaps the dialog away before its modal:close event arrives
+        destroy() {
+            document.body.style.overflow = '';
         },
     };
 };

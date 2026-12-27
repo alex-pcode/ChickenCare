@@ -12,6 +12,7 @@
         <select id="crm-customer-select" name="customer_id" class="form-select"
                 hx-get="{{ route('app.crm.reports') }}"
                 hx-trigger="change"
+                hx-sync="this:queue last"
                 hx-target="#crm-reports-content"
                 hx-swap="innerHTML"
                 hx-headers='{"HX-Target": "crm-reports-content"}'

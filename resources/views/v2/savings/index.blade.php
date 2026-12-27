@@ -9,8 +9,8 @@
 --}}
 <div class="sv2"
     x-data="{ priceErrors: [], periodErrors: [] }"
-    x-on:htmx:before-request="priceErrors = []; periodErrors = []"
-    x-on:htmx:before-swap.window="
+    x-on:htmx:before:request="priceErrors = []; periodErrors = []"
+    x-on:htmx:before:swap.window="
         const list = window.ChickenCare.htmx.holdRejected($event, ({ element }) => $root.contains(element));
         if (list) {
             if (window.ChickenCare.htmx.requestOf($event).element.closest('#savings-price-form')) { priceErrors = list; } else { periodErrors = list; }

@@ -6,12 +6,12 @@
 {{-- Parts marked data-refresh are fetched again after a save or delete (resources/js/v2-refresh.js) --}}
 <div class="xv2"
     x-data="{ success: false, errors: [], rowErrors: [], submitting: false }"
-    x-on:htmx:response-error="
+    x-on:htmx:response:error="
         if (window.ChickenCare.htmx.responseOf($event).status === 422 && $event.target.closest('#expense-records')) {
             rowErrors = window.ChickenCare.htmx.extractErrors($event);
         }
     "
-    x-on:htmx:before-request="if ($event.target.closest('#expense-records')) { rowErrors = []; }">
+    x-on:htmx:before:request="if ($event.target.closest('#expense-records')) { rowErrors = []; }">
     @include('expenses.partials.hero')
 
     <div class="xv2-entry">

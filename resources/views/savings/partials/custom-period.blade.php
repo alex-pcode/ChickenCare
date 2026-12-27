@@ -8,6 +8,7 @@
         hx-target="#savings-financial-summary"
         hx-swap="innerHTML"
         hx-trigger="change"
+        hx-sync="this:queue last"
         hx-push-url="true"
         hx-include="[name='period'],[name='to']"
     />
@@ -21,6 +22,7 @@
         hx-target="#savings-financial-summary"
         hx-swap="innerHTML"
         hx-trigger="change"
+        hx-sync="this:queue last"
         hx-push-url="true"
         hx-include="[name='period'],[name='from']"
     />

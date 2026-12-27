@@ -125,8 +125,19 @@ async function refresh(synced = false) {
     return true;
 }
 
+// Which part a request changes, noted while its target is still on the page
+const changedBy = new WeakMap();
+
+onHtmx('beforeRequest', (event) => {
+    const { element, target } = requestOf(event);
+
+    if (element) {
+        changedBy.set(element, target?.closest?.(REGIONS) ?? null);
+    }
+});
+
 onHtmx('afterRequest', async (event) => {
-    const { element, target, verb, boosted } = requestOf(event);
+    const { element, verb, boosted } = requestOf(event);
 
     if (!responseOf(event).ok || !verb || boosted || verb === 'get' || regions().length === 0) {
         return;
@@ -134,7 +145,7 @@ onHtmx('afterRequest', async (event) => {
 
     // A dialog closes itself and drops focus on the body: put it back near what changed
     const fromDialog = element?.closest?.('[role="dialog"]');
-    const changed = fromDialog ? target?.closest?.(REGIONS) : null;
+    const changed = fromDialog ? changedBy.get(element) : null;
 
     if ((await refresh()) && changed && document.activeElement === document.body) {
         changed.tabIndex = -1;

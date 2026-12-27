@@ -14,7 +14,6 @@
             'hx-swap' => 'outerHTML',
             'hx-push-url' => 'true',
             'hx-boost' => 'false',
-            'hx-disabled-elt' => 'unset', // the day arrows sit inside the save form
         ]);
     };
 

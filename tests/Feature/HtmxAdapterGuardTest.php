@@ -25,4 +25,25 @@ class HtmxAdapterGuardTest extends TestCase
 
         $this->assertSame([], $offenders, 'Use the readers on window.ChickenCare.htmx instead.');
     }
+
+    /**
+     * htmx 4 writes HX-Target from the source element before it applies the target option, so without
+     * a source the server is told "body" and answers a tab with the whole page.
+     */
+    public function test_every_htmx_ajax_call_names_its_source(): void
+    {
+        $offenders = [];
+
+        foreach (File::allFiles(resource_path('views')) as $file) {
+            preg_match_all('/htmx\.ajax\(.*?\}\)/s', $file->getContents(), $calls);
+
+            foreach ($calls[0] as $call) {
+                if (! str_contains($call, 'source:')) {
+                    $offenders[] = $file->getRelativePathname();
+                }
+            }
+        }
+
+        $this->assertSame([], $offenders);
+    }
 }

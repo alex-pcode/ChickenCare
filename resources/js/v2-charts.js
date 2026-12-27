@@ -199,6 +199,5 @@ const drawSwapped = (event) => drawDeclared(event.target);
 
 onHtmx('load', drawSwapped);
 document.addEventListener('v2:refreshed', drawSwapped);
-onHtmx('historyRestore', () => drawDeclared(document.body));
 
 window.v2Chart = { colors, theme, create };

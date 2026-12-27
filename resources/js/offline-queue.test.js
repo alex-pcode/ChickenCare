@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
     OFFLINE_QUEUE_SYNC_TAG,
     createMemoryQueueStore,
+    createOfflineQueueManager,
     createQueueProcessor,
     resolveQueueTranslations,
 } from './offline-queue.js';
@@ -233,4 +234,53 @@ test('queue processor stops after a server error instead of trying again at once
 
     assert.equal(fetchCount, 1);
     assert.equal((await store.listQueued()).length, 1);
+});
+
+// A swap error or a timeout comes as htmx:error too, and the server may already have that save
+test('only a send that failed on the network is queued, not the other kinds of htmx:error', (t) => {
+    let opened = 0;
+    class Form {
+        dataset = { offlineQueue: 'eggs' };
+        hasAttribute = (name) => name === 'hx-post';
+        getAttribute = () => '/app/eggs';
+        querySelectorAll = () => [];
+        reset() {}
+    }
+    const form = new Form();
+    const globals = {
+        Element: Form,
+        HTMLFormElement: Form,
+        FormData: class { entries = () => [['_token', 'x']]; },
+        indexedDB: { open: () => { opened++; return {}; } },
+    };
+    const previous = Object.fromEntries(Object.keys(globals).map((name) => [name, globalThis[name]]));
+    Object.assign(globalThis, globals);
+    t.after(() => Object.assign(globalThis, previous));
+
+    const documentObject = Object.assign(new EventTarget(), { documentElement: { lang: 'en' }, querySelector: () => null });
+    createOfflineQueueManager({
+        documentObject,
+        windowObject: Object.assign(new EventTarget(), { location: new URL('http://localhost/app/eggs') }),
+        navigatorObject: { onLine: false },
+        fetchImpl: async () => new Response(),
+    }).initialize();
+
+    const fire = (type, detail) => {
+        const event = new Event(type);
+        Object.defineProperty(event, 'detail', { value: detail });
+        documentObject.dispatchEvent(event);
+    };
+    const ctx = (extra = {}, reason = undefined) => ({ sourceElement: form, request: { method: 'POST', signal: { reason } }, ...extra });
+    const failed = new TypeError('Failed to fetch');
+
+    fire('htmx:before:request', { ctx: ctx() });
+    // Swap error, timeout, script error, error before the request left
+    fire('htmx:error', { ctx: ctx({ response: { status: 200, headers: new Headers() } }), error: failed });
+    fire('htmx:error', { ctx: ctx({}, 'timeout'), error: 'timeout' });
+    fire('htmx:error', { error: new Error('hx-on') });
+    fire('htmx:error', { ctx: ctx(), error: new SyntaxError('bad selector') });
+    assert.equal(opened, 0);
+
+    fire('htmx:error', { ctx: ctx(), error: failed });
+    assert.equal(opened, 1);
 });

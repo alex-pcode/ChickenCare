@@ -16,7 +16,7 @@
                     hx-target="#crm-reports-content"
                     hx-swap="innerHTML"
                     hx-push-url="true"
-                    hx-on::before-request="document.querySelectorAll('.crm-reports__pill').forEach(p => p.classList.remove('crm-reports__pill--active')); this.classList.add('crm-reports__pill--active');">
+                    hx-on::before:request="document.querySelectorAll('.crm-reports__pill').forEach(p => p.classList.remove('crm-reports__pill--active')); this.classList.add('crm-reports__pill--active');">
                 {{ __('crm.reports.overview') }}
             </button>
             <button class="crm-reports__pill {{ ($reportView ?? 'overview') === 'customer' ? 'crm-reports__pill--active' : '' }}"
@@ -24,7 +24,7 @@
                     hx-target="#crm-reports-content"
                     hx-swap="innerHTML"
                     hx-push-url="true"
-                    hx-on::before-request="document.querySelectorAll('.crm-reports__pill').forEach(p => p.classList.remove('crm-reports__pill--active')); this.classList.add('crm-reports__pill--active');">
+                    hx-on::before:request="document.querySelectorAll('.crm-reports__pill').forEach(p => p.classList.remove('crm-reports__pill--active')); this.classList.add('crm-reports__pill--active');">
                 {{ __('crm.reports.per_customer') }}
             </button>
         </div>

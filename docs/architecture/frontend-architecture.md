@@ -217,7 +217,7 @@ Route::middleware(['auth'])->prefix('app')->name('app.')->group(function () {
     <title>{{ config('app.name') }} — @yield('title', 'Dashboard')</title>
     @vite(['resources/scss/app.scss', 'resources/js/app.js'])
 </head>
-<body hx-boost="true" hx-headers='{"X-CSRF-TOKEN": "{{ csrf_token() }}"}'>
+<body hx-boost:inherited="true">
     <div class="app-layout">
         <x-layout.sidebar />
         <main class="app-layout__main">
@@ -233,43 +233,53 @@ Route::middleware(['auth'])->prefix('app')->name('app.')->group(function () {
 </html>
 ```
 
-**`hx-boost="true"` on `<body>`** — all `<a href>` and `<form>` submissions within the layout are intercepted by HTMX and issued as AJAX `GET`/`POST` requests. HTMX then swaps the `<body>` content in place, so CSS, JS, fonts, and Alpine state are not re-parsed on navigation. Server-side routing and controllers are unchanged — the server still returns full HTML pages; `hx-boost` is transparent to PHP. Exempt individual links/forms with `hx-boost="false"` if they must full-reload (e.g. third-party redirects, file downloads).
+**`hx-boost:inherited="true"` on `<body>`** (htmx 4 hands an attribute down only when it says so; this is the only one that does) — all `<a href>` and `<form>` submissions within the layout are intercepted by HTMX and issued as AJAX `GET`/`POST` requests. HTMX then swaps the `<body>` content in place, so CSS, JS, fonts, and Alpine state are not re-parsed on navigation. Server-side routing and controllers are unchanged — the server still returns full HTML pages; `hx-boost` is transparent to PHP. Exempt individual links/forms with `hx-boost="false"` if they must full-reload (e.g. third-party redirects, file downloads).
 
 ## JavaScript Entry Point
+
+The app runs on **htmx 4** (`htmx.org` 4.x with its `hx-history-cache` extension, no htmx 2 compatibility layer). Scripts and views never name htmx events or read their details directly: they go through `resources/js/htmx-adapter.js` (on `window.ChickenCare.htmx` for views). Inline bindings use htmx 4's names (`hx-on::before:request`, `x-on:htmx:finally:request`).
 
 ```javascript
 // resources/js/app.js
 import htmx from 'htmx.org';
 import Alpine from 'alpinejs';
-import Chart from 'chart.js/auto';
+import { applyHtmxConfig, cancelSwap, forceSwap, onHtmx, responseOf } from './htmx-adapter.js';
 
 window.htmx = htmx;
+applyHtmxConfig(htmx);   // view transitions, no timeout, error answers not swapped
 window.Alpine = Alpine;
-window.Chart = Chart;
 
-// Handle 422 validation errors in HTMX
-document.body.addEventListener('htmx:beforeSwap', function(evt) {
-    if (evt.detail.xhr.status === 422) {
-        evt.detail.shouldSwap = true;
-        evt.detail.isError = false;
-    }
-});
+onHtmx('beforeSwap', (evt) => {
+    const { status } = responseOf(evt);
 
-// Close modal after successful form submission
-document.body.addEventListener('htmx:afterSwap', function(evt) {
-    if (evt.detail.xhr.getResponseHeader('HX-Trigger') === 'closeModal') {
-        document.getElementById('modal-container').innerHTML = '';
+    if (status === 422) {
+        forceSwap(evt);      // validation messages go into the page and count as handled
+    } else if (status >= 400) {
+        cancelSwap(evt);     // nothing from an error page is shown or pushed to history
     }
 });
 
 // Handle session expiry
-document.body.addEventListener('htmx:responseError', function(evt) {
-    if (evt.detail.xhr.status === 419) {
+onHtmx('responseError', (evt) => {
+    if (responseOf(evt).status === 419) {
         window.location.href = '/login';
     }
 });
 
 Alpine.start();
 ```
+
+Where htmx 4 differs from htmx 2, and how the app keeps the old behaviour:
+
+| htmx 4 | What the app does |
+|---|---|
+| `htmx:after:request` comes before the swap and not at all on a failed send | "after request" handlers use `htmx:finally:request` |
+| A request that arrives while the element's last one is running: the first one waiting is kept, later ones dropped | Fields that ask again as they change carry `hx-sync="this:queue last"` |
+| A view transition skips a `swap:` delay | `keepSwapDelay()` turns the transition off for those requests |
+| Back asks the server for the page again (no saved copies) | `history-cache.js` loads the official `hx-history-cache` extension, which keeps the last 10 pages. When there is no copy, controllers answer `HX-History-Restore-Request` with a full page |
+| A second submit is queued with the values the form had then | `createSubmitGuard()` drops it while the first is being saved |
+| Error answers are swapped by default | See `error-handling-strategy.md` |
+| Requests time out after 60 s | `defaultTimeout = 0` |
+| `hx-delete` does not send the surrounding form's fields | Add `hx-include="closest form"` if the server needs them (guard test) |
 
 ---

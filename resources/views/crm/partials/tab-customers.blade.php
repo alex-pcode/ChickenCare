@@ -144,6 +144,7 @@ function customerForm() {
                 this.closeForm();
                 // Refresh customers tab
                 htmx.ajax('GET', '{{ route("app.crm.index", ["tab" => "customers"]) }}', {
+                    source: '#crm-tab-content',
                     target: '#crm-tab-content',
                     swap: 'innerHTML',
                 });

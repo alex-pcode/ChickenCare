@@ -4,7 +4,7 @@
         class="btn btn--sm btn--secondary"
         hx-get="{{ route('app.flock.events.edit', [$profile, $event]) }}"
         hx-target="#event-form-container"
-        hx-swap="innerHTML scroll:#event-form-container:top"
+        hx-swap="innerHTML scroll:top scrollTarget:#event-form-container"
         aria-label="{{ __('flock.timeline.actions.edit_aria_label', ['description' => $event->description]) }}"
     >
         {{ __('flock.timeline.actions.edit') }}

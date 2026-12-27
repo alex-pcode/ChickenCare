@@ -1079,8 +1079,8 @@ class EggEntryControllerTest extends TestCase
         $response->assertSee('x-data="{ submitting: false, success: false }"', false);
         $response->assertSee(':disabled="submitting || success"', false);
         $response->assertSee('submitting = true; success = false', false);
-        $response->assertSee('form.addEventListener(\'htmx:beforeRequest\'', false);
-        $response->assertSee('form.addEventListener(\'htmx:afterRequest\'', false);
+        $response->assertSee('form.addEventListener(\'htmx:before:request\'', false);
+        $response->assertSee('form.addEventListener(\'htmx:finally:request\'', false);
         $response->assertSee('setTimeout(() => { success = false; }, 2500);', false);
         $response->assertSee('$el.reset(); detailed = false', false);
     }

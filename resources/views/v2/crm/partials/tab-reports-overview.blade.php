@@ -31,9 +31,10 @@
     <x-v2.panel class="crmr-panel" :title="__('crm.reports.revenue_overview')">
         <x-slot:action>
             <select id="crm-period" class="v2-input v2-input--select crmr-period" aria-label="{{ __('crm.reports.revenue_overview') }}"
+                    hx-target="#crm-reports-content" hx-swap="innerHTML" hx-sync="this:queue last"
                     x-on:change="
                         custom = $el.value === 'custom';
-                        if (! custom) htmx.ajax('GET', '{{ route('app.crm.reports', ['view' => 'overview']) }}&period=' + $el.value, { target: '#crm-reports-content', swap: 'innerHTML' });
+                        if (! custom) htmx.ajax('GET', '{{ route('app.crm.reports', ['view' => 'overview']) }}&period=' + $el.value, { source: $el, target: '#crm-reports-content', swap: 'innerHTML' });
                     ">
                 @foreach (['all', 'month', 'year', 'custom'] as $option)
                     <option value="{{ $option }}" @selected($period === $option)>{{ __('savings.periods.'.$option) }}</option>
@@ -43,7 +44,7 @@
                 @foreach (['from' => [__('crm.reports.period_start'), $from], 'to' => [__('crm.reports.period_end'), $to]] as $field => [$label, $date])
                     <label>{{ $label }}
                         <input type="date" id="crm-{{ $field }}" class="v2-input" value="{{ $date }}"
-                               hx-get="{{ route('app.crm.reports') }}" hx-trigger="change"
+                               hx-get="{{ route('app.crm.reports') }}" hx-trigger="change" hx-sync="this:queue last"
                                hx-target="#crm-reports-content" hx-swap="innerHTML"
                                hx-vals='js:{view:"overview",period:"custom",from:document.getElementById("crm-from").value,to:document.getElementById("crm-to").value}'>
                     </label>

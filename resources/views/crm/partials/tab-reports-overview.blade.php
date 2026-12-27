@@ -17,10 +17,13 @@
         <h3 class="crm-reports__section-title">{{ __('crm.reports.revenue_overview') }}</h3>
         <select class="form-select crm-reports__period-select"
                 x-model="period"
-                @change="
+                hx-target="#crm-reports-content"
+                hx-swap="innerHTML" hx-sync="this:queue last"
+                hx-headers='{"HX-Target": "crm-reports-content"}'
+                x-on:change="
                     showCustom = (period === 'custom');
                     if (period !== 'custom') {
-                        htmx.ajax('GET', '{{ route('app.crm.reports') }}?view=overview&period=' + period, {target: '#crm-reports-content', swap: 'innerHTML'});
+                        htmx.ajax('GET', '{{ route('app.crm.reports') }}?view=overview&period=' + period, {source: $el, target: '#crm-reports-content', swap: 'innerHTML'});
                     }
                 ">
             <option value="all">{{ __('savings.periods.all') }}</option>
@@ -38,6 +41,7 @@
                 <input type="date" id="crm-from" class="form-input" value="{{ $from ?? '' }}"
                        hx-get="{{ route('app.crm.reports') }}"
                        hx-trigger="change"
+                       hx-sync="this:queue last"
                        hx-target="#crm-reports-content"
                        hx-swap="innerHTML"
                        hx-headers='{"HX-Target": "crm-reports-content"}'
@@ -48,6 +52,7 @@
                 <input type="date" id="crm-to" class="form-input" value="{{ $to ?? '' }}"
                        hx-get="{{ route('app.crm.reports') }}"
                        hx-trigger="change"
+                       hx-sync="this:queue last"
                        hx-target="#crm-reports-content"
                        hx-swap="innerHTML"
                        hx-headers='{"HX-Target": "crm-reports-content"}'

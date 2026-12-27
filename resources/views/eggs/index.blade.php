@@ -103,8 +103,8 @@
           hx-swap="afterbegin"
           data-offline-queue="eggs"
           x-data="{ detailed: false, submitting: false, success: false }"
-          x-on:htmx:before-request="submitting = true; success = false; $el.querySelector('#egg-form-errors')?.replaceChildren()"
-          x-on:htmx:after-request="if (window.ChickenCare.htmx.responseOf($event).ok) { let c = $el.querySelector('[name=count]').value; submitting = false; success = true; setTimeout(() => success = false, 3000); logEggs(c); $el.reset(); detailed = false; }" @endif
+          x-on:htmx:before:request="submitting = true; success = false; $el.querySelector('#egg-form-errors')?.replaceChildren()"
+          x-on:htmx:finally:request="if (window.ChickenCare.htmx.responseOf($event).ok) { let c = $el.querySelector('[name=count]').value; submitting = false; success = true; setTimeout(() => success = false, 3000); logEggs(c); $el.reset(); detailed = false; }" @endif
           class="egg-counter__form">
         @if (! $skel) @csrf @endif
 
@@ -188,7 +188,7 @@
 
     {{-- The table (and #egg-entries-body) is always rendered so the logging form
          has a resolvable hx-target. Without it, htmx aborts the first submit with
-         htmx:targetError and the server-side "first entry" redirect never runs. --}}
+         htmx:error and the server-side "first entry" redirect never runs. --}}
     @unless ($isEmpty)
         <h2 class="egg-counter__table-header-title">
             @if ($skel) <x-ui.skel block="title" /> @else {{ __('eggs.table.header') }} @endif

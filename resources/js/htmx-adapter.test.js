@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
+    createSubmitGuard,
     HTMX_EVENTS,
+    NOT_SWAPPED,
     applyHtmxConfig,
     cancelSwap,
     extractErrors,
@@ -10,6 +12,7 @@ import {
     formErrors,
     holdRejected,
     isNetworkFailure,
+    keepSwapDelay,
     onHtmx,
     requestHeaders,
     requestOf,
@@ -37,7 +40,7 @@ const xhr = (status, body = '', headers = {}) => ({
 
 const response = (status, headers = {}) => ({ status, headers: new Headers(headers) });
 
-test('every logical event maps to an htmx 2 name, and onHtmx listens for it', () => {
+test('every logical event maps to an htmx 4 name, and onHtmx listens for it', () => {
     const target = new EventTarget();
 
     for (const [logical, name] of Object.entries(HTMX_EVENTS)) {
@@ -149,6 +152,10 @@ test('cancelSwap prevents the default on htmx 4, and forceSwap leaves it alone',
     const forced = htmx4({ response: response(422) }, 'htmx:before:swap');
     forceSwap(forced);
     assert.equal(forced.defaultPrevented, false);
+    // The verdict afterRequest reads, which comes after the swap: as on htmx 2
+    assert.equal(responseOf(forced).ok, true);
+    cancelSwap(forced);
+    assert.equal(responseOf(forced).ok, false);
 
     const cancelled = htmx4({ response: response(422) }, 'htmx:before:swap');
     cancelSwap(cancelled);
@@ -171,12 +178,19 @@ test('isNetworkFailure tells a failed send from a timeout and a swap error on ht
 });
 
 test('isNetworkFailure tells them apart on htmx 4', () => {
-    const error = (ctx) => isNetworkFailure(htmx4(ctx, 'htmx:error'));
+    const error = (ctx, thrown = new TypeError('Failed to fetch')) => {
+        const event = new Event('htmx:error');
+        Object.defineProperty(event, 'detail', { value: { ctx, error: thrown } });
+
+        return isNetworkFailure(event);
+    };
     const signal = (reason) => ({ signal: { reason } });
 
     assert.equal(error({ request: signal(undefined) }), true);
     assert.equal(error({ request: signal('timeout') }), false);
     assert.equal(error({ request: signal(undefined), response: response(200) }), false);
+    // fetch() fails with a TypeError; anything else was thrown before the request left
+    assert.equal(error({ request: signal(undefined) }, new SyntaxError('bad selector')), false);
     // Script and trigger errors carry no ctx
     assert.equal(isNetworkFailure({ type: 'htmx:error', detail: { error: new Error('x') } }), false);
 });
@@ -243,11 +257,39 @@ test('resetForm resets the form that made the request, else the one the event is
     assert.equal(resets, 3);
 });
 
-test('applyHtmxConfig turns view transitions on under both names', () => {
+test('applyHtmxConfig keeps htmx 4 to what htmx 2 did', () => {
     const htmx = { config: {} };
     applyHtmxConfig(htmx);
 
-    assert.deepEqual(htmx.config, { globalViewTransitions: true, transitions: true });
+    assert.deepEqual(htmx.config, { transitions: true, defaultTimeout: 0, noSwap: NOT_SWAPPED });
+});
+
+test('every error answer but 422 stays out of the page', () => {
+    // How htmx 4 matches: the status, then "40x", then "4xx"
+    const kept = (status) => [`${status}`, `${`${status}`.slice(0, 2)}x`, `${`${status}`[0]}xx`]
+        .some((pattern) => NOT_SWAPPED.map(String).includes(pattern));
+
+    for (let status = 400; status < 600; status++) {
+        assert.equal(kept(status), status !== 422, `${status}`);
+    }
+
+    assert.equal(kept(200), false);
+    assert.equal(kept(204), true);
+});
+
+test('keepSwapDelay turns the view transition off for a delayed swap only', () => {
+    const transitionAfter = (swap) => {
+        const ctx = { swap, transition: true };
+        const event = htmx4(ctx, 'htmx:config:request');
+        keepSwapDelay(event);
+
+        return ctx.transition;
+    };
+
+    assert.equal(transitionAfter('outerHTML swap:500ms'), false);
+    assert.equal(transitionAfter('outerHTML'), true);
+    assert.equal(transitionAfter('innerHTML scroll:top'), true);
+    assert.equal(transitionAfter(undefined), true);
 });
 
 // The matching guard for the views is tests/Feature/HtmxAdapterGuardTest.php
@@ -258,4 +300,39 @@ test('no script outside the adapter names an htmx event or reads its details', (
         .filter((file) => forbidden.test(readFileSync(new URL(file.replaceAll('\\', '/'), import.meta.url), 'utf8')));
 
     assert.deepEqual(offenders, []);
+});
+
+test('a view transition counts as done once the page has changed, not when the fade ends', async () => {
+    const updated = Promise.resolve('updated');
+    const faded = new Promise(() => {});
+    const documentObject = { startViewTransition: () => ({ ready: updated, updateCallbackDone: updated, finished: faded }) };
+    applyHtmxConfig({ config: {} }, documentObject);
+
+    assert.equal(await documentObject.startViewTransition(() => {}).finished, 'updated');
+});
+
+test('a form cannot be submitted again while it is being saved', () => {
+    const guard = createSubmitGuard();
+    const form = { tagName: 'FORM' };
+    const event = (element, method) => ({
+        prevented: false,
+        preventDefault() { this.prevented = true; },
+        detail: { ctx: { sourceElement: element, request: { method } } },
+    });
+
+    assert.equal(guard.drop(event(form, 'POST')), false);
+    guard.started(event(form, 'POST'));
+
+    const second = event(form, 'POST');
+    assert.equal(guard.drop(second), true);
+    assert.equal(second.prevented, true);
+
+    guard.finished(event(form, 'POST'));
+    assert.equal(guard.drop(event(form, 'POST')), false);
+
+    // Reads and bare buttons are left to htmx
+    for (const [element, method] of [[form, 'GET'], [{ tagName: 'BUTTON' }, 'PATCH']]) {
+        guard.started(event(element, method));
+        assert.equal(guard.drop(event(element, method)), false);
+    }
 });

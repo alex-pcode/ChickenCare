@@ -970,7 +970,7 @@ export function createOfflineQueueManager(options = {}) {
             return;
         }
 
-        if (!navigatorObject.onLine || isNetworkFailure(event)) {
+        if (isNetworkFailure(event)) {
             void queueForm(form);
         }
     };

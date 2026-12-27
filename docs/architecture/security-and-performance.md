@@ -3,7 +3,7 @@
 ## Security
 
 - **XSS:** Blade `{{ }}` auto-escapes all output
-- **CSRF:** Token in every form (`@csrf`) and HTMX request (`hx-headers`)
+- **CSRF:** Token in every form (`@csrf`) and in an `X-CSRF-TOKEN` header on every htmx request (`resources/js/htmx-csrf.js`, on `htmx:config:request`)
 - **SQL Injection:** Eloquent parameterized queries
 - **Mass Assignment:** `$fillable` whitelist on every model
 - **Authentication:** Laravel Breeze (bcrypt, session cookies, login throttling)
@@ -49,12 +49,18 @@
 
 ### Navigation (HTMX)
 
-- **`hx-boost="true"`** on `<body>` in `layouts/app.blade.php` — sidebar/navbar links and forms AJAX-swap the body instead of full-reloading. Eliminates re-parse of CSS/JS/fonts and Alpine re-init on every nav. See `frontend-architecture.md` for details.
+- **`hx-boost:inherited="true"`** on `<body>` in `layouts/app.blade.php` — sidebar/navbar links and forms AJAX-swap the body instead of full-reloading. Eliminates re-parse of CSS/JS/fonts and Alpine re-init on every nav. See `frontend-architecture.md` for details.
 - **No `hx-boost` on** logout and external links if they must full-reload (opt out with `hx-boost="false"`).
+
+#### Back and forward
+
+htmx 4 keeps no page copies of its own. The official `hx-history-cache` extension (`resources/js/history-cache.js`) keeps the last 10 pages in `sessionStorage`, so Back and forward are instant and work offline. The copies hold what was on the page, so they are thrown away on a signed-out page (`data-signed-out`) and when another user signs in (`data-user`).
+
+Without a copy, the page is requested again with `HX-Request` and `HX-History-Restore-Request` but without `HX-Boosted`: the answer is `private, no-store` and must be a full page. Offline, the service worker answers from its saved pages.
 
 #### View transitions
 
-`htmx.config.globalViewTransitions = true` (`resources/js/app.js`) wraps each boosted swap in the browser's View Transitions API. Because `hx-boost` swaps the whole `<body>`, the default `root` transition would crossfade the *entire* page — including the persistent chrome (`.sidebar`, `.navbar`, `.mobile-dock`), making them flicker on every navigation.
+`htmx.config.transitions = true` (`applyHtmxConfig()` in `resources/js/htmx-adapter.js`) wraps each boosted swap in the browser's View Transitions API. Because `hx-boost` swaps the whole `<body>`, the default `root` transition would crossfade the *entire* page — including the persistent chrome (`.sidebar`, `.navbar`, `.mobile-dock`), making them flicker on every navigation.
 
 `resources/scss/_layout.scss` lifts the chrome into its own named snapshots (`view-transition-name: app-sidebar | app-navbar | app-dock`) and disables their old/new animations, so the chrome holds steady (active-link state flips instantly, no fade) while only the content area crossfades under `root` — tuned to a 200ms eased fade with no size-morph slide. The whole block is gated behind `@media (prefers-reduced-motion: no-preference)`.
 
@@ -86,7 +92,7 @@ Visual components accept a `loading` prop and, when `true`, render the same wrap
 
 #### 3. Runtime skeleton on hx-boost navigations
 
-Wired through HTMX events in `resources/js/app.js` (`window.ChickenCare.skeletons`). On `htmx:beforeRequest`:
+Wired through HTMX events in `resources/js/app.js` (`window.ChickenCare.skeletons`). On `htmx:before:request`:
 
 1. If the destination path is in `SKELETON_ROUTES` (`/app`, `/app/eggs`, `/app/account`), look up the matching skeleton URL and check `sessionStorage` for cached HTML.
 2. If cached, mount it into the target's `.skeleton-loader-host` overlay immediately.

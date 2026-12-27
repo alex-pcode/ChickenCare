@@ -4,21 +4,31 @@
 // The readers take an htmx 2 event (detail.xhr, detail.requestConfig, ...) or an htmx 4 one
 // (everything under detail.ctx). Views reach them on window.ChickenCare.htmx.
 
-// Logical name -> the event htmx 2.0.8 fires
+// Logical name -> the event htmx 4 fires
 export const HTMX_EVENTS = {
-    beforeRequest: 'htmx:beforeRequest',
-    afterRequest: 'htmx:afterRequest',
-    beforeSwap: 'htmx:beforeSwap',
-    afterSwap: 'htmx:afterSwap',
-    afterSettle: 'htmx:afterSettle',
-    configRequest: 'htmx:configRequest',
-    responseError: 'htmx:responseError',
-    sendError: 'htmx:sendError',
-    load: 'htmx:load',
-    pushedIntoHistory: 'htmx:pushedIntoHistory',
-    historyRestore: 'htmx:historyRestore',
-    beforeHistorySave: 'htmx:beforeHistorySave',
+    beforeRequest: 'htmx:before:request',
+    // Not htmx:after:request: that one comes before the swap, and not at all when the send fails.
+    // htmx 2's afterRequest came for every outcome.
+    afterRequest: 'htmx:finally:request',
+    beforeSwap: 'htmx:before:swap',
+    afterSwap: 'htmx:after:swap',
+    // htmx:after:settle no longer says which request it belongs to
+    afterSettle: 'htmx:after:swap',
+    configRequest: 'htmx:config:request',
+    responseError: 'htmx:response:error',
+    // htmx 4 puts timeouts and swap and script errors here too: see isNetworkFailure()
+    sendError: 'htmx:error',
+    load: 'htmx:after:process',
+    pushedIntoHistory: 'htmx:after:history:push',
+    // From the hx-history-cache extension, see history-cache.js
+    beforeHistorySave: 'htmx:history:cache:before:save',
+    historyCacheHit: 'htmx:history:cache:hit',
+    beforeHistoryRestore: 'htmx:history:cache:before:restore',
+    afterHistoryRestore: 'htmx:history:cache:after:restore',
 };
+
+// htmx 2's answers, which htmx 4 would swap in by default. Everything from 400 up except 422.
+export const NOT_SWAPPED = [204, 304, '40x', '41x', 420, 421, 423, 424, 425, 426, 427, 428, 429, '43x', '44x', '45x', '46x', '47x', '48x', '49x', '5xx'];
 
 export function onHtmx(logicalName, handler, target = document) {
     if (!Object.hasOwn(HTMX_EVENTS, logicalName)) {
@@ -76,7 +86,8 @@ export function responseOf(evt) {
 
         return {
             status,
-            ok: status !== null && status >= 200 && status < 400,
+            // As on htmx 2, a 422 that was forced to swap counts as successful (see forceSwap)
+            ok: status !== null && ((status >= 200 && status < 400) || ctx.forcedSwap === true),
             text: ctx.text ?? '',
             header: (name) => ctx.response?.headers.get(name) ?? null,
         };
@@ -98,10 +109,11 @@ export function requestHeaders(evt) {
     return (detail.ctx ? detail.ctx.request?.headers : detail.headers ?? detail.requestConfig?.headers) ?? null;
 }
 
-// Swap an error response into the page and don't report it as a failure.
-// htmx 4 swaps error responses anyway, so there is nothing to do there.
+// Swap an error response into the page and report it as successful.
+// htmx 4 swaps a 422 by itself, so there it is only the verdict.
 export function forceSwap(evt) {
     if (evt.detail.ctx) {
+        evt.detail.ctx.forcedSwap = true;
         return;
     }
 
@@ -111,6 +123,7 @@ export function forceSwap(evt) {
 
 export function cancelSwap(evt) {
     if (evt.detail.ctx) {
+        evt.detail.ctx.forcedSwap = false;
         evt.preventDefault();
         return;
     }
@@ -126,7 +139,8 @@ export function isNetworkFailure(evt) {
     const { ctx } = detail;
 
     if (ctx) {
-        return !ctx.response && ctx.request?.signal?.reason !== 'timeout';
+        // fetch() fails with a TypeError. Anything else went wrong before the request left.
+        return !ctx.response && ctx.request?.signal?.reason !== 'timeout' && detail.error instanceof TypeError;
     }
 
     return detail.xhr?.status === 0 && evt.type !== 'htmx:timeout';
@@ -187,10 +201,83 @@ export function resetForm(event) {
     form?.reset();
 }
 
-// htmx 2 calls it globalViewTransitions, htmx 4 transitions. Each ignores the other's key.
-export function applyHtmxConfig(htmx) {
+// A swap delay (a deleted row fading out) is skipped by htmx 4 when the swap is a view
+// transition, so those requests swap without one.
+export function keepSwapDelay(evt) {
+    const ctx = evt.detail?.ctx;
+
+    if (ctx && /\bswap:/.test(ctx.swap ?? '')) {
+        ctx.transition = false;
+    }
+}
+
+// htmx 4 waits for the crossfade to end before it reports a swap: what follows one (closing a
+// dialog, toasts, "Saved!") would come a quarter of a second later than on htmx 2, which went on
+// as soon as the page had changed. htmx starts its transitions with no hook to say so.
+function reportSwapsBeforeCrossfadeEnds(documentObject) {
+    const start = documentObject?.startViewTransition?.bind(documentObject);
+
+    if (!start) {
+        return;
+    }
+
+    documentObject.startViewTransition = (update) => {
+        const transition = start(update);
+        // A crossfade cut short by the next one is nothing to report
+        transition.ready.catch(() => {});
+        transition.finished.catch(() => {});
+
+        return {
+            ready: transition.ready,
+            updateCallbackDone: transition.updateCallbackDone,
+            finished: transition.updateCallbackDone,
+            skipTransition: () => transition.skipTransition(),
+        };
+    };
+}
+
+export function applyHtmxConfig(htmx, documentObject = globalThis.document) {
     // Crossfade/morph between pages on boosted navigation instead of a hard cut,
     // using the browser's View Transitions API (no-op in browsers without support).
-    htmx.config.globalViewTransitions = true;
     htmx.config.transitions = true;
+    // htmx 2 had no timeout; htmx 4 gives up after 60 seconds unless told otherwise
+    htmx.config.defaultTimeout = 0;
+    htmx.config.noSwap = [...NOT_SWAPPED];
+    reportSwapsBeforeCrossfadeEnds(documentObject);
+}
+
+/**
+ * htmx 4 queues a second submit with the values the form had then, and sends it after the first.
+ * htmx 2 read the form again at that point, so one that had been reset was not sent twice. A form
+ * can't be submitted again while it is being saved.
+ */
+export function createSubmitGuard() {
+    const saving = new WeakSet();
+    const savingForm = (evt) => {
+        const { element, verb } = requestOf(evt);
+
+        return element?.tagName === 'FORM' && verb !== 'get' ? element : null;
+    };
+
+    return {
+        drop(evt) {
+            const form = savingForm(evt);
+
+            if (!form || !saving.has(form)) return false;
+
+            evt.preventDefault();
+
+            return true;
+        },
+        started(evt) {
+            const form = savingForm(evt);
+
+            if (form) saving.add(form);
+        },
+        finished(evt) {
+            const form = savingForm(evt);
+
+            if (form) saving.delete(form);
+        },
+    };
 }

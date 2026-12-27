@@ -108,10 +108,11 @@
             <button type="button"
                     class="btn btn--secondary btn--lg"
                     hx-get="{{ route('app.eggs.backfill-form') }}"
-                    hx-target="body"
-                    hx-swap="beforeend">
+                    hx-target="#backfill-modal"
+                    hx-swap="innerHTML">
                 {{ __('account.historical.action') }}
             </button>
+            <div id="backfill-modal"></div>
         </div>
     @endif
 </div>

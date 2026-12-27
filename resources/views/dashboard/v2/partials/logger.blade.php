@@ -49,7 +49,7 @@
           hx-post="{{ route('app.dashboard.v2.eggs') }}"
           hx-target="#dashboard-v2"
           hx-swap="outerHTML"
-          hx-disabled-elt="find .dv2-btn"
+          hx-disable="find .dv2-btn"
           data-offline-queue="eggs">
         @csrf
         <input type="hidden" name="date" value="{{ $today['date'] }}" :value="day.date">

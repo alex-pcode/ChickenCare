@@ -44,6 +44,12 @@ koke.svetpiva.rs/public/build/
 ```
 Overwrite existing files.
 
+### htmx 4: views and assets go out together
+
+The views use htmx 4's event names and attributes, and the built JavaScript contains htmx 4. Deploy both in one step: pull the code, then upload the new `public/build/` straight away (run `pnpm install` first, so the build picks up htmx 4). With only one of the two in place, saves stop showing as saved and every link reloads the whole page. To roll back, revert both.
+
+A browser tab left open over the deploy keeps the old script until it reloads; the service worker offers the reload.
+
 ---
 
 ## Combined changes (PHP + frontend in one feature)

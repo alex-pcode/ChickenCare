@@ -74,4 +74,15 @@ class EnsurePremiumTierMiddlewareTest extends TestCase
         $response->assertSee('Za pristup funkciji Troškovi potrebna je Premium pretplata.');
         $response->assertDontSee('app.expenses.index', false);
     }
+
+    /** Back swaps the answer in as the whole page, so the fragment would replace the layout */
+    public function test_free_user_back_to_a_premium_page_is_redirected_instead_of_getting_the_fragment(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->withHeaders(['HX-Request' => 'true', 'HX-History-Restore-Request' => 'true'])
+            ->get('/app/expenses')
+            ->assertRedirect('/app');
+    }
 }

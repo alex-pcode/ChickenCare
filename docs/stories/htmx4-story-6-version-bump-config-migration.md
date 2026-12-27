@@ -1,7 +1,7 @@
 # Story: htmx 4 Migration - Version Bump & Config Migration
 
 **Epic:** `docs/stories/htmx4-migration-epic.md` — Story 6 of 7 (Phase B)
-**Status:** Waiting on Stories 1-5. htmx 4.0 came out on 2026-08-28, so the GA gate is met. (Updated 2026-12-26 against 4.0.2)
+**Status:** Done, 27 December 2026
 **Ships on:** htmx 4 (this is the bump)
 
 ## User Story
@@ -283,13 +283,39 @@ Verify before starting:
 
 ## Completion Notes
 
-*(filled in by Dev)*
+Finished 27 December 2026.
 
-**htmx 4 GA version used:** —
-**`upgrade-check` output:** —
-**Differences from the 4.0.2 details in these stories:** —
-**Alpine binding resolution (AC 10):** —
-**`defaultTimeout` chosen + justification:** —
-**Back speed compared with Story 5, and the decision:** —
-**Story 5 net — intended changes vs regressions:** —
-**Bundle size delta:** —
+**How it was checked:** 219 browser checks (every area in v1 and v2) ran against the same seeded data on htmx 2.0.8 and on 4.0.2, and every difference was looked at. PHP suite: the same 26 failures as before the migration, no new ones. The browser checks ran in light mode only; no styles changed.
+
+**htmx 4 version used:** 4.0.2, pinned
+
+**`upgrade-check` output:** 46 findings, none of them to fix:
+- 32 inheritance: elements that contain requesting elements which carry the attributes themselves. `HtmxInheritanceGuardTest` checks this properly.
+- 9 event names, all in the adapter and its tests, which still read htmx 2's events on purpose
+- 5 `hx-disable`: already the new meaning (disable while saving)
+
+**Different from these stories:**
+- `afterRequest` maps to `htmx:finally:request`, not `htmx:after:request`. The latter comes before the swap and is skipped when the send fails.
+- `htmx.ajax()` needs a `source`. Without one, `HX-Target` says `body` and the server answers a tab with the whole page. Guarded in `HtmxAdapterGuardTest`.
+- When a field asks again while its last request runs, htmx 4 keeps the first waiting request, not the last. Search, date and report fields now have `hx-sync="this:queue last"`.
+- htmx 4 repeats a queued second submit with the old values. `createSubmitGuard()` drops it.
+- A view transition skips `swap:` delays (`keepSwapDelay()`) and reports the swap only after the fade (`reportSwapsBeforeCrossfadeEnds()`).
+- `noSwap` lists the error codes already in this story, so that errors stay out of the page as on htmx 2. Story 7 replaces the list.
+- `HX-Trigger` comes after the swap, so a v1 batch dialog was gone before its `modal:close` arrived and left the page unable to scroll. `flockModal` now unlocks when it is removed.
+
+**Alpine bindings (AC 10):** `x-on:htmx:before:request` and the `.window` form work.
+
+**`defaultTimeout`:** 0, as on htmx 2
+
+**Back (AC 20, 32):** the official `hx-history-cache` extension is in, as agreed with the owner: their server is slow and Back should stay instant. Median 23-35 ms against 24-38 ms on htmx 2, without a request. `v2-history.js` became `history-cache.js`, for v1 too, and drops the copies when someone signs out or another user signs in.
+
+**Story 5 net:** all server and service worker tests pass unchanged. Intended differences in the browser:
+- Back no longer leaves skeletons, a second password dialog or a locked page behind
+- Delete now shows its toast ("Expense deleted.")
+- Offline Back works with the extension's copies
+- After adding or editing a customer on the v1 CRM tab, you stay on Customers instead of landing on Sales
+- "Import historical data" on the v1 Account page can be closed and saved (it could not before)
+
+**Not changed:** if the connection drops after the server has saved, the offline queue still sends the save again and creates a second record, as on htmx 2.
+
+**Bundle size:** `app.js` 166.5 KB to 135.4 KB (gzip 51.4 KB to 46.8 KB), extension included
