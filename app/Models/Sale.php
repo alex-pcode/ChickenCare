@@ -51,6 +51,14 @@ class Sale extends Model
         return $query->where('paid', false);
     }
 
+    /**
+     * Still to be paid. Free eggs have nothing to collect, whatever their paid mark says.
+     */
+    public function scopeOwed(Builder $query): Builder
+    {
+        return $query->where('paid', false)->where('total_amount', '>', 0);
+    }
+
     public function totalEggs(): int
     {
         return $this->dozen_count * 12 + $this->individual_count;

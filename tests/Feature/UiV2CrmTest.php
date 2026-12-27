@@ -70,6 +70,72 @@ class UiV2CrmTest extends TestCase
             ->assertDontSee('crmv2-grid', false);
     }
 
+    public function test_new_sales_are_marked_paid_unless_unticked(): void
+    {
+        $user = User::factory()->premium()->create();
+
+        $this->v2($user)->get(route('app.crm.index'))
+            ->assertOk()
+            ->assertSee('id="qs-paid" x-model="paid"', false)
+            ->assertSee('paid: true,', false)
+            ->assertSee('paid: this.paid,', false)
+            ->assertSee('href="'.route('app.sales.index').'"', false);
+    }
+
+    public function test_sales_tab_lists_what_is_still_to_be_paid_longest_waiting_first(): void
+    {
+        $user = User::factory()->premium()->create();
+        $bakery = $this->customer($user, 'Green Bakery');
+        $recent = $this->sale($user, $bakery, ['sale_date' => '2026-06-02', 'dozen_count' => 2, 'individual_count' => 3, 'total_amount' => 9.5, 'paid' => false]);
+        $old = $this->sale($user, null, ['sale_date' => '2025-10-05', 'total_amount' => 4, 'paid' => false]);
+        $paid = $this->sale($user, $bakery, ['total_amount' => 7, 'paid' => true]);
+        $free = $this->sale($user, $bakery, ['total_amount' => 0, 'paid' => false]);
+        $foreign = $this->sale(User::factory()->premium()->create(), null, ['total_amount' => 5, 'paid' => false]);
+
+        $response = $this->v2($user)->get(route('app.crm.index'))
+            ->assertOk()
+            ->assertSee('id="crm-owed" class="crmv2-owed" data-refresh', false)
+            ->assertSee('$13.50 · 2 sales')
+            ->assertSeeInOrder(['id="crm-owed-'.$old->id.'"', __('ui_v2.crm.walk_in'), 'id="crm-owed-'.$recent->id.'"', 'Green Bakery', '27 eggs', '$9.50'], false)
+            ->assertSee(__('ui_v2.crm.mark_paid'));
+
+        // The address on the button itself, tapped twice
+        $this->assertSame(1, preg_match('/id="crm-owed-'.$old->id.'".*?hx-patch="([^"]+)"/s', $response->getContent(), $button));
+
+        foreach (range(1, 2) as $tap) {
+            $this->v2($user)->withHeaders(self::HTMX)->patch(html_entity_decode($button[1]))->assertOk();
+            $this->assertTrue($old->fresh()->paid);
+        }
+
+        foreach ([$paid, $free, $foreign] as $sale) {
+            $response->assertDontSee('id="crm-owed-'.$sale->id.'"', false);
+        }
+    }
+
+    public function test_the_unpaid_list_is_left_out_when_everything_is_paid(): void
+    {
+        $user = User::factory()->premium()->create();
+        $this->sale($user, null, ['total_amount' => 7, 'paid' => true]);
+
+        $this->v2($user)->get(route('app.crm.index'))
+            ->assertOk()
+            ->assertSee('id="crm-owed"', false)
+            ->assertDontSee('crm-owed-title', false);
+    }
+
+    public function test_a_long_unpaid_list_shows_twenty_and_counts_the_rest(): void
+    {
+        $user = User::factory()->premium()->create();
+        Sale::factory()->count(23)->create(['user_id' => $user->id, 'customer_id' => null, 'sale_date' => '2026-06-05', 'total_amount' => 2, 'paid' => false]);
+
+        $response = $this->v2($user)->get(route('app.crm.index'))
+            ->assertOk()
+            ->assertSee('$46.00 · 23 sales')
+            ->assertSee(__('ui_v2.crm.owed_more', ['count' => 3]));
+
+        $this->assertSame(20, substr_count($response->getContent(), '<tr id="crm-owed-'));
+    }
+
     public function test_customers_tab_and_table_fragments(): void
     {
         $user = User::factory()->premium()->create();

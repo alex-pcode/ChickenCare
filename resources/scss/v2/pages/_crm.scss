@@ -62,8 +62,8 @@
     .ui-v2 .v2-form.crmv2-saleform {
         grid-template-columns: repeat(4, minmax(0, 1fr));
 
-        > .crmv2-notes { grid-column: span 3; }
-        > .crmv2-submit { grid-column: auto; }
+        > .crmv2-notes { grid-column: span 2; }
+        > .crmv2-check, > .crmv2-submit { grid-column: auto; }
     }
 }
 
@@ -187,6 +187,28 @@
 }
 
 .ui-v2 .crmv2-count { max-width: 6rem; }
+
+// Linked to from the dashboard
+.ui-v2 .crmv2-owed { scroll-margin-top: 1rem; }
+
+.ui-v2 .crmv2-owed__date { white-space: nowrap; }
+
+// Compact row: name and amount, then date, eggs and the button, which moves to a line of its own if they don't fit
+@container (max-width: 40rem) {
+    .ui-v2 .crmv2-owed .v2-table {
+        tbody tr {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.375rem 0.625rem;
+            padding-block: 0.875rem;
+        }
+
+        .v2-cell--main { flex: 1 1 calc(100% - 7rem); }
+        .v2-cell--meta { order: 1; white-space: nowrap; }
+        .v2-cell--actions { order: 2; margin-inline-start: auto; }
+        .v2-btn { padding-inline: 1rem; font-size: 1rem; }
+    }
+}
 
 // ---------- Standalone sales and customers pages ----------
 

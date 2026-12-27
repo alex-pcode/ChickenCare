@@ -286,8 +286,7 @@ class DashboardV2Service
             ->groupBy(fn (object $row): string => substr($row->day, 0, 7));
 
         $unpaid = $user->sales()
-            ->where('paid', false)
-            ->where('total_amount', '>', 0)
+            ->owed()
             ->selectRaw('COUNT(*) as sales, COALESCE(SUM(total_amount), 0) as amount')
             ->first();
 

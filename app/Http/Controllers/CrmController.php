@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Sale;
+use App\Models\User;
 use App\Services\CrmReportsService;
 use App\Traits\HandlesHtmx;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class CrmController extends Controller
@@ -12,6 +15,8 @@ class CrmController extends Controller
     use HandlesHtmx;
 
     private const REPORT_PERIODS = ['all', 'month', 'year', 'custom'];
+
+    private const OWED_ROWS = 20;
 
     public function index(Request $request, CrmReportsService $reportsService): View
     {
@@ -61,10 +66,32 @@ class CrmController extends Controller
         return match ($tab) {
             'quick-sale' => [
                 'customers' => $user->customers()->active()->orderBy('name')->get(),
+                ...$this->loadOwedSales($user),
             ],
             'customers' => $this->loadCustomersTabData($request),
             default => [],
         };
+    }
+
+    /**
+     * Sales still to be paid, the ones waiting longest first.
+     *
+     * @return array{owedSales: Collection<int, Sale>, owedCount: int, owedAmount: float}
+     */
+    private function loadOwedSales(User $user): array
+    {
+        $total = $user->sales()->owed()
+            ->selectRaw('COUNT(*) as sales, COALESCE(SUM(total_amount), 0) as amount')
+            ->first();
+
+        return [
+            'owedSales' => $user->sales()->owed()->with('customer')
+                ->orderBy('sale_date')->orderBy('id')
+                ->limit(self::OWED_ROWS)
+                ->get(),
+            'owedCount' => (int) $total->sales,
+            'owedAmount' => (float) $total->amount,
+        ];
     }
 
     private function loadCustomersTabData(Request $request): array

@@ -230,6 +230,20 @@ class SaleControllerTest extends TestCase
         $this->assertFalse((bool) $sale->fresh()->paid);
     }
 
+    public function test_marking_as_paid_twice_leaves_the_sale_paid(): void
+    {
+        $user = User::factory()->premium()->create();
+        $sale = Sale::factory()->unpaid()->create(['user_id' => $user->id]);
+
+        foreach (range(1, 2) as $tap) {
+            $this->actingAs($user)
+                ->patch(route('app.sales.toggle-payment', $sale), ['paid' => 1])
+                ->assertOk();
+        }
+
+        $this->assertTrue($sale->fresh()->paid);
+    }
+
     public function test_toggle_payment_returns_entry_row_partial(): void
     {
         $user = User::factory()->create(['tier' => 'premium']);

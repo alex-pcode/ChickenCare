@@ -18,7 +18,7 @@
                     <h2 class="dv2-title" id="dv2-money-title">{{ __('dashboard_v2.money.quiet', ['month' => str($money['month'])->ucfirst()]) }}</h2>
                     <p>{{ __('dashboard_v2.money.empty_text') }}</p>
                 @endif
-                <a class="dv2-link" href="{{ route('app.crm.index') }}">{{ __($money['unpaidCount'] > 0 ? 'dashboard_v2.money.see_sales' : 'dashboard_v2.money.add_sale') }}</a>
+                <a class="dv2-link" href="{{ route('app.crm.index') }}{{ $money['unpaidCount'] > 0 ? '#crm-owed' : '' }}">{{ __($money['unpaidCount'] > 0 ? 'dashboard_v2.money.see_sales' : 'dashboard_v2.money.add_sale') }}</a>
                 <a class="dv2-link" href="{{ route('app.expenses.index') }}">{{ __('dashboard_v2.money.add_expense') }}</a>
             </div>
         </div>
@@ -41,7 +41,7 @@
                 @if ($money['unpaidCount'] > 0)
                     <div>
                         <dt>{{ __('dashboard_v2.money.unpaid') }}
-                            <a class="dv2-link" href="{{ route('app.crm.index') }}">{{ trans_choice('dashboard_v2.money.unpaid_sales', $money['unpaidCount']) }}</a></dt>
+                            <a class="dv2-link" href="{{ route('app.crm.index') }}#crm-owed">{{ trans_choice('dashboard_v2.money.unpaid_sales', $money['unpaidCount']) }}</a></dt>
                         <dd>@usd($money['unpaidAmount'])</dd>
                     </div>
                 @endif

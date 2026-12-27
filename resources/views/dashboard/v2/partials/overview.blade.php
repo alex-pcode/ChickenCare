@@ -37,7 +37,7 @@
             'label' => __('dashboard_v2.overview.unpaid'),
             'value' => \App\Support\Money::usd($money['unpaidAmount']),
             'note' => trans_choice('dashboard_v2.money.unpaid_sales', $money['unpaidCount']),
-            'href' => route('app.crm.index'),
+            'href' => route('app.crm.index').'#crm-owed',
         ] : null,
         $lastEntry ? $eggFact(__('dashboard_v2.overview.month_eggs'), $overview['month']) : null,
         $lastEntry ? [

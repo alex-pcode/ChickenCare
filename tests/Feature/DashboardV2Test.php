@@ -264,6 +264,7 @@ class DashboardV2Test extends TestCase
         $this->actingAs($user)->get(route('app.dashboard.v2'))
             ->assertOk()
             ->assertSee('2 sales are still to be paid')
+            ->assertSee('href="'.route('app.crm.index').'#crm-owed"', false)
             ->assertSee('$15.00')
             ->assertDontSee('dv2-plot--money', false);
     }

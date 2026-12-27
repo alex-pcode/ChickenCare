@@ -103,11 +103,14 @@ class SaleController extends Controller
         return redirect()->route('app.sales.index')->with('success', __('crm.messages.sale_deleted'));
     }
 
+    /**
+     * Switches paid and unpaid, or sets the given `paid`, so a repeated tap can't undo it.
+     */
     public function togglePayment(Request $request, Sale $sale): mixed
     {
         Gate::authorize('update', $sale);
 
-        $sale->update(['paid' => ! $sale->paid]);
+        $sale->update(['paid' => $request->has('paid') ? $request->boolean('paid') : ! $sale->paid]);
         $sale->load('customer');
 
         app(CrmReportsService::class)->clearCacheForUser($request->user());
