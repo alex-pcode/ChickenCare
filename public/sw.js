@@ -1,4 +1,4 @@
-const SW_VERSION = '2026-12-26-2';
+const SW_VERSION = '2026-12-27-1';
 const CACHE_PREFIX = 'chickencare-sw-';
 const PRECACHE_NAME = `${CACHE_PREFIX}precache-v${SW_VERSION}`;
 const ASSET_CACHE_NAME = `${CACHE_PREFIX}assets-v${SW_VERSION}`;
@@ -45,11 +45,16 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
     const { request } = event;
 
-    if (request.method !== 'GET') {
+    const url = new URL(request.url);
+
+    if (isSignOutRequest(request, url)) {
+        event.waitUntil(forgetSavedPages());
         return;
     }
 
-    const url = new URL(request.url);
+    if (request.method !== 'GET') {
+        return;
+    }
 
     if (url.origin !== self.location.origin) {
         return;
@@ -99,6 +104,16 @@ self.addEventListener('sync', (event) => {
         event.waitUntil(replayQueuedItems('background-sync'));
     }
 });
+
+function isSignOutRequest(request, url) {
+    return request.method === 'POST' && url.origin === self.location.origin && url.pathname === '/logout';
+}
+
+// The saved pages hold the user's data, so they go when the user does. A page still on its way
+// is written to the deleted cache, which nothing reads any more.
+async function forgetSavedPages() {
+    await caches.delete(HTML_CACHE_NAME);
+}
 
 function isImmutableAssetRequest(url) {
     return url.pathname.startsWith('/build/assets/');

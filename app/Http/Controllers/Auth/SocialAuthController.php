@@ -62,7 +62,7 @@ class SocialAuthController extends Controller
             return to_route('register')->with('auth_error', __('auth.social.errors.email_missing', ['provider' => $this->providerLabel($provider)]));
         }
 
-        [$user, $created] = DB::transaction(function () use ($provider, $providerUser, $email) {
+        [$user, $created, $passwordReplaced] = DB::transaction(function () use ($provider, $providerUser, $email) {
             return $this->resolveUser($provider, $providerUser, $email);
         });
 
@@ -73,9 +73,16 @@ class SocialAuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->intended(route('app.dashboard', absolute: false));
+        $response = redirect()->intended(route('app.dashboard', absolute: false));
+
+        return $passwordReplaced
+            ? $response->with('warning', __('auth.social.password_replaced', ['provider' => $this->providerLabel($provider)]))
+            : $response;
     }
 
+    /**
+     * @return array{0: User, 1: bool, 2: bool} the user, whether it is new, whether its password was replaced
+     */
     private function resolveUser(string $provider, ProviderUser $providerUser, string $email): array
     {
         $socialAccount = SocialAccount::query()
@@ -87,11 +94,12 @@ class SocialAuthController extends Controller
         if ($socialAccount !== null) {
             $this->updateSocialAccount($socialAccount, $providerUser, $email);
 
-            return [$socialAccount->user, false];
+            return [$socialAccount->user, false, false];
         }
 
         $user = User::query()->firstWhere('email', $email);
         $created = false;
+        $passwordReplaced = false;
 
         if ($user === null) {
             $user = User::query()->create([
@@ -103,7 +111,15 @@ class SocialAuthController extends Controller
 
             $created = true;
         } elseif ($user->email_verified_at === null) {
-            $user->forceFill(['email_verified_at' => now()])->save();
+            // Nobody proved they own this address, so whoever registered it may be someone else.
+            // Replacing the password also ends their open and remembered sessions.
+            $user->forceFill([
+                'email_verified_at' => now(),
+                'password' => Str::password(32),
+                'remember_token' => Str::random(60),
+            ])->save();
+
+            $passwordReplaced = true;
         }
 
         SocialAccount::query()->updateOrCreate(
@@ -118,7 +134,7 @@ class SocialAuthController extends Controller
             ],
         );
 
-        return [$user, $created];
+        return [$user, $created, $passwordReplaced];
     }
 
     private function updateSocialAccount(SocialAccount $socialAccount, ProviderUser $providerUser, string $email): void

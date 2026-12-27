@@ -103,6 +103,52 @@ class SocialAuthenticationTest extends TestCase
         $this->assertNotNull($user->fresh()->email_verified_at);
     }
 
+    public function test_someone_who_registered_the_address_first_is_locked_out_by_the_owner(): void
+    {
+        $this->post(route('register'), [
+            'name' => 'Not The Owner',
+            'email' => 'owner@example.com',
+            'password' => 'first-password-1',
+            'password_confirmation' => 'first-password-1',
+        ])->assertRedirect(route('app.dashboard', absolute: false));
+
+        $user = User::query()->firstWhere('email', 'owner@example.com');
+        $user->forceFill(['remember_token' => 'old-remember-token'])->save();
+        $otherSession = session()->all();
+        $this->app['auth']->forgetGuards();
+        $this->flushSession();
+
+        Socialite::fake('google', $this->fakeProviderUser('google-owner', 'Owner', 'owner@example.com'));
+        $this->get(route('social.callback', ['provider' => 'google']))
+            ->assertRedirect(route('app.dashboard', absolute: false))
+            ->assertSessionHas('warning');
+        $this->assertAuthenticatedAs($user);
+        $this->get(route('app.dashboard'))->assertOk()->assertSee('the old password was removed');
+
+        $this->assertNotSame('old-remember-token', $user->fresh()->remember_token);
+
+        // The session opened before the owner arrived
+        $this->app['auth']->forgetGuards();
+        $this->flushSession();
+        $this->withSession($otherSession)->get(route('app.dashboard'))->assertRedirect(route('login'));
+
+        $this->app['auth']->forgetGuards();
+        $this->flushSession();
+        $this->post(route('login'), ['email' => 'owner@example.com', 'password' => 'first-password-1']);
+        $this->assertGuest();
+    }
+
+    public function test_linking_a_confirmed_account_keeps_its_password(): void
+    {
+        $user = User::factory()->create(['email' => 'confirmed@example.com']);
+
+        Socialite::fake('google', $this->fakeProviderUser('google-confirmed', 'Confirmed', 'confirmed@example.com'));
+        $this->get(route('social.callback', ['provider' => 'google']))->assertSessionMissing('warning');
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertSame($user->password, $user->fresh()->password);
+    }
+
     public function test_social_callback_requires_an_email_address_from_the_provider(): void
     {
         Socialite::fake('facebook', $this->fakeProviderUser(

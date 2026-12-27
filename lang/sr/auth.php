@@ -57,6 +57,7 @@ return [
             'google' => 'Google',
             'facebook' => 'Facebook',
         ],
+        'password_replaced' => 'Prijavljeni ste putem :provider. Ova adresa e-poste ranije nije bila potvrdjena, pa je stara lozinka uklonjena. Ako zelite ponovo da koristite lozinku, resetujte je sa stranice za prijavu.',
         'errors' => [
             'not_configured' => 'Prijava preko :provider jos nije podesena.',
             'unable_to_authenticate' => 'Nije moguce potvrditi identitet preko :provider. Pokusajte ponovo.',

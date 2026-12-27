@@ -11,6 +11,8 @@ class CrmController extends Controller
 {
     use HandlesHtmx;
 
+    private const REPORT_PERIODS = ['all', 'month', 'year', 'custom'];
+
     public function index(Request $request, CrmReportsService $reportsService): View
     {
         $tab = $request->query('tab', 'quick-sale');
@@ -94,7 +96,8 @@ class CrmController extends Controller
     {
         $user = $request->user();
         $view = $request->query('view', 'overview');
-        $period = $request->query('period', 'all');
+        $period = $request->query('period');
+        $period = in_array($period, self::REPORT_PERIODS, true) ? $period : 'all';
         $from = $this->sanitizeDateParam($request->query('from'));
         $to = $this->sanitizeDateParam($request->query('to'));
         $customerId = $request->query('customer_id');

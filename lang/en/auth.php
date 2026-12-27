@@ -70,6 +70,7 @@ return [
             'google' => 'Google',
             'facebook' => 'Facebook',
         ],
+        'password_replaced' => 'You are signed in with :provider. Nobody had confirmed this email address before, so the old password was removed. To use a password again, reset it from the sign-in page.',
         'errors' => [
             'not_configured' => ':provider login is not configured yet.',
             'unable_to_authenticate' => 'Unable to authenticate with :provider. Please try again.',

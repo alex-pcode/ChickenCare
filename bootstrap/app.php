@@ -19,6 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo('/login');
+        // A changed password ends the user's other sessions
+        $middleware->authenticateSessions();
         $middleware->web(prepend: [
             ServerTiming::class,
             SetDynamicResponseCacheHeaders::class,

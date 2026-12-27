@@ -10,6 +10,7 @@
 
 import 'htmx.org/dist/ext/hx-history-cache.js';
 import { onHtmx } from './htmx-adapter.js';
+import { forgetWorkerPages } from './ui-version.js';
 
 const MARK = 'data-teleported';
 const USER_KEY = 'chickencare:user';
@@ -17,33 +18,45 @@ const isTeleported = (element) => '_x_teleportBack' in element;
 
 export function forgetSavedPages(storage) {
     Object.keys(storage)
-        .filter((key) => key.startsWith('htmx-history-'))
+        .filter((key) => key.startsWith('htmx-history-') || key.startsWith('chickencare:skel:'))
         .forEach((key) => storage.removeItem(key));
 }
 
 // Signed-out pages say so, and pages of the app say whose they are
-export function forgetOtherSignIns(documentObject = document, storage = sessionStorage) {
+function signInEnded(documentObject, storage) {
+    if (documentObject.querySelector('[data-signed-out]')) {
+        storage.removeItem(USER_KEY);
+
+        return true;
+    }
+
+    const user = documentObject.querySelector('#main-content[data-user]')?.dataset.user;
+
+    if (!user) {
+        return false;
+    }
+
+    const previous = storage.getItem(USER_KEY);
+    storage.setItem(USER_KEY, user);
+
+    return previous !== null && previous !== user;
+}
+
+// The tab's copies and the service worker's pages are tracked apart: other tabs share only the latter
+export function forgetOtherSignIns(
+    documentObject = document,
+    tabStorage = sessionStorage,
+    sharedStorage = localStorage,
+    forgetShared = forgetWorkerPages,
+) {
     try {
-        if (documentObject.querySelector('[data-signed-out]')) {
-            forgetSavedPages(storage);
-            storage.removeItem(USER_KEY);
-
-            return;
+        if (signInEnded(documentObject, tabStorage)) {
+            forgetSavedPages(tabStorage);
         }
 
-        const user = documentObject.querySelector('#main-content[data-user]')?.dataset.user;
-
-        if (!user) {
-            return;
+        if (signInEnded(documentObject, sharedStorage)) {
+            forgetShared().catch(() => null);
         }
-
-        const previous = storage.getItem(USER_KEY);
-
-        if (previous !== null && previous !== user) {
-            forgetSavedPages(storage);
-        }
-
-        storage.setItem(USER_KEY, user);
     } catch {
         // No storage, so nothing was saved either
     }

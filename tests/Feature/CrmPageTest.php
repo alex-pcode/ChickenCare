@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\Sale;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class CrmPageTest extends TestCase
@@ -322,5 +323,38 @@ class CrmPageTest extends TestCase
                 }
             }
         }
+    }
+
+    #[DataProvider('unknownPeriods')]
+    public function test_an_unknown_report_period_is_never_put_in_the_page(string $query, string $version): void
+    {
+        $response = $this->actingAs(User::factory()->premium()->create())
+            ->get("/app/crm/reports?ui={$version}&{$query}");
+
+        $response->assertOk()->assertViewHas('period', 'all');
+        $this->assertStringNotContainsString('alert(', html_entity_decode($response->getContent(), ENT_QUOTES));
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function unknownPeriods(): array
+    {
+        $script = 'period='.urlencode("x'+alert(document.domain)+'");
+
+        return [
+            'script v1' => [$script, 'v1'],
+            'script v2' => [$script, 'v2'],
+            'array v1' => ['period[]=month', 'v1'],
+            'array v2' => ['period[]=month', 'v2'],
+        ];
+    }
+
+    public function test_the_chosen_report_period_is_still_selected_in_v1(): void
+    {
+        $this->actingAs(User::factory()->premium()->create())
+            ->get('/app/crm/reports?ui=v1&period=year')
+            ->assertOk()
+            ->assertSee("x-data=\"{ period: 'year', showCustom: false }\"", false);
     }
 }

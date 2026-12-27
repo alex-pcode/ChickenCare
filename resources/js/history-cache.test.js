@@ -30,9 +30,10 @@ const page = ({ signedOut = false, user } = {}) => ({
 });
 
 const saved = { 'htmx-history-index': '["a"]', 'htmx-history-a': '{}' };
+const nothingShared = [storageWith({}), async () => {}];
 
-test('only the pages saved for Back are forgotten', () => {
-    const storage = storageWith({ ...saved, 'chickencare:ui': 'v2' });
+test('only saved pages and placeholders are forgotten', () => {
+    const storage = storageWith({ ...saved, 'chickencare:skel:/app/account/__skeleton': '<b>Name</b>', 'chickencare:ui': 'v2' });
     forgetSavedPages(storage);
 
     assert.deepEqual(Object.keys(storage), ['chickencare:ui']);
@@ -43,16 +44,33 @@ test('saved pages last as long as the sign-in they were made in', () => {
     const left = () => Object.keys(storage).filter((key) => key.startsWith('htmx-history-')).length;
 
     // The same user, and a page that says nothing (offline, an error), keep them
-    forgetOtherSignIns(page({ user: '1' }), storage);
-    forgetOtherSignIns(page({ user: '1' }), storage);
-    forgetOtherSignIns(page(), storage);
+    forgetOtherSignIns(page({ user: '1' }), storage, ...nothingShared);
+    forgetOtherSignIns(page({ user: '1' }), storage, ...nothingShared);
+    forgetOtherSignIns(page(), storage, ...nothingShared);
     assert.equal(left(), 2);
 
-    forgetOtherSignIns(page({ user: '2' }), storage);
+    forgetOtherSignIns(page({ user: '2' }), storage, ...nothingShared);
     assert.equal(left(), 0);
 
     Object.assign(storage, saved);
-    forgetOtherSignIns(page({ signedOut: true }), storage);
+    forgetOtherSignIns(page({ signedOut: true }), storage, ...nothingShared);
     assert.equal(left(), 0);
     assert.equal(storage.getItem('chickencare:user'), null);
+});
+
+test('pages saved by the service worker go when the sign-in ends, also from a new tab', () => {
+    const shared = storageWith({});
+    let forgotten = 0;
+    const open = (documentObject) => forgetOtherSignIns(documentObject, storageWith({}), shared, async () => { forgotten += 1; });
+
+    open(page({ user: '1' }));
+    open(page({ user: '1' }));
+    open(page());
+    assert.equal(forgotten, 0);
+
+    open(page({ user: '2' }));
+    assert.equal(forgotten, 1);
+
+    open(page({ signedOut: true }));
+    assert.equal(forgotten, 2);
 });

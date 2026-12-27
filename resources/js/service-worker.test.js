@@ -187,6 +187,31 @@ for (const [name, request, expected] of routingCases) {
     });
 }
 
+// Saved pages and sign-out
+
+for (const [name, request, forgets] of [
+    ['signing out', fakeRequest('/logout', { method: 'POST' }), true],
+    ['another write', fakeRequest('/app/eggs', { method: 'POST' }), false],
+    ['a page called logout', fakeRequest('/logout'), false],
+    ['another site', { ...fakeRequest('/logout', { method: 'POST' }), url: 'https://cdn.example.com/logout' }, false],
+]) {
+    test(`${name} ${forgets ? 'forgets' : 'keeps'} the saved pages`, async () => {
+        const deleted = [];
+        const { listeners } = loadWorker({ caches: { delete: async (cache) => deleted.push(cache) } });
+        const pending = [];
+
+        listeners.fetch({
+            request,
+            respondWith: () => assert.fail('The browser should answer this itself.'),
+            waitUntil: (promise) => pending.push(promise),
+        });
+        await Promise.all(pending);
+
+        assert.equal(deleted.length, forgets ? 1 : 0);
+        assert.ok(deleted.every((cache) => cache.startsWith('chickencare-sw-html-')));
+    });
+}
+
 // What the handlers answer
 
 test('an htmx fragment request answers with a 200 warning fragment when offline', async () => {

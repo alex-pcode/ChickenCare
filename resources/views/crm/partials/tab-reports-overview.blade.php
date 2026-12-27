@@ -12,7 +12,7 @@
      hx-headers='{"HX-Target": "crm-reports-content"}'>
 
 {{-- Period Selector (always visible) --}}
-<div class="crm-reports__section" id="crm-reports-overview" x-data="{ period: '{{ $period ?? 'all' }}', showCustom: {{ ($period ?? 'all') === 'custom' ? 'true' : 'false' }} }">
+<div class="crm-reports__section" id="crm-reports-overview" x-data="{ period: @js($period ?? 'all'), showCustom: {{ ($period ?? 'all') === 'custom' ? 'true' : 'false' }} }">
     <div class="crm-reports__section-header">
         <h3 class="crm-reports__section-title">{{ __('crm.reports.revenue_overview') }}</h3>
         <select class="form-select crm-reports__period-select"

@@ -15,11 +15,11 @@ function switched(storage, version) {
 
 function forgetPagesInTab() {
     Object.keys(sessionStorage)
-        .filter((key) => key.startsWith('chickencare:skel:') || key === 'chickencare:warmed-routes')
+        .filter((key) => key.startsWith('chickencare:skel:'))
         .forEach((key) => sessionStorage.removeItem(key));
 }
 
-async function forgetSavedPages() {
+export async function forgetWorkerPages() {
     if (!('caches' in window)) {
         return;
     }
@@ -29,6 +29,16 @@ async function forgetSavedPages() {
     await Promise.all(names
         .filter((name) => name.startsWith('chickencare-sw-html-'))
         .map((name) => caches.delete(name)));
+}
+
+async function forgetSavedPages() {
+    if (!('caches' in window)) {
+        return;
+    }
+
+    await forgetWorkerPages();
+
+    const names = await caches.keys();
 
     await Promise.all(names
         .filter((name) => name.startsWith('chickencare-sw-precache-'))
