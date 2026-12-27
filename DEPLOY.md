@@ -1,6 +1,6 @@
 # Deployment Guide
 
-Production: **https://chicken.gost.rs** (Plesk shared host, PaukHost), set up on 2026-12-27 from the `ui-ux-and-features` branch.
+Production: **https://chicken.gost.rs** (Plesk shared host, PaukHost), set up on 2026-12-27. It deploys the `main` branch in Manual mode: a push changes nothing until you pull and deploy in Plesk.
 
 - Setting up a site: [Adding the site to Plesk](#adding-the-site-to-plesk-new-domain-or-subdomain)
 - Updating it: [Later deploys](#later-deploys)
