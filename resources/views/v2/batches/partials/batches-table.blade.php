@@ -25,6 +25,7 @@
                         @else
                             <x-v2.table.th :column="$column" :sort="$sort" :dir="$dir" :url="$url"
                                 :num="in_array($column, ['current_count', 'initial_count'], true)"
+                                :class="in_array($column, ['initial_count', 'source'], true) ? 'bl2-extra' : null"
                                 hx-target="#batches-list-region" hx-swap="outerHTML" hx-push-url="true" hx-sync="#batches-list-region:replace">{{ __('batches.table.columns.'.$column) }}</x-v2.table.th>
                         @endif
                     @endforeach
@@ -50,12 +51,12 @@
                                 <span class="v2-muted">—</span>
                             @endif
                         </x-v2.table.td>
-                        <x-v2.table.td class="v2-cell--count" data-label="{{ __('batches.table.columns.initial_count') }}">{{ $batch->initial_count }}</x-v2.table.td>
-                        <x-v2.table.td class="bl2-date" data-label="{{ __('batches.table.columns.acquisition_date') }}">{{ $batch->acquisition_date->translatedFormat('d. M Y.') }}</x-v2.table.td>
-                        <x-v2.table.td data-label="{{ __('batches.table.columns.source') }}">{{ $batch->source ?: '—' }}</x-v2.table.td>
-                        <x-v2.table.td class="bl2-laying" data-label="{{ __('batches.table.columns.laying_since') }}">
+                        <x-v2.table.td class="v2-cell--count bl2-extra">{{ $batch->initial_count }}</x-v2.table.td>
+                        <x-v2.table.td class="bl2-date bl2-acquired" data-label="{{ __('batches.table.columns.acquisition_date') }}">{{ $batch->acquisition_date->translatedFormat('d. M Y.') }}</x-v2.table.td>
+                        <x-v2.table.td class="bl2-extra">{{ $batch->source ?: '—' }}</x-v2.table.td>
+                        <x-v2.table.td class="bl2-laying">
                             @if ($batch->actual_laying_start_date)
-                                <span class="bl2-date">{{ $batch->actual_laying_start_date->translatedFormat('d. M Y.') }}</span>
+                                <span class="bl2-date bl2-since" data-label="{{ __('batches.table.columns.laying_since') }}">{{ $batch->actual_laying_start_date->translatedFormat('d. M Y.') }}</span>
                             @elseif ($canLay)
                                 <span class="v2-muted">{{ __('batches.table.not_set') }}</span>
                             @else

@@ -47,26 +47,50 @@
     }
 }
 
-// Compact row: name and count, then status, then the rest with their labels
+// Compact row: name and breed with the count and status across from them, then the two dates
+// with the calendar button at their end. Starting count and source are on the batch's page.
 @container (max-width: 40rem) {
-    .ui-v2 .bl2 .bl2-table .v2-table tbody {
-        tr {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            column-gap: 0.75rem;
-            row-gap: 0.25rem;
+    .ui-v2 .bl2 .bl2-table .v2-table {
+        th:has(> .bl2-extra), .bl2-extra { display: none; }
+
+        tbody tr {
+            grid-template-columns: minmax(0, 1fr) auto 2.75rem; // the dates run under the badge, up to the button
+            grid-auto-flow: row;
+            column-gap: 0.5rem;
+            padding-block: 0.875rem;
         }
 
-        .v2-cell--main { flex: 1 1 calc(100% - 4rem); }
-        .v2-cell--num { font-size: 1.25rem; }
-        .v2-cell--count { text-align: start; }
-        .bl2-status { flex: 1 0 100%; }
+        .v2-cell--main { grid-column: 1; grid-row: 1 / span 2; }
+        .v2-cell--num { grid-column: 2 / span 2; grid-row: 1; font-size: 1.25rem; }
+        .bl2-status { grid-column: 2 / span 2; grid-row: 2; justify-self: end; }
         .bl2-status--none { display: none; }
-        .bl2-laying { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.25rem; }
 
-        td[data-label]::before { content: attr(data-label) ': '; }
+        // The laying cell steps aside, so its date and button are placed in the row's own grid
+        .bl2-laying { display: contents; }
+        .bl2-laying .v2-muted { display: none; }
+        .bl2-acquired { grid-column: 1 / span 2; grid-row: 3; align-self: end; margin-top: 0.5rem; white-space: normal; }
+        .bl2-since { grid-column: 1 / span 2; grid-row: 4; align-self: start; white-space: normal; }
+        .bl2-laying .v2-btn { grid-column: 3; grid-row: 3 / span 2; justify-self: end; margin: 0.5rem 0 0; }
+
+        // One date only: level with the button
+        tr:not(:has(.bl2-since)) .bl2-acquired { grid-row: 3 / span 2; align-self: center; }
+
+        [data-label]::before { content: attr(data-label) ': '; }
     }
+}
+
+// Phone: the button and the figures centred, as on My Flock
+@container (max-width: 40rem) {
+    .ui-v2 .bl2 .v2-panel__facts {
+        text-align: center;
+
+        .v2-panel__fact-image { margin-inline: auto; }
+    }
+}
+
+// Wider than this the illustration stands beside the button
+@container (max-width: 26rem) {
+    .ui-v2 .bl2 .v2-panel__action { justify-content: center; }
 }
 
 // ---------- Add and edit ----------
