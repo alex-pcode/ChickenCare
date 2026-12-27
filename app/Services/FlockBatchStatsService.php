@@ -31,7 +31,7 @@ class FlockBatchStatsService
         return once(fn () => $user->flockBatches()
             ->active()
             ->selectRaw('COALESCE(SUM(current_count), 0) as total_birds')
-            ->selectRaw('COALESCE(SUM(CASE WHEN actual_laying_start_date IS NOT NULL THEN 1 ELSE 0 END), 0) as laying_batch_count')
+            ->selectRaw('COALESCE(SUM(CASE WHEN actual_laying_start_date IS NOT NULL THEN 1 ELSE 0 END), 0) as laying_count')
             ->selectRaw('COALESCE(SUM(CASE WHEN actual_laying_start_date IS NOT NULL THEN CASE WHEN COALESCE(hens_count, 0) - COALESCE(brooding_count, 0) > 0 THEN COALESCE(hens_count, 0) - COALESCE(brooding_count, 0) ELSE 0 END ELSE 0 END), 0) as laying_total')
             ->selectRaw("COALESCE(SUM(CASE WHEN actual_laying_start_date IS NULL AND (COALESCE(hens_count, 0) > 0 OR type = 'hens') THEN 1 ELSE 0 END), 0) as not_laying_count")
             ->selectRaw("COALESCE(SUM(CASE WHEN actual_laying_start_date IS NULL AND (COALESCE(hens_count, 0) > 0 OR type = 'hens') THEN CASE WHEN COALESCE(hens_count, 0) - COALESCE(brooding_count, 0) > 0 THEN COALESCE(hens_count, 0) - COALESCE(brooding_count, 0) ELSE 0 END ELSE 0 END), 0) as not_laying_total")

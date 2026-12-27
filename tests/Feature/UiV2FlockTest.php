@@ -59,7 +59,7 @@ class UiV2FlockTest extends TestCase
         $response->assertSeeInOrder(['v2-panel__facts fv2-facts', __('flock.overview.cards.chicks'), __('flock.hero.comparison.recount_label'), '10. Jun 2026.', __('flock.hero.comparison.system_label'), 'v2-change'], false)
             ->assertDontSee('v2-panel__band', false);
 
-        $response->assertSee(trans_choice('flock.overview.labels.laying_batches', 0, ['count' => 0]))
+        $response->assertSee(trans_choice('flock.overview.labels.laying_batches', 1, ['count' => 1]))
             ->assertSee('id="flock-overview-container"', false)
             ->assertSee('id="event-form-container"', false)
             ->assertSee('hx-post="'.route('app.flock.events.store', [$profile]).'"', false)

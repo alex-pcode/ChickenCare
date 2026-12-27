@@ -44,6 +44,7 @@ class FlockBatchStatsServiceTest extends TestCase
 
         // (10 - 2) + (8 - 0) = 16
         $this->assertEquals(16, $stats['laying']['total']);
+        $this->assertSame(trans_choice('flock.overview.labels.laying_batches', 2, ['count' => 2]), $stats['laying']['label']);
     }
 
     public function test_laying_excludes_batches_without_laying_date(): void
@@ -61,6 +62,7 @@ class FlockBatchStatsServiceTest extends TestCase
         $stats = $this->service->overview($user);
 
         $this->assertEquals(0, $stats['laying']['total']);
+        $this->assertSame(trans_choice('flock.overview.labels.laying_batches', 0, ['count' => 0]), $stats['laying']['label']);
     }
 
     public function test_not_laying_counts_batches_without_laying_date_that_have_hens(): void
