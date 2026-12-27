@@ -1,13 +1,18 @@
 # Deployment Guide
 
-Production: **https://koke.svetpiva.rs** (Plesk shared host, PaukHost)
+Production: **https://chicken.gost.rs** (Plesk shared host, PaukHost), set up on 2026-12-27 from the `ui-ux-and-features` branch.
 
-Server path: `/var/www/vhosts/budipobednik.rs/koke.svetpiva.rs/`
-PHP CLI: `php` (Plesk resolves to 8.3; `/opt/plesk/php/8.3/bin/php` does not exist on PaukHost)
+- Setting up a site: [Adding the site to Plesk](#adding-the-site-to-plesk-new-domain-or-subdomain)
+- Updating it: [Later deploys](#later-deploys)
+
+The other sections were written for the earlier host, `koke.svetpiva.rs`, which did not respond on 2026-12-27. Where they mention that hostname, its paths, auto-pull from `main` or automatic deploy actions, the two sections above apply instead.
+
+Server path: `/var/www/vhosts/budipobednik.rs/chicken.gost.rs/`
+PHP CLI: use the Artisan and Composer tabs in Laravel Toolkit, which run the site's PHP 8.3. `php` is not available to Git deploy actions.
 
 ---
 
-## Standard deploy (most changes)
+## Standard deploy (earlier koke.svetpiva.rs setup)
 
 ```
 git add .
@@ -250,28 +255,159 @@ composer install --no-dev --optimize-autoloader
 
 ---
 
-## First-time setup reference
+## Adding the site to Plesk (new domain or subdomain)
 
-Already done — kept here for disaster recovery.
+Written from the `chicken.gost.rs` setup on 2026-12-27. Replace `SITE` with the full hostname, e.g. `chicken.gost.rs`.
 
-1. Create subdomain in Plesk, PHP 8.3 (FPM served by Apache)
-2. Connect Git repo: `https://github.com/alex-pcode/ChickenCare.git`, deployment path = subdomain root (not `httpdocs/`)
-3. Set Document Root to `koke.svetpiva.rs/public`
-4. Install Let's Encrypt SSL covering `koke.svetpiva.rs`
-5. Create `.env` manually (gitignored) — see `.env.example` as base, set `APP_URL=https://koke.svetpiva.rs`
-6. Create DB `budipobednik_chickencare`, import schema from `chickencare.sql` if bootstrapping
-7. In Laravel Toolkit, run `composer install --no-dev --optimize-autoloader` with PHP 8.3 selected (not server default 8.1)
-8. Run `php artisan key:generate`, `storage:link`, `migrate --force`, `config:cache`, `route:cache`, `view:cache`
-9. Build frontend locally: `pnpm run build`, upload `public/build/`
-10. Add Plesk scheduler cron for Laravel scheduler:
-    ```
-    * * * * * php /var/www/vhosts/budipobednik.rs/koke.svetpiva.rs/artisan schedule:run >> /dev/null 2>&1
-    ```
+Keep the order. The document root must point at `public/` before `.env` is uploaded, otherwise `.env` sits in a public folder.
+
+### 1. Prepare locally
+
+```powershell
+pnpm install
+pnpm run build
+C:\php83\php.exe artisan key:generate --show
+py -c "import shutil; shutil.make_archive('build','zip','public','build')"
+```
+
+- `key:generate --show` only prints a key. Use it for `APP_KEY` in step 7.
+- Make the zip with the `py` command. `Compress-Archive` in Windows PowerShell 5.1 writes backslash paths, which can break when extracted on Linux.
+- Push the branch you want to deploy.
+
+### 2. Subdomain and database
+
+1. **Websites & Domains → Add Subdomain** (skip if it exists).
+2. **Databases → Add Database**: new name, new user, generated password. Note all three for step 7.
+   - The server is `db2.paukhost.com:3306`, not `localhost`.
+   - Plesk adds the `budipobednik_` prefix to both names.
+
+### 3. Code from Git
+
+1. **SITE → Get Started → Deploy using Git** (later: **Dashboard → Git**).
+2. Remote repository, URL `https://github.com/alex-pcode/ChickenCare.git`.
+3. Leave **Username** and **Password** empty. The repo is public, and Chrome likes to autofill the hosting login here. Check again every time you open the repository settings.
+4. Deployment mode **Manual**, deployment directory `/SITE`, post deployment actions **off** (see Troubleshooting).
+5. **Create**, then pick the branch on the repository card. It starts on `main`.
+6. **Deploy now**.
+
+### 4. Document root
+
+**Hosting & DNS → Hosting Settings → Document root**: `SITE/public`, then **Save**. Leave the system user's password field empty.
+
+### 5. PHP 8.3
+
+**Dashboard → PHP**: version `8.3.x`, run as **FPM application served by Apache**, then **Apply**. New subdomains start on 8.1, which is too old.
+
+### 6. SSL
+
+**Dashboard → SSL/TLS Certificates → More options → Install a free basic certificate provided by Let's Encrypt → Install → Get it free**. The larger offers above it are paid. It renews automatically.
+
+### 7. `.env`
+
+Create a file named `.env` and upload it with **Files** to `/SITE`, next to `artisan`. File Manager opens in `public/`, so go up one folder first.
+
+```env
+APP_NAME=ChickenCare
+APP_ENV=production
+APP_KEY=                      # from step 1
+APP_DEBUG=false
+APP_URL=https://SITE
+APP_LOCALE=en
+APP_FALLBACK_LOCALE=en
+APP_UI_VERSION=v2
+
+LOG_CHANNEL=stack
+LOG_STACK=daily
+LOG_LEVEL=warning
+
+DB_CONNECTION=mysql
+DB_HOST=db2.paukhost.com
+DB_PORT=3306
+DB_DATABASE=                  # from step 2
+DB_USERNAME=
+DB_PASSWORD=
+
+SESSION_DRIVER=file
+SESSION_COOKIE=chickencare_session
+SESSION_SECURE_COOKIE=true
+CACHE_STORE=file
+QUEUE_CONNECTION=sync
+
+MAIL_MAILER=log               # emails are only logged until SMTP is set
+
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REDIRECT_URI="${APP_URL}/auth/google/callback"
+FACEBOOK_CLIENT_ID=
+FACEBOOK_CLIENT_SECRET=
+FACEBOOK_REDIRECT_URI="${APP_URL}/auth/facebook/callback"
+```
+
+Redis also works on this host (see the Redis section). It has no password, so files are the safer default for sessions.
+
+### 8. Frontend assets
+
+In **Files**, open `/SITE/public`, upload `build.zip`, choose **Extract Files**, then remove the zip. You should end up with `public/build/manifest.json`.
+
+### 9. Composer, migrations and caches
+
+1. **Laravel → Scan** and wait until the app is listed. It is only found once steps 3 and 4 are done.
+2. **Composer** tab. Press the run arrow; Enter may do nothing:
+   ```
+   install --no-dev --optimize-autoloader
+   ```
+3. **Artisan** tab, one at a time. Check that `db:show` names the new database before you migrate:
+   ```
+   db:show
+   migrate --force
+   storage:link
+   optimize
+   ```
+
+No cron job or queue worker is needed at the moment: the app has no scheduled tasks and the queue runs as `sync`.
+
+### 10. Copy the local data (optional)
+
+Only into a database that was just migrated and has no users. Dump inside the container, because PowerShell's `>` changes the file's encoding. `-p` asks for `DB_PASSWORD` from the local `.env`.
+
+```powershell
+docker exec -it chickencare-db mariadb-dump -uchickencare -p --no-create-info --complete-insert --single-transaction --skip-triggers --no-tablespaces --default-character-set=utf8mb4 --ignore-table=chickencare.migrations --ignore-table=chickencare.cache --ignore-table=chickencare.cache_locks --ignore-table=chickencare.sessions --ignore-table=chickencare.jobs --ignore-table=chickencare.job_batches --ignore-table=chickencare.failed_jobs --ignore-table=chickencare.password_reset_tokens --result-file=/tmp/data.sql chickencare
+docker cp chickencare-db:/tmp/data.sql data.sql
+docker exec chickencare-db rm /tmp/data.sql
+```
+
+1. **Replace default passwords in `data.sql` before uploading.** Seeded accounts use `password`, which is visible in this public repo. For each one, swap its hash in the file for a new one:
+   ```powershell
+   C:\php83\php.exe -r "echo password_hash('NEW-PASSWORD', PASSWORD_BCRYPT, ['cost' => 12]);"
+   ```
+2. If the first line of the file mentions `sandbox mode`, delete that line.
+3. **Databases → the new database → Import dump**: choose the file and **untick "Recreate the database"**. The file holds only data, and recreating would drop the tables.
+4. Compare the row counts from `db:show --counts` with the local database, then delete `data.sql`.
+
+### 11. Check
+
+```powershell
+curl.exe -I https://SITE/                      # 200
+curl.exe -I http://SITE/                       # 301 to https
+curl.exe -I https://SITE/login                 # 200
+curl.exe -I https://SITE/build/manifest.json   # 200
+curl.exe -I https://SITE/sw.js                 # 200, no-cache
+curl.exe -I https://SITE/.env                  # 403 or 404, never 200
+```
+
+`about` in the Artisan tab should show production, debug off, and config, routes and views cached. Then sign in and open a few pages.
+
+### Later deploys
+
+1. **Git → Pull now → Deploy now**. This also turns maintenance mode on and off and runs Composer.
+2. If JS or SCSS changed, repeat step 8 straight away.
+3. In the Artisan tab run `migrate --force`, then `optimize`. Do not skip this: a deploy clears the config cache but leaves the old route cache in place.
 
 ---
 
 ## Troubleshooting
 
+- **`php: command not found` after a deploy** → Plesk's Git deploy actions cannot find PHP on chicken.gost.rs. Leave them off and run the commands in Laravel Toolkit's Artisan tab.
 - **500 on any page** → check `storage/logs/laravel.log`
 - **"Vite manifest not found"** → rebuild and upload `public/build/`
 - **"php version 8.1 does not satisfy"** on composer → Toolkit is using wrong CLI version; select PHP 8.3 in the composer UI
