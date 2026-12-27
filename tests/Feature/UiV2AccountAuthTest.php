@@ -32,7 +32,7 @@ class UiV2AccountAuthTest extends TestCase
             ->assertSee('open-password-reset-dialog', false)
             ->assertSee('hx-post="'.route('app.account.password-reset-link').'"', false)
             ->assertSee('failedItemsPanel()', false)
-            ->assertSeeInOrder(['v2-tabs', 'id="av2-hero-title" data-refresh>Dana Hill', 'id="av2-hero-figures"', __('account.billing.tiers.premium'), 'id="account-tab-content"'], false)
+            ->assertSeeInOrder(['id="av2-hero-title" data-refresh>Dana Hill', 'id="av2-hero-figures"', __('account.billing.tiers.premium'), 'v2-tabs', 'id="account-tab-content"'], false)
             ->assertSee('images/cute chicken fixing icon.webp', false)
             ->assertDontSee('app-layout__content--narrow', false);
 

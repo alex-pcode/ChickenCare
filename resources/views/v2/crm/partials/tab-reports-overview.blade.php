@@ -23,11 +23,11 @@
 @endphp
 
 <div id="crm-reports-overview-wrapper" class="crmr-overview"
-     x-data="{ custom: {{ $period === 'custom' ? 'true' : 'false' }} }"
-     hx-get="{{ route('app.crm.reports', array_filter(['view' => 'overview', 'period' => $period, 'from' => $from, 'to' => $to])) }}"
-     hx-trigger="crm:changed from:body"
-     hx-target="#crm-reports-content"
-     hx-swap="innerHTML">
+     x-data="{ custom: {{ $period === 'custom' ? 'true' : 'false' }} }">
+    {{-- Reloads the report after a change. On its own, so the tabs are not inside an element with a target. --}}
+    <div hidden hx-get="{{ route('app.crm.reports', array_filter(['view' => 'overview', 'period' => $period, 'from' => $from, 'to' => $to])) }}"
+         hx-trigger="crm:changed from:body" hx-target="#crm-reports-content" hx-swap="innerHTML"></div>
+
     <x-v2.panel class="crmr-panel" :title="__('crm.reports.revenue_overview')">
         <x-slot:action>
             <select id="crm-period" class="v2-input v2-input--select crmr-period" aria-label="{{ __('crm.reports.revenue_overview') }}"
@@ -60,6 +60,8 @@
             </x-slot:facts>
         @endif
     </x-v2.panel>
+
+    @include('crm.partials.reports-nav', ['current' => 'overview'])
 
     @if (! $hasData)
         <x-v2.card>

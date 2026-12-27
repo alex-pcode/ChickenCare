@@ -37,8 +37,8 @@ class UiV2CrmTest extends TestCase
             ->assertSee('2 sales recorded in June.')
             ->assertSee('v2-panel__facts', false)
             ->assertSeeInOrder([__('ui_v2.crm.hero_this_month'), 'Last month to the 17th', __('ui_v2.crm.hero_customers')])
-            // Tabs, then the full-width panel, then the part the tabs swap
-            ->assertSeeInOrder(['crmv2-nav', 'crmv2-hero-title', 'crmv2-hero-figures', 'id="crm-tab-content"'], false)
+            // The full-width panel, then the tabs, then the part they swap
+            ->assertSeeInOrder(['crmv2-hero-title', 'crmv2-hero-figures', 'crmv2-nav', 'id="crm-tab-content"'], false)
             ->assertSee(__('crm.tabs.quick_sale'))
             ->assertSee(__('crm.tabs.customers'))
             ->assertSee('href="'.route('app.crm.reports').'"', false)
@@ -256,7 +256,10 @@ class UiV2CrmTest extends TestCase
             $response->assertSee('id="'.$id.'"', false);
         }
 
+        $this->assertSame(1, substr_count($response->getContent(), 'class="crmr-nav"'));
+
         $response->assertSee('data-v2-chart=', false)
+            ->assertSeeInOrder(['id="crm-reports-content"', 'crmr-panel', 'crmr-nav', 'crmr-charts'], false)
             ->assertSee('hx-trigger="crm:changed from:body"', false)
             // htmx names the target itself: it must be the one the controller answers with a fragment
             ->assertSee('hx-target="#crm-reports-content"', false)
@@ -287,7 +290,8 @@ class UiV2CrmTest extends TestCase
             ->assertSee('value="2026-06-01"', false)
             ->assertSee('June order')
             ->assertDontSee('February order')
-            ->assertDontSee('crmr-nav', false);
+            // The tabs come with each report, under its panel
+            ->assertSeeInOrder(['crmr-panel', 'crmr-nav', 'crmv2-tabs', 'id="crmr-view-overview"', 'aria-current="true"', 'id="crmr-view-customer"', 'June order'], false);
 
         $this->v2($user)->get(route('app.crm.reports', ['view' => 'customer']), $headers)
             ->assertOk()
@@ -296,7 +300,12 @@ class UiV2CrmTest extends TestCase
             ->assertSee('name="customer_id"', false)
             ->assertSee('hx-get="'.route('app.crm.reports', ['view' => 'customer']).'" hx-trigger="change"', false)
             ->assertSee(__('crm.reports.select_customer_title'))
-            ->assertDontSee('crmr-nav', false);
+            ->assertSeeInOrder(['crmr-panel', 'crmr-nav', 'id="crmr-view-overview"', 'id="crmr-view-customer"', 'aria-current="true"'], false);
+
+        $chosen = $this->v2($user)->get(route('app.crm.reports', ['view' => 'customer', 'customer_id' => $customer->id]), $headers)
+            ->assertOk()
+            ->assertSeeInOrder(['crmr-panel', 'Green Bakery', 'crmr-nav', 'id="crmr-view-customer"', 'aria-current="true"'], false);
+        $this->assertSame(1, substr_count($chosen->getContent(), 'class="crmr-nav"'));
     }
 
     public function test_reports_per_customer_states(): void

@@ -1,8 +1,8 @@
-<div id="crm-reports-customer-wrapper" class="crmr-overview"
-     hx-get="{{ route('app.crm.reports', array_filter(['view' => 'customer', 'customer_id' => $customerId])) }}"
-     hx-trigger="crm:changed from:body"
-     hx-target="#crm-reports-content"
-     hx-swap="innerHTML">
+<div id="crm-reports-customer-wrapper" class="crmr-overview">
+    {{-- Reloads the report after a change. On its own, so the tabs are not inside an element with a target. --}}
+    <div hidden hx-get="{{ route('app.crm.reports', array_filter(['view' => 'customer', 'customer_id' => $customerId])) }}"
+         hx-trigger="crm:changed from:body" hx-target="#crm-reports-content" hx-swap="innerHTML"></div>
+
     @php
         $missing = ! empty($customerId) && ! ($customerReport['found'] ?? false);
     @endphp
@@ -12,6 +12,8 @@
             {{ __($missing ? 'crm.reports.customer_not_found_description' : 'crm.reports.select_customer_description') }}
             <x-slot:action>@include('crm.partials.customer-picker')</x-slot:action>
         </x-v2.panel>
+
+        @include('crm.partials.reports-nav', ['current' => 'customer'])
     @else
         @php
             $cr = $customerReport;
@@ -42,6 +44,8 @@
                 <x-v2.panel.fact :label="__('crm.reports.avg_sale')" :value="'$'.$cr['avgSale']" :note="__('crm.reports.per_transaction')" />
             </x-slot:facts>
         </x-v2.panel>
+
+        @include('crm.partials.reports-nav', ['current' => 'customer'])
 
         @if ($hasTrend || $hasEggs)
             <div @class(['crmr-duo', 'crmr-duo--both' => $hasTrend && $hasEggs])>

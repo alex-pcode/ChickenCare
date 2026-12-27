@@ -4,12 +4,12 @@
 
 @section('content')
 <div class="crmv2">
-    {{-- Tabs first, as on Reports, so they stay put. Only the content under the panel is swapped. --}}
+    @include('crm.partials.hero')
+
+    {{-- Right above the content they swap --}}
     <div class="crmv2-nav">
         @include('crm.partials.tabs', ['active' => $activeTab])
     </div>
-
-    @include('crm.partials.hero')
 
     <div class="has-loading-skeleton" id="crm-tab-content" data-loading-skeleton="crm-tab">
         @include("crm.partials.tab-{$activeTab}")

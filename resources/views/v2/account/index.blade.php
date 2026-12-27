@@ -27,6 +27,8 @@
     x-on:account-password-reset-failed.window="show('error', $event.detail?.message || @js(__('account.messages.password_reset_failed')))"
     x-on:htmx:before:request="errors = []; banner = null"
     x-on:htmx:response:error="if (window.ChickenCare.htmx.responseOf($event).status === 422) { errors = window.ChickenCare.htmx.extractErrors($event); }">
+    @include('account.partials.hero')
+
     <x-v2.tabs :label="__('account.page.tabs_aria_label')">
         @foreach (['profile', 'farm', 'billing'] as $id)
             <x-v2.tabs.tab :active="$tab === $id"
@@ -36,8 +38,6 @@
                 hx-swap="innerHTML">{{ __('account.tabs.'.$id) }}</x-v2.tabs.tab>
         @endforeach
     </x-v2.tabs>
-
-    @include('account.partials.hero')
 
     <div id="account-banner">
         <template x-if="banner">
