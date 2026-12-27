@@ -19,7 +19,7 @@ return [
         'items' => [
             [
                 'title' => 'Bez praćenja',
-                'body' => 'Nema Google Analytics-a, nema Facebook Pixel-a, nema reklamnih trekera ni snimača sesija. Ne pratimo vas po internetu. Možete proveriti izvorni kod stranice — nema skripti za praćenje.',
+                'body' => 'Nema Google Analytics-a, nema Facebook Pixel-a, nema reklamnih trekera ni snimača sesija. Ne pratimo vaš po internetu. Možete proveriti izvorni kod stranice — nema skripti za praćenje.',
             ],
             [
                 'title' => 'Ne prodajemo vaše podatke',
@@ -64,7 +64,7 @@ return [
                     'Podaci za prijavu putem društvenih mreža — ako se prijavite preko Google-a ili Facebook-a, od tog provajdera dobijamo vaše ime, imejl adresu i URL profilne slike. Ništa više.',
                     'Podaci koje unesete — evidencija o jatu i turama, broj jaja, zalihe hrane, troškovi, ciljevi štednje i (na premium nalogu) podaci o kupcima i prodaji koje odlučite da dodate.',
                     'Podešavanja naloga — vaš jezik, tema, valuta i ciljevi.',
-                    'Tehnički podaci — vaša IP adresa, tip pregledača i aktivnost sesije. Ovo čuvamo da bismo vas bezbedno prijavili i zaštitili vaš nalog, a ne da bismo vas pratili.',
+                    'Tehnički podaci — vaša IP adresa, tip pregledača i aktivnost sesije. Ovo čuvamo da bismo vaš bezbedno prijavili i zaštitili vaš nalog, a ne da bismo vaš pratili.',
                 ],
             ],
             [
@@ -80,17 +80,17 @@ return [
                 ],
                 'items' => [
                     'Pokretali funkcije za koje ste se prijavili i držali vaše podatke sinhronizovanim.',
-                    'Prijavili vas i održavali vaš nalog bezbednim.',
+                    'Prijavili vaš i održavali vaš nalog bezbednim.',
                     'Slali neophodne imejlove vezane za nalog, kao što su resetovanje lozinke i važna obaveštenja o usluzi. Ne šaljemo marketinške imejlove.',
                 ],
             ],
             [
                 'title' => 'Kolačići',
                 'paragraphs' => [
-                    'Koristimo mali broj kolačića i nijedan vas ne prati:',
+                    'Koristimo mali broj kolačića i nijedan vaš ne prati:',
                 ],
                 'items' => [
-                    'Kolačić sesije koji vas drži prijavljenim. Aplikacija bez njega ne može da radi.',
+                    'Kolačić sesije koji vaš drži prijavljenim. Aplikacija bez njega ne može da radi.',
                     'Kolačić podešavanja koji pamti vaš izbor jezika i teme.',
                 ],
             ],
@@ -132,7 +132,7 @@ return [
             [
                 'title' => 'Izmene ove politike',
                 'paragraphs' => [
-                    'Ako izmenimo ovu politiku, ažuriraćemo datum na vrhu stranice. Ako je izmena značajna, potrudićemo se da vas obavestimo direktno.',
+                    'Ako izmenimo ovu politiku, ažuriraćemo datum na vrhu stranice. Ako je izmena značajna, potrudićemo se da vaš obavestimo direktno.',
                 ],
             ],
         ],

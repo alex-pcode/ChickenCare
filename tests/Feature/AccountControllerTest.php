@@ -362,7 +362,7 @@ class AccountControllerTest extends TestCase
         $response->assertSee('Trenutni paket');
         $response->assertSee('Besplatni');
         $response->assertSee('Dostupne su osnovne funkcije');
-        $response->assertSee('Predjite na Premium (uskoro)');
+        $response->assertSee('Pređite na Premium (uskoro)');
         $response->assertDontSee('account.billing.current_plan', false);
     }
 
@@ -374,7 +374,7 @@ class AccountControllerTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Resetovanje lozinke');
-        $response->assertSee('Resetujte lozinku tako sto cete dobiti bezbedan link putem e-poste');
+        $response->assertSee('Resetujte lozinku tako što ćete dobiti bezbedan link putem e-pošte');
         $response->assertSee('Resetuj lozinku');
     }
 

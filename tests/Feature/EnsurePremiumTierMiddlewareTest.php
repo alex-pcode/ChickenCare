@@ -45,7 +45,7 @@ class EnsurePremiumTierMiddlewareTest extends TestCase
         $this->actingAs($user)
             ->get('/app/expenses')
             ->assertRedirect('/app')
-            ->assertSessionHas('warning', 'Predjite na Premium da biste pristupili ovoj funkciji.');
+            ->assertSessionHas('warning', 'Pređite na Premium da biste pristupili ovoj funkciji.');
     }
 
     public function test_free_user_htmx_request_returns_premium_gate_partial(): void

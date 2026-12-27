@@ -189,7 +189,7 @@ class SocialAuthenticationTest extends TestCase
             ->get(route('social.redirect', ['provider' => 'google']));
 
         $response->assertRedirect(route('login'));
-        $response->assertSessionHas('auth_error', 'Prijava preko Google jos nije podesena.');
+        $response->assertSessionHas('auth_error', 'Prijava preko Google još nije podešena.');
     }
 
     private function fakeProviderUser(string $id, string $name, ?string $email, ?string $avatar = null): SocialiteUser

@@ -75,7 +75,7 @@ class DeferredFeatureTranslationTest extends TestCase
         $pageResponse->assertSee('Nema prodaje ovog meseca');
         $pageResponse->assertSee('Prodaja');
         $pageResponse->assertSee('Kupci');
-        $pageResponse->assertSee('Izvestaji');
+        $pageResponse->assertSee('Izveštaji');
 
         $tabResponse = $this->actingAs($user)
             ->withHeaders([
@@ -89,7 +89,7 @@ class DeferredFeatureTranslationTest extends TestCase
         $tabResponse->assertSee('Kupci');
         $tabResponse->assertSee('+ Dodaj kupca');
         $tabResponse->assertSee('Izmeni Marko Markovic');
-        $tabResponse->assertSee('Obrisi Marko Markovic');
+        $tabResponse->assertSee('Obriši Marko Markovic');
         $tabResponse->assertDontSee('Customers');
 
         $quickSaleResponse = $this->actingAs($user)
@@ -138,18 +138,18 @@ class DeferredFeatureTranslationTest extends TestCase
         $response = $this->actingAs($user)->get(route('app.savings.index'));
 
         $response->assertOk();
-        $response->assertSee('Analiza ustede');
+        $response->assertSee('Analiza uštede');
         $response->assertSee('Finansijski pregled');
         $response->assertSee('Cena jajeta');
         $response->assertSee('Dobili ste');
-        $response->assertSee('Ustedeli ste');
-        $response->assertSee('Ulozili ste');
-        $response->assertSee('Neto usteda');
-        $response->assertSee('ukupan trosak po jajetu');
-        $response->assertSee('jaja za pokrice svih troskova');
+        $response->assertSee('Uštedeli ste');
+        $response->assertSee('Uložili ste');
+        $response->assertSee('Neto ušteda');
+        $response->assertSee('ukupan trošak po jajetu');
+        $response->assertSee('jaja za pokriće svih troškova');
         $response->assertSee('jaja');
         $response->assertDontSee('eggs to cover all costs');
-        $response->assertSee('Prosli ste');
+        $response->assertSee('Prošli ste');
         $response->assertSee('Poklonili ste');
         $response->assertSee('Pojeli ste');
         $response->assertSee('Gledali ste');
@@ -165,18 +165,18 @@ class DeferredFeatureTranslationTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Kalkulator isplativosti');
-        $response->assertSee('Pocetno ulaganje');
+        $response->assertSee('Početno ulaganje');
         $response->assertSee('Minimalna postavka');
         $response->assertSee('Metod nabavke');
-        $response->assertSee('Odgajajte pilice');
+        $response->assertSee('Odgajajte piliće');
         $response->assertSee('Parametri postavke');
-        $response->assertSee('Budzetski pristup');
+        $response->assertSee('Budžetski pristup');
         $response->assertSee('Finansijska analiza');
-        $response->assertSee('Godisnji pregled');
-        $response->assertSee('Analiza povracaja');
+        $response->assertSee('Godišnji pregled');
+        $response->assertSee('Analiza povraćaja');
         $response->assertSee('Procena isplativosti');
-        $response->assertSee('Analiza tacke pokrica');
-        $response->assertSee('Vasa procena');
+        $response->assertSee('Analiza tačke pokrića');
+        $response->assertSee('Vaša procena');
         $response->assertSee('Preporuke');
         $response->assertDontSee('Viability Calculator');
         $response->assertDontSee('Starting Investment');
@@ -233,13 +233,13 @@ class DeferredFeatureTranslationTest extends TestCase
 
         $flockResponse->assertOk();
         $flockResponse->assertSee('Profil jata');
-        $flockResponse->assertSee('Dodaj novi dogadjaj');
-        $flockResponse->assertSee('Vremenska linija dogadjaja');
+        $flockResponse->assertSee('Dodaj novi događaj');
+        $flockResponse->assertSee('Vremenska linija događaja');
         $flockResponse->assertSee('Nosi');
         $flockResponse->assertSee('Ne nose');
         $flockResponse->assertSee('Petlovi');
         $flockResponse->assertSee('Nabavljene su nove ptice');
-        $flockResponse->assertSee('2 ptice zahvacene');
+        $flockResponse->assertSee('2 ptice zahvaćene');
         $flockResponse->assertSee($event->date->locale('sr')->translatedFormat('d. M Y.'));
         $flockResponse->assertDontSee('New Birds Acquired');
 
@@ -252,8 +252,8 @@ class DeferredFeatureTranslationTest extends TestCase
         $batchesResponse->assertSee('Nosi');
         $batchesResponse->assertSee('Ne nosi');
         $batchesResponse->assertSee('Nije postavljeno');
-        $batchesResponse->assertSee('Prikazi detalje za Mlade');
-        $batchesResponse->assertSee('Izmeni datum nosenja za Mlade');
+        $batchesResponse->assertSee('Prikaži detalje za Mlade');
+        $batchesResponse->assertSee('Izmeni datum nošenja za Mlade');
         $batchesResponse->assertSee($notLayingBatch->acquisition_date->locale('sr')->translatedFormat('d. M Y.'));
         $batchesResponse->assertDontSee('Laying');
     }
@@ -271,7 +271,7 @@ class DeferredFeatureTranslationTest extends TestCase
         $response = $this->actingAs($user)->get(route('app.eggs.index'));
 
         $response->assertOk();
-        $response->assertSee('Pracenje jaja');
+        $response->assertSee('Praćenje jaja');
         $response->assertSee('Evidentiraj dnevna jaja');
         $response->assertSee('Broj jaja');
         $response->assertSee('Nedavni unosi');

@@ -60,7 +60,7 @@ class RegistrationTest extends TestCase
         $response->assertSee('Registrujte se');
         $response->assertSee('Registrujte se putem Google');
         $response->assertSee('ili se registrujte e-postom');
-        $response->assertSee('Vec ste registrovani?');
+        $response->assertSee('Već ste registrovani?');
         $response->assertDontSee('auth.pages.register.title', false);
     }
 }

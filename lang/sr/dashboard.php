@@ -5,34 +5,34 @@ return [
         'title' => 'Početna',
     ],
     'welcome' => [
-        'heading' => 'Dobro dosli, :name',
+        'heading' => 'Dobro došli, :name',
         'messages' => [
-            'start' => 'Hajde da podesimo vase jato.',
-            'progress' => 'Podeseno :percentage% — zavrsimo podesavanje vaseg jata.',
-            'complete' => 'Vase jato je potpuno podeseno. Evo danasnjeg pregleda.',
+            'start' => 'Hajde da podesimo vaše jato.',
+            'progress' => 'Podešeno :percentage% — završimo podešavanje vašeg jata.',
+            'complete' => 'Vaše jato je potpuno podešeno. Evo današnjeg pregleda.',
         ],
     ],
     'setup' => [
         'phase_headings' => [
-            'new' => '🚀 Pocetak rada',
+            'new' => '🚀 Početak rada',
             'getting-started' => '📈 Razvijanje gazdinstva',
             'active' => '⚡ Napredne funkcije',
-            'power' => '🎯 Zavrsni koraci',
+            'power' => '🎯 Završni koraci',
         ],
-        'progress_title' => 'Napredak podesavanja',
+        'progress_title' => 'Napredak podešavanja',
         'points' => 'poena',
         'phases' => [
             'new' => [
                 'label' => 'Novi korisnik',
-                'message' => 'Zapocnite osnovno podesavanje',
+                'message' => 'Započnite osnovno podešavanje',
             ],
             'getting-started' => [
-                'label' => 'Pocetak rada',
-                'message' => 'Prosirite rad na osnovne funkcije',
+                'label' => 'Početak rada',
+                'message' => 'Proširite rad na osnovne funkcije',
             ],
             'active' => [
                 'label' => 'Aktivan korisnik',
-                'message' => 'Otkljucajte napredne funkcije',
+                'message' => 'Otključajte napredne funkcije',
             ],
             'power' => [
                 'label' => 'Napredni korisnik',
@@ -49,8 +49,8 @@ return [
                 'action' => 'Dodaj jaja',
             ],
             'add-expense' => [
-                'label' => 'Zabelezite trosak',
-                'action' => 'Dodaj trosak',
+                'label' => 'Zabeležite trošak',
+                'action' => 'Dodaj trošak',
             ],
             'add-feed' => [
                 'label' => 'Pratite zalihe hrane',
@@ -67,11 +67,11 @@ return [
         'last_7_days' => 'Poslednjih 7 dana',
         'previous' => 'prethodno',
         'this_month' => 'Ovaj mesec',
-        'last_month' => 'prosli mesec',
+        'last_month' => 'prošli mesec',
     ],
     'production_chart' => [
         'title' => '📊 Trend proizvodnje za 30 dana',
-        'aria_label' => 'stubicasti grafikon proizvodnje jaja za 30 dana',
+        'aria_label' => 'stubičasti grafikon proizvodnje jaja za 30 dana',
         'tooltip_suffix' => 'jaja',
     ],
     'financial' => [
@@ -98,11 +98,11 @@ return [
     'recent_activity' => [
         'heading' => 'Nedavne aktivnosti',
         'empty_title' => 'Nema nedavnih aktivnosti',
-        'empty_description' => 'Pocnite da pratite jaja, prodaju ili dogadjaje jata da biste ovde videli aktivnosti.',
+        'empty_description' => 'Počnite da pratite jaja, prodaju ili događaje jata da biste ovde videli aktivnosti.',
         'types' => [
             'egg' => 'Jaja',
             'sale' => 'Prodaja',
-            'event' => 'Dogadjaj',
+            'event' => 'Događaj',
         ],
         'items' => [
             'egg' => 'Sakupljeno je :count jaja',

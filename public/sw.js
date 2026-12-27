@@ -1,4 +1,4 @@
-const SW_VERSION = '2026-12-27-3';
+const SW_VERSION = '2026-12-27-4';
 const CACHE_PREFIX = 'chickencare-sw-';
 const PRECACHE_NAME = `${CACHE_PREFIX}precache-v${SW_VERSION}`;
 const ASSET_CACHE_NAME = `${CACHE_PREFIX}assets-v${SW_VERSION}`;
@@ -275,12 +275,12 @@ function localizedQueueMessage(key) {
             interactiveHtmlFailure: 'This offline item needs manual review before it can be completed.',
         },
         sr: {
-            fragmentOffline: 'Trenutno ste van mreze. Pokusajte ponovo kada se veza vrati.',
-            reviewFailed: 'ChickenCare nije mogao da sinhronizuje jedan offline unos. Pregledajte ga u podesavanjima naloga.',
-            sessionExpired: 'Sesija je istekla pre nego sto je offline unos mogao da se sinhronizuje.',
-            csrfRetryFailed: 'ChickenCare nije mogao da osvezi sesiju da bi sinhronizovao ovaj unos.',
-            networkError: 'ChickenCare trenutno ne moze da pristupi mrezi.',
-            interactiveHtmlFailure: 'Ovaj offline unos zahteva rucni pregled pre zavrsetka.',
+            fragmentOffline: 'Trenutno ste van mreže. Pokušajte ponovo kada se veza vrati.',
+            reviewFailed: 'ChickenCare nije mogao da sinhronizuje jedan offline unos. Pregledajte ga u podešavanjima naloga.',
+            sessionExpired: 'Sesija je istekla pre nego što je offline unos mogao da se sinhronizuje.',
+            csrfRetryFailed: 'ChickenCare nije mogao da osveži sesiju da bi sinhronizovao ovaj unos.',
+            networkError: 'ChickenCare trenutno ne može da pristupi mreži.',
+            interactiveHtmlFailure: 'Ovaj offline unos zahteva ručni pregled pre završetka.',
         },
     };
 

@@ -164,7 +164,7 @@ class DashboardControllerTest extends TestCase
         $response = $this->actingAs($user)->get('/app/');
 
         $response->assertOk();
-        $response->assertSee('Dobro dosli, Aleks');
+        $response->assertSee('Dobro došli, Aleks');
         $response->assertSee('Metrike proizvodnje');
         $response->assertSee('Nedavne aktivnosti');
         $response->assertSee('Premium funkcija');

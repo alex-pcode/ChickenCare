@@ -34,7 +34,7 @@ class AuthRedirectTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Potvrdite lozinku');
-        $response->assertSee('Ovo je zasticeni deo aplikacije. Potvrdite lozinku pre nego sto nastavite.');
+        $response->assertSee('Ovo je zaštićeni deo aplikacije. Potvrdite lozinku pre nego što nastavite.');
         $response->assertSee('Potvrdi');
         $response->assertDontSee('auth.pages.confirm_password.title', false);
     }
@@ -51,9 +51,9 @@ class AuthRedirectTest extends TestCase
             ->get('/verify-email');
 
         $response->assertOk();
-        $response->assertSee('Verifikujte e-postu');
-        $response->assertSee('Novi link za verifikaciju je poslat na adresu e-poste koju ste naveli prilikom registracije.');
-        $response->assertSee('Posalji ponovo verifikacioni imejl');
+        $response->assertSee('Verifikujte e-poštu');
+        $response->assertSee('Novi link za verifikaciju je poslat na adresu e-pošte koju ste naveli prilikom registracije.');
+        $response->assertSee('Pošalji ponovo verifikacioni imejl');
         $response->assertSee('Odjavite se');
         $response->assertDontSee('auth.pages.verify_email.title', false);
     }

@@ -29,7 +29,7 @@ return [
         'description' => 'opis',
         'amount' => 'iznos',
         'count' => 'broj jaja',
-        'size' => 'velicina',
+        'size' => 'veličina',
         'color' => 'boja',
         'notes' => 'napomene',
     ],

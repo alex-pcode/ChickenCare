@@ -54,14 +54,14 @@ const QUEUE_TRANSLATIONS = {
         interactiveHtmlFailure: 'This offline item needs manual review before it can be completed.',
     },
     sr: {
-        savedOffline: 'Sacuvano van mreze - sinhronizovace se kada se veza vrati.',
+        savedOffline: 'Sačuvano van mreže - sinhronizovaće se kada se veza vrati.',
         synced: 'Sinhronizovano.',
-        reviewFailed: 'ChickenCare nije mogao da sinhronizuje jedan offline unos. Pregledajte ga u podesavanjima naloga.',
-        onlineOnly: 'Ova radnja zahteva aktivnu vezu i ne moze da se cuva offline.',
-        networkError: 'ChickenCare trenutno ne moze da pristupi mrezi.',
-        sessionExpired: 'Sesija je istekla pre nego sto je offline unos mogao da se sinhronizuje.',
-        csrfRetryFailed: 'ChickenCare nije mogao da osvezi sesiju da bi sinhronizovao ovaj unos.',
-        interactiveHtmlFailure: 'Ovaj offline unos zahteva rucni pregled pre zavrsetka.',
+        reviewFailed: 'ChickenCare nije mogao da sinhronizuje jedan offline unos. Pregledajte ga u podešavanjima naloga.',
+        onlineOnly: 'Ova radnja zahteva aktivnu vezu i ne može da se čuva offline.',
+        networkError: 'ChickenCare trenutno ne može da pristupi mreži.',
+        sessionExpired: 'Sesija je istekla pre nego što je offline unos mogao da se sinhronizuje.',
+        csrfRetryFailed: 'ChickenCare nije mogao da osveži sesiju da bi sinhronizovao ovaj unos.',
+        interactiveHtmlFailure: 'Ovaj offline unos zahteva ručni pregled pre završetka.',
     },
 };
 

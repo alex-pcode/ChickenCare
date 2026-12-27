@@ -69,7 +69,7 @@ class PasswordResetTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Zaboravljena lozinka');
-        $response->assertSee('Posalji link za resetovanje lozinke');
+        $response->assertSee('Pošalji link za resetovanje lozinke');
         $response->assertDontSee('auth.pages.forgot_password.title', false);
     }
 
