@@ -137,7 +137,7 @@ class UiV2ShellTest extends TestCase
         $new = $this->page($user, 'v2')->assertSee('<html lang="sr">', false);
 
         $this->assertSame($this->texts($this->page($user, 'v1'), 'sidebar__link'), $this->texts($new, 'sidebar__link'));
-        $this->assertStringContainsString('Kontrolna tabla', $this->texts($new, 'sidebar__link')[0]);
+        $this->assertStringContainsString('Početna', $this->texts($new, 'sidebar__link')[0]);
     }
 
     private function page(User $user, string $version, string $route = 'app.account.index'): TestResponse

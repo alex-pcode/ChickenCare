@@ -83,6 +83,7 @@ class UiV2ViabilityTest extends TestCase
             ->assertSee('viabilityGrowth(', false)
             ->assertDontSee('viabilityV2(', false)
             ->assertSee(__('ui_v2.growth.title'))
+            ->assertSeeInOrder(['vv2-stepper', 'id="bird-count"', 'vv2-nav', 'vv2-flock', 'vv2-flock__value', 'vv2-answers'], false)
             ->assertSee(__('ui_v2.growth.flock_now'))
             ->assertSee(__('ui_v2.growth.laying_yours'))
             ->assertDontSee(__('ui_v2.growth.feed_yours'))

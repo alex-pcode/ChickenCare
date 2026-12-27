@@ -23,6 +23,7 @@ $hole: $plum;
 
     &__top {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         flex: 1 0 auto;
         align-content: start;
         justify-items: center;
@@ -457,14 +458,29 @@ $hole: $plum;
 }
 
 @container (max-width: 40rem) {
-    .ui-v2 .vv2-stage { min-height: 38rem; }
-    .ui-v2 .vv2-stage__top { padding: 1.75rem 1rem 0; }
+    .ui-v2 .vv2-stage { min-height: 0; }
+    .ui-v2 .vv2-stage__top { padding: 1.5rem 1rem 0; }
+    .ui-v2 .vv2-stage:not(.is-result) .vv2-land { height: 9.5rem; }
+    .ui-v2 .vv2-stage__title,
+    .ui-v2 .vv2-step .vv2-stage__title { font-size: clamp(1.625rem, 8.5cqi, 2rem); }
     .ui-v2 .vv2-land__start,
     .ui-v2 .vv2-land__end { font-size: 1.125rem; }
     .ui-v2 .vv2-land__tick { font-size: 0.875rem; }
-    .ui-v2 .vv2-idea { width: 100%; }
+    .ui-v2 .vv2-band { justify-content: center; text-align: center; padding-inline: 1rem; }
+    .ui-v2 .vv2-idea { width: 100%; text-align: center; text-wrap: balance; }
 
-    .ui-v2 .vv2-step__hint { font-size: 1.0625rem; }
+    .ui-v2 .vv2-step__hint { font-size: 1rem; }
+    .ui-v2 .vv2-step__control { margin-top: 1.125rem; }
+    .ui-v2 .vv2-step__fact { font-size: 1rem; text-wrap: balance; }
+    .ui-v2 .vv2-stepper {
+        gap: 0.5rem;
+
+        button { flex: none; width: 3.25rem; height: 3.25rem; }
+        input { min-width: 0; font-size: clamp(3rem, 18cqi, 4.5rem); }
+    }
+
+    .ui-v2 .vv2-nav { flex-direction: column; }
+    .ui-v2 .vv2-other { flex-wrap: wrap; }
 
     // Choices as a list, the figure level with the name
     .ui-v2 .vv2-picks { grid-auto-flow: row; gap: 0.625rem; }
@@ -589,6 +605,40 @@ $hole: $plum;
     .ui-v2 .vv2-flock dl { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .ui-v2 .vv2-answers ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .ui-v2 .vv2-numbers__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container (max-width: 40rem) {
+    .ui-v2 .vv2-flock {
+        text-align: center;
+
+        dl > div {
+            display: grid;
+            grid-row: span 4;
+            grid-template-rows: subgrid;
+            row-gap: 0;
+            overflow-wrap: anywhere;
+        }
+
+        img { margin-inline: auto; }
+        dt { align-self: center; text-wrap: balance; }
+        .vv2-flock__value { font-size: clamp(1.375rem, 8cqi, 2rem); margin-block: 0.25rem; }
+        dd:last-child { font-size: 0.9375rem; text-wrap: balance; }
+    }
+
+    .ui-v2 .vv2-answers {
+        ul { grid-template-columns: minmax(0, 1fr); }
+
+        button {
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            column-gap: 0.75rem;
+            padding: 0.75rem;
+            overflow-wrap: anywhere;
+        }
+
+        img, .vv2-answers__edit { grid-row: 1 / 3; align-self: center; }
+        img { width: 2.5rem; height: 2.5rem; margin: 0; }
+        .vv2-answers__edit { position: static; grid-column: 3; }
+    }
 }
 
 @container (min-width: 62rem) {

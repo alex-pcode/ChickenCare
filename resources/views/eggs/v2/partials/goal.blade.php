@@ -1,7 +1,7 @@
 {{-- Fills as eggs are counted, then again when they are saved. --}}
 <div class="ev2-progress">
     <p class="ev2-progress__line">
-        <strong>{{ __('dashboard_v2.compare.goal', ['year' => $goal['year']]) }}</strong>
+        <strong>{{ __('eggs_v2.goal.monthly', ['month' => $goal['month']]) }}</strong>
         <span x-text="goalProgress">{{ __('dashboard_v2.compare.goal_progress', ['eggs' => $number($goal['eggs']), 'goal' => $number($goal['target'])]) }}</span>
     </p>
     <span class="ev2-progress__track" aria-hidden="true">

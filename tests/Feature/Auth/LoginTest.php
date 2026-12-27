@@ -78,7 +78,7 @@ class LoginTest extends TestCase
 
         $dashboardResponse->assertOk();
         $dashboardResponse->assertSee('<html lang="sr">', false);
-        $dashboardResponse->assertSee('Kontrolna tabla');
+        $dashboardResponse->assertSee('Početna');
     }
 
     public function test_login_page_renders_serbian_copy_when_locale_cookie_is_serbian(): void

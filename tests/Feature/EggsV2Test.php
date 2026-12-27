@@ -39,6 +39,15 @@ class EggsV2Test extends TestCase
         $this->assertSame(6, $response->viewData('calendar')['empty']);
     }
 
+    public function test_serbian_day_form_shows_additional_options(): void
+    {
+        $user = User::factory()->create(['locale' => 'sr']);
+
+        $this->actingAs($user)->get(route('app.eggs.v2'))
+            ->assertOk()
+            ->assertSeeText('Dodatne opcije');
+    }
+
     public function test_calendar_shows_day_totals_and_missing_days(): void
     {
         $user = User::factory()->create();
@@ -141,22 +150,43 @@ class EggsV2Test extends TestCase
         $this->assertSame([['key' => 'large', 'eggs' => 6, 'percent' => 100]], $response->viewData('mix')['sizes']);
     }
 
-    public function test_goal_progress_sits_beside_the_count(): void
+    public function test_goal_progress_uses_the_selected_days_month(): void
     {
-        $user = User::factory()->create(['yearly_egg_goal' => 100]);
+        $user = User::factory()->create(['yearly_egg_goal' => 1200]);
         $this->logEggs($user, '2025-12-30', 40);
-        $this->logEggs($user, '2026-02-01', 30);
+        $this->logEggs($user, '2026-02-01', 80);
+        $this->logEggs($user, '2026-02-28', 25);
+        $this->logEggs($user, '2026-06-01', 30);
 
         $response = $this->actingAs($user)->get(route('app.eggs.v2'))
-            ->assertSeeInOrder(['dv2-stepper__count', '2026 goal', '30 of 100 eggs', '70 eggs to go', 'type="submit"'], false);
-        $this->assertSame(['year' => '2026', 'eggs' => 30, 'target' => 100, 'percent' => 30.0, 'remaining' => 70], $response->viewData('goal'));
+            ->assertSeeInOrder(['dv2-stepper__count', 'June goal', '30 of 100 eggs', '70 eggs to go', 'type="submit"'], false);
+        $this->assertSame(['month' => 'June', 'eggs' => 30, 'target' => 100, 'percent' => 30.0, 'remaining' => 70], $response->viewData('goal'));
+        $this->assertSame(1200, $response->viewData('year')['goal']);
+        $this->assertSame(135, $response->viewData('year')['eggs']);
 
-        // Still this year's progress while an earlier year is on the calendar
+        $response = $this->actingAs($user)->get(route('app.eggs.v2', ['day' => '2026-02-01']))
+            ->assertSee('February goal');
+        $this->assertSame(['month' => 'February', 'eggs' => 105, 'target' => 100, 'percent' => 100, 'remaining' => 0], $response->viewData('goal'));
+
+        // Browsing the calendar alone leaves the entry date unchanged.
         $response = $this->actingAs($user)->get(route('app.eggs.v2', ['view' => '2025-12']));
         $this->assertSame(30, $response->viewData('goal')['eggs']);
 
         // An earlier year's day doesn't count towards it
         $this->actingAs($user)->get(route('app.eggs.v2', ['day' => '2025-12-30']))->assertDontSee('ev2-progress', false);
+    }
+
+    public function test_monthly_goal_rounds_to_whole_eggs_and_never_divides_by_zero(): void
+    {
+        $user = User::factory()->create(['yearly_egg_goal' => 100, 'locale' => 'sr']);
+
+        $this->actingAs($user)->get(route('app.eggs.v2'))
+            ->assertSee('Cilj za jun')
+            ->assertSee('0 od 8 jaja');
+
+        $user->update(['yearly_egg_goal' => 1]);
+        $this->actingAs($user)->get(route('app.eggs.v2'))
+            ->assertViewHas('goal', fn (array $goal): bool => $goal['target'] === 1);
     }
 
     public function test_every_view_has_the_same_row_between_the_facts_and_the_days(): void
@@ -185,12 +215,12 @@ class EggsV2Test extends TestCase
 
     public function test_seven_days_are_bars_measured_against_the_best_day(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['locale' => 'sr']);
         $this->logEggs($user, '2026-06-15', 5);
         $this->logEggs($user, '2026-06-16', 10);
 
         $this->actingAs($user)->get(route('app.eggs.v2', ['view' => '7']))
-            ->assertSeeInOrder(['height: 50%', 'height: 100%', 'ev2-calendar__foot'], false);
+            ->assertSeeInOrder(['Vaša jaja', 'ev2-facts', 'Jaja', '15', 'Dnevno', '7,5', 'Najbolji dan', '10', 'height: 50%', 'height: 100%', 'ev2-calendar__foot', 'Manje', 'Više'], false);
         $this->actingAs($user)->get(route('app.eggs.v2', ['view' => '2026-06']))
             ->assertDontSee('height: 50%', false);
     }

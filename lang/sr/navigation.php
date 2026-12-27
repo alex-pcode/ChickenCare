@@ -10,7 +10,7 @@ return [
     ],
     'menu' => [
         'section' => 'Meni',
-        'dashboard' => 'Kontrolna tabla',
+        'dashboard' => 'Početna',
         'eggs' => 'Jaja',
         'account' => 'Nalog',
     ],

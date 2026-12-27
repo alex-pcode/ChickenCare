@@ -1,7 +1,32 @@
-<tr id="crm-customer-{{ $customer->id }}">
+<tr id="crm-customer-{{ $customer->id }}" class="crmv2-customer">
     <x-v2.table.td kind="main">{{ $customer->name }}</x-v2.table.td>
-    <x-v2.table.td class="crmv2-nowrap">@if ($customer->phone){{ $customer->phone }}@else<span class="crmv2-dash">—</span>@endif</x-v2.table.td>
-    <x-v2.table.td class="crmv2-wide">@if ($customer->notes)<span title="{{ $customer->notes }}">{{ Str::limit($customer->notes, 60) }}</span>@else<span class="crmv2-dash">—</span>@endif</x-v2.table.td>
+    <x-v2.table.td class="crmv2-customer__phone">
+        @if (filled($customer->phone))
+            <strong class="crmv2-compact">{{ __('crm.customers.table.phone') }}</strong>
+            {{ $customer->phone }}
+        @else
+            <span class="crmv2-dash">—</span>
+        @endif
+    </x-v2.table.td>
+    <x-v2.table.td class="crmv2-customer__notes">
+        @if (filled($customer->notes))
+            @php($preview = Str::limit($customer->notes, 60))
+            @if ($preview !== $customer->notes)
+                <details>
+                    <summary>
+                        <strong class="crmv2-compact">{{ __('crm.customers.table.notes') }}</strong>
+                        <span>{{ $preview }}</span>
+                    </summary>
+                    <div>{{ $customer->notes }}</div>
+                </details>
+            @else
+                <strong class="crmv2-compact">{{ __('crm.customers.table.notes') }}</strong>
+                {{ $customer->notes }}
+            @endif
+        @else
+            <span class="crmv2-dash">—</span>
+        @endif
+    </x-v2.table.td>
     <x-v2.table.td class="crmv2-nowrap"><span class="crmv2-compact">{{ __('crm.customers.table.added') }} </span>{{ $customer->created_at->translatedFormat('d. M Y.') }}</x-v2.table.td>
     <x-v2.table.td kind="actions">
         <button type="button" class="v2-link"

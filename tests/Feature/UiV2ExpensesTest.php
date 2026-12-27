@@ -52,6 +52,7 @@ class UiV2ExpensesTest extends TestCase
         }
 
         $response->assertSee('hx-post="'.route('app.expenses.store').'"', false)
+            ->assertSeeInOrder(['xv2-submit', 'class="xv2-cat"', 'aria-selected="true"'], false)
             ->assertSee('hx-target="#expense-entries-body"', false)
             ->assertSee('hx-swap="afterbegin"', false)
             ->assertSee('data-offline-queue="expenses"', false)
@@ -95,7 +96,7 @@ class UiV2ExpensesTest extends TestCase
 
         $this->v2($user)->get(route('app.expenses.show-row', $expense), self::HTMX)->assertOk()
             ->assertSee('id="expense-'.$expense->id.'"', false)
-            ->assertSee('v2-cell--main', false)
+            ->assertSeeInOrder(['xv2-record', 'xv2-date', 'xv2-category', 'v2-cell--main', 'Layer pellets', 'v2-cell--num', '$30.00', 'v2-cell--actions'], false)
             ->assertSee('hx-get="'.route('app.expenses.edit-form', $expense).'"', false)
             ->assertSee('hx-get="'.route('app.expenses.delete-confirm', $expense).'"', false)
             ->assertSee('hx-target="#modal-container"', false)

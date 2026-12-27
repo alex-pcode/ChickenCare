@@ -287,12 +287,12 @@ class DashboardV2Test extends TestCase
         $serbian = Arr::dot(require lang_path('sr/dashboard_v2.php'));
         $this->assertSame(array_keys($english), array_keys($serbian));
 
-        $user = User::factory()->premium()->create(['locale' => 'sr']);
+        $user = User::factory()->premium()->create(['locale' => 'sr', 'name' => 'Aleksandar']);
         $this->logEggs($user, '2026-06-17', 21);
 
         $this->actingAs($user)->get(route('app.dashboard.v2'))
             ->assertOk()
-            ->assertSee('Danas 21 jaje')
+            ->assertSeeInOrder(['Vaše gazdinstvo, Aleksandar', 'Jaja za 7 dana', 'Danas 21 jaje', 'Raniji unos'])
             ->assertDontSee('dashboard_v2.');
     }
 

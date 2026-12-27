@@ -74,6 +74,8 @@ class UiV2CrmTest extends TestCase
     {
         $user = User::factory()->premium()->create();
         $customer = $this->customer($user, 'Ana Markovic', '065 901');
+        $notes = 'Deliver on Saturdays before noon. Call the customer before leaving the farm.';
+        $customer->update(['notes' => $notes]);
         $this->customer($user, 'Inactive Ivan', null, false);
 
         $this->v2($user)->get(route('app.crm.index', ['tab' => 'customers']), self::HTMX + ['HX-Target' => 'crm-tab-content'])
@@ -86,6 +88,7 @@ class UiV2CrmTest extends TestCase
             ->assertSee('hx-boost="false" x-on:submit.prevent="submitCustomer"', false)
             ->assertSee('id="crm-customers-table"', false)
             ->assertSee('id="crm-customer-'.$customer->id.'"', false)
+            ->assertSeeInOrder(['Ana Markovic', __('crm.customers.table.phone'), '065 901', '<summary>', __('crm.customers.table.notes'), '</summary>', $notes], false)
             ->assertSee('openEditForm(', false)
             ->assertSee('armDelete('.$customer->id.')', false)
             ->assertDontSee('Inactive Ivan');
@@ -218,6 +221,9 @@ class UiV2CrmTest extends TestCase
     public function test_pages_are_translated_to_serbian(): void
     {
         $user = User::factory()->premium()->create(['locale' => 'sr']);
+
+        $this->v2($user)->get(route('app.crm.index'))->assertOk()
+            ->assertSeeInOrder(['crmv2-hero-figures', 'Ovog meseca', 'Prošlog meseca']);
 
         $this->v2($user)->get(route('app.sales.index'))->assertOk()
             ->assertSee(trans('ui_v2.crm.record_sale', [], 'sr'))

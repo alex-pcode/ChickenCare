@@ -2,7 +2,7 @@
 
 return [
     'page' => [
-        'title' => 'Kontrolna tabla',
+        'title' => 'Početna',
     ],
     'welcome' => [
         'heading' => 'Dobro dosli, :name',

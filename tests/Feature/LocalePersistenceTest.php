@@ -36,7 +36,7 @@ class LocalePersistenceTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('<html lang="sr">', false);
-        $response->assertSee('Kontrolna tabla');
+        $response->assertSee('Početna');
     }
 
     public function test_unsupported_browser_locale_falls_back_to_english(): void

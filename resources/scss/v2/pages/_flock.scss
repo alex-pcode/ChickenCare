@@ -65,6 +65,13 @@
 // so the two counts stay side by side.
 @container (max-width: 40rem) {
     .ui-v2 .fv2 .fv2-facts {
+        text-align: center;
+
+        .v2-panel__fact-image { margin-inline: auto; }
+
+        .v2-panel__fact:has(.v2-change) { padding-inline: 0.625rem; }
+        .v2-panel__value:has(> .v2-change) { flex-direction: column; }
+
         > li:nth-child(5):last-child,
         > li:nth-child(5):nth-last-child(3) { grid-column: 1 / -1; }
     }

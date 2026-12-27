@@ -64,7 +64,7 @@ return [
         'access_confirm' => 'Imate pun pristup ChickenCare platformi.',
         'support_hint' => 'Treba vam pomoc oko naplate? Obratite se podrsci.',
         'features' => [
-            'Analitika i uvidi na kontrolnoj tabli',
+            'Analitika i uvidi na početnoj stranici',
             'Upravljanje mojim jatom',
             'Upravljanje odnosima sa kupcima',
             'Pracenje troskova',

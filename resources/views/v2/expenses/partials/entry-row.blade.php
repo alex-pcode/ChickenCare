@@ -1,8 +1,8 @@
 @php($when = ['date' => $expense->date->translatedFormat('d. M Y.')])
 
-<tr id="expense-{{ $expense->id }}">
+<tr id="expense-{{ $expense->id }}" class="xv2-record">
     <x-v2.table.td class="xv2-date">{{ $expense->date->format('Y-m-d') }}</x-v2.table.td>
-    <x-v2.table.td>{{ \App\Enums\ExpenseCategory::tryFrom((string) $expense->category)?->label() ?? ucfirst((string) $expense->category) }}</x-v2.table.td>
+    <x-v2.table.td class="xv2-category">{{ \App\Enums\ExpenseCategory::tryFrom((string) $expense->category)?->label() ?? ucfirst((string) $expense->category) }}</x-v2.table.td>
     <x-v2.table.td kind="main">{{ $expense->description }}</x-v2.table.td>
     <x-v2.table.td kind="num">@usd($expense->amount)</x-v2.table.td>
     <x-v2.table.td kind="actions">

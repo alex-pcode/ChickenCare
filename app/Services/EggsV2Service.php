@@ -52,7 +52,7 @@ class EggsV2Service
 
         $year = $this->getYear($user, $days, $month, $today);
 
-        // The goal and the figures are about now, whichever year is on the calendar
+        // The summary figures always use current records, even when viewing a past year.
         $current = $year['isCurrent'] ? $days : $this->getDays(
             $user,
             $today->copy()->startOfYear()->subMonth()->min($today->copy()->subDays(self::LAY_RATE_DAYS - 1)),
@@ -67,7 +67,7 @@ class EggsV2Service
                 : $this->getMonth($days, $month, $day, $today, $firstEntry),
             'months' => $this->getMonthChoices($month, $today),
             'year' => $year,
-            'goal' => $this->getGoal($user, $day, $today, $current),
+            'goal' => $this->getMonthlyGoal($user, $day, $today, $current),
             'figures' => $this->getFigures($user, $current, $today),
             'mix' => $this->getMix($user, $month),
             'hasEntries' => $firstEntry !== null,
@@ -290,23 +290,24 @@ class EggsV2Service
     }
 
     /**
-     * This year's goal, or null when there is none or the day belongs to another year.
+     * The selected day's month uses one twelfth of the current year's goal.
      *
      * @param  Collection<string, array{total: int, hasNote: bool}>  $current
-     * @return array{year: string, eggs: int, target: int, percent: float, remaining: int}|null
+     * @return array{month: string, eggs: int, target: int, percent: float, remaining: int}|null
      */
-    private function getGoal(User $user, Carbon $day, Carbon $today, Collection $current): ?array
+    private function getMonthlyGoal(User $user, Carbon $day, Carbon $today, Collection $current): ?array
     {
-        $target = (int) $user->yearly_egg_goal;
+        $annualGoal = (int) $user->yearly_egg_goal;
 
-        if ($target <= 0 || ! $day->isSameYear($today)) {
+        if ($annualGoal <= 0 || ! $day->isSameYear($today)) {
             return null;
         }
 
-        $eggs = $this->eggsThisYear($current, $today);
+        $target = max(1, (int) round($annualGoal / 12));
+        $eggs = (int) $this->between($current, $day->copy()->startOfMonth(), $day->copy()->endOfMonth())->sum('total');
 
         return [
-            'year' => (string) $today->year,
+            'month' => $day->translatedFormat('F'),
             'eggs' => $eggs,
             'target' => $target,
             'percent' => min(100, round($eggs / $target * 100, 2)),

@@ -56,7 +56,7 @@ class UiV2FlockTest extends TestCase
         }
 
         // One band across the panel: the figures, then the last count against the system's
-        $response->assertSeeInOrder(['v2-panel__facts fv2-facts', __('flock.overview.cards.chicks'), __('flock.hero.comparison.recount_label'), '10. Jun 2026.', __('flock.hero.comparison.system_label'), 'v2-change'], false)
+        $response->assertSeeInOrder(['v2-panel__facts fv2-facts', __('flock.overview.cards.chicks'), 'stat-recount.webp', __('flock.hero.comparison.recount_label'), '10. Jun 2026.', 'stat-system.webp', __('flock.hero.comparison.system_label'), 'v2-change'], false)
             ->assertDontSee('v2-panel__band', false);
 
         $response->assertSee(trans_choice('flock.overview.labels.laying_batches', 1, ['count' => 1]))

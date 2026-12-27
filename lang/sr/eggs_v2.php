@@ -17,7 +17,7 @@ return [
     'groups' => [
         'heading' => 'Velicine, boje i napomene',
         'plain' => 'Bez velicine i boje',
-        'add' => 'Dodaj velicinu, boju ili napomenu',
+        'add' => 'Dodatne opcije',
         'already_counted' => 'Deo vec sacuvanog :count jajeta|Deo vec sacuvana :count jaja|Deo vec sacuvanih :count jaja',
         'nothing_chosen' => 'Izaberite velicinu ili boju, ili napisite napomenu.',
         'count' => 'Jaja',
@@ -35,7 +35,7 @@ return [
         'keep' => 'Zadrzi',
     ],
     'calendar' => [
-        'title' => 'Vasa jaja',
+        'title' => 'Vaša jaja',
         'change_month' => 'Promeni mesec',
         'previous' => 'Prethodni mesec',
         'next' => 'Sledeci mesec',
@@ -52,8 +52,8 @@ return [
         'by_month' => 'Po mesecima',
         'compared' => 'u odnosu na prethodni mesec',
         'compared_range' => 'u odnosu na prethodnih :count dana',
-        'fewer' => 'Manje nego obicno',
-        'more' => 'Vise',
+        'fewer' => 'Manje',
+        'more' => 'Više',
         'has_note' => 'ima napomenu',
     ],
     'fill' => [
@@ -79,6 +79,7 @@ return [
         'saved' => 'Usteda',
     ],
     'goal' => [
+        'monthly' => 'Cilj za :month',
         'set' => 'Cilj za :year.: :goal jaja',
         'quarter' => 'Cetvrtina puta je iza vas!',
         'half' => 'Na pola puta ste!',

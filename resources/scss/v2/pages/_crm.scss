@@ -105,6 +105,16 @@
     .crmv2-wide { overflow-wrap: anywhere; }
 }
 
+.ui-v2 .crmv2-customer {
+    &__phone, &__notes { overflow-wrap: anywhere; }
+
+    summary { cursor: pointer; }
+    summary::marker { color: var(--link); }
+    details[open] summary .crmv2-compact { display: inline; }
+    details[open] summary span { display: none; }
+    details > div { white-space: pre-line; }
+}
+
 // Compact rows: name and amount first, the details run on underneath, then the actions
 @container (max-width: 40rem) {
     .ui-v2 .crmv2-rows .crmv2-compact { display: inline; }
@@ -121,6 +131,31 @@
         .v2-cell--actions { flex: 1 1 auto; min-width: 0; white-space: normal; text-align: end; }
         .crmv2-dash { display: none; }
         td:has(> .crmv2-dash) { display: none; }
+
+        &.crmv2-customer {
+            padding-block: 1rem 0.5rem;
+            row-gap: 0.375rem;
+
+            .v2-cell--main {
+                flex-basis: 100%;
+                font-size: 1.125rem;
+                font-weight: $font-weight-bold;
+            }
+
+            .crmv2-customer__phone, .crmv2-customer__notes {
+                flex-basis: 100%;
+                font-size: 0.9375rem;
+
+                strong { margin-inline-end: 0.375rem; color: var(--text); }
+            }
+
+            .v2-cell--actions {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: flex-end;
+            }
+        }
     }
 
     .ui-v2 .crmv2-rows .v2-table tbody tr.v2-row--editing .crmv2-compact {

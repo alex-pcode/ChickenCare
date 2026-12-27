@@ -79,6 +79,7 @@ return [
         'saved' => 'Money saved',
     ],
     'goal' => [
+        'monthly' => ':month goal',
         'set' => ':year goal: :goal eggs',
         'quarter' => 'A quarter of the way!',
         'half' => 'Halfway there!',

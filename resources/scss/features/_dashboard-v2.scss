@@ -846,11 +846,17 @@
 
 @container (max-width: 40rem) {
     .dv2-overview__top { min-height: 0; padding: 1.25rem 6.5rem 1.375rem 1.125rem; }
-    .dv2-overview__title { min-height: 2.1em; } // keeps the status line below the hen
+    .dv2-overview__title {
+        min-height: 2.1em;
+        font-size: clamp(1.5rem, 7.5cqi, 1.875rem);
+        overflow-wrap: anywhere;
+    }
     .dv2-overview__status { margin-right: -4.5rem !important; }
     .dv2-overview__hen { top: 1rem; right: 0.875rem; bottom: auto; height: 6.25rem; }
     .dv2-facts { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0.5rem !important; }
     .dv2-facts a { padding: 0.5rem 0.625rem 0.625rem !important; font-size: 0.9375rem; }
+    .dv2-facts__label { align-self: end; }
+    .dv2-facts__value { font-size: clamp(1.375rem, 8cqi, 1.75rem); }
 
     .dv2-logger__form { padding: 1.25rem 1.125rem; }
     .dv2-logger__controls { grid-template-columns: minmax(0, 1fr); }
@@ -861,9 +867,9 @@
     .dv2-week { padding: 1rem 0.75rem 1.125rem; }
     .dv2-week__head { padding-inline: 0.375rem; }
     .dv2-week__head p { order: 3; flex-basis: 100%; }
-    .dv2-week__days { gap: 0.125rem; }
-    .dv2-day { padding-inline: 0; font-size: 0.875rem; }
-    .dv2-day__egg { width: 2.5rem; font-size: 1.0625rem; }
+    .dv2-week__days { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.125rem; }
+    .dv2-day { padding-inline: 0; font-size: clamp(0.6875rem, 4cqi, 0.875rem); }
+    .dv2-day__egg { width: min(100%, 2.5rem); font-size: 1.0625rem; }
 
     .dv2-panel { padding: 1.25rem 1.125rem; border-radius: 1.5rem; }
     .dv2-money { grid-template-columns: minmax(0, 1fr); }
@@ -872,12 +878,40 @@
     .dv2-steps { grid-template-columns: minmax(0, 1fr); }
 
     .dv2-compare { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .dv2-compare .dv2-stat:not(:last-child) {
+        display: grid;
+        grid-row: span 3;
+        grid-template-rows: subgrid;
+        row-gap: 0;
+    }
     .dv2-compare .dv2-stat:last-child { grid-column: 1 / -1; padding-top: 1rem; border-top: 1px solid var(--line); }
 
     .dv2-premium { flex-wrap: wrap; gap: 1rem; }
     .dv2-premium img { height: 6rem; margin: 0; align-self: start; }
     .dv2-premium > div { flex: 1; min-width: 0; }
     .dv2-premium .dv2-btn { width: 100%; margin: 0; }
+}
+
+// Anchor long translated tooltips to the chart when a bar is too close to an edge.
+@container (max-width: 66rem) {
+    .dv2-plot__bars .dv2-bar {
+        position: static;
+
+        &::after {
+            inset-inline: 0;
+            width: fit-content;
+            max-width: 100%;
+            margin-inline: auto;
+            white-space: normal;
+            text-align: center;
+            transform: none;
+        }
+    }
+}
+
+@container (max-width: 24rem) {
+    .dv2-stat__value { flex-direction: column; align-items: flex-start; gap: 0.375rem; }
+    .dv2-plot:not(.dv2-plot--money) .dv2-plot__dates span:nth-child(even) { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

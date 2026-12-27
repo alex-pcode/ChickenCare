@@ -160,7 +160,7 @@ class LayoutTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('<html lang="sr">', false);
-        $response->assertSee('Kontrolna tabla');
+        $response->assertSee('Početna');
         $response->assertSee('Nalog');
         $response->assertSee('Glavna navigacija');
     }
