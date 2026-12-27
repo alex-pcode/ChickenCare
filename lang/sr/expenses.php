@@ -3,12 +3,9 @@
 return [
     'page' => [
         'title' => 'Troskovi',
-        'header' => 'Pracenje troskova',
     ],
     'hero' => [
         'image_alt' => 'Kokoska sa novcicem - pracenje troskova',
-        'badge' => '💰 Pracenje troskova',
-        'welcome' => 'Pratite svaki trosak!',
         'status' => [
             'no_expenses_title' => 'Nema troskova ovog meseca',
             'no_expenses_short' => 'Nema troskova',
@@ -24,10 +21,6 @@ return [
             'title' => 'Mesecni troskovi',
             'last_month' => 'Prosli mesec',
             'this_month' => 'Ovaj mesec',
-        ],
-        'stat_card' => [
-            'title' => 'Ovaj mesec',
-            'label' => 'ukupni troskovi',
         ],
     ],
     'form' => [
@@ -100,7 +93,6 @@ return [
     ],
     'actions' => [
         'edit' => 'Izmeni',
-        'delete' => 'Obrisi',
         'save' => 'Sacuvaj',
         'cancel' => 'Otkazi',
         'edit_aria_label' => 'Izmeni trosak za datum :date',

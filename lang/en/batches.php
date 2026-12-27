@@ -3,7 +3,6 @@
 return [
     'page' => [
         'title' => 'Flock Batches',
-        'header' => 'Flock Batches',
         'create_title' => 'Add New Batch',
     ],
     'actions' => [

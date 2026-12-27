@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Carbon\Carbon;
 use Database\Factories\SaleFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -40,19 +39,6 @@ class Sale extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class)->withDefault(['name' => 'Walk-in / No Customer']);
-    }
-
-    public function scopeForDateRange(Builder $query, ?Carbon $from, ?Carbon $to): Builder
-    {
-        if ($from !== null) {
-            $query->where('sale_date', '>=', $from);
-        }
-
-        if ($to !== null) {
-            $query->where('sale_date', '<=', $to);
-        }
-
-        return $query;
     }
 
     public function scopePaid(Builder $query): Builder

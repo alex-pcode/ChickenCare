@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class DetectHtmxMiddlewareTest extends TestCase
+class HtmxRequestMacroTest extends TestCase
 {
     use RefreshDatabase;
 

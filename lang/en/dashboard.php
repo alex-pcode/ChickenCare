@@ -97,8 +97,6 @@ return [
     ],
     'recent_activity' => [
         'heading' => 'Recent Activity',
-        'refresh' => 'Refresh',
-        'refresh_aria_label' => 'Refresh recent activity',
         'empty_title' => 'No Recent Activity',
         'empty_description' => 'Start tracking eggs, sales, or flock events to see activity here.',
         'types' => [

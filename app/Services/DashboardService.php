@@ -308,43 +308,6 @@ class DashboardService
     }
 
     /**
-     * @return array{labels: array, datasets: array}
-     */
-    public function getExpenseChartData(User $user): array
-    {
-        $months = collect();
-        for ($i = 5; $i >= 0; $i--) {
-            $months->push(now()->startOfMonth()->subMonths($i));
-        }
-
-        $expenses = $user->expenses()
-            ->where('date', '>=', $months->first()->startOfMonth()->toDateString())
-            ->get();
-
-        if ($expenses->isEmpty()) {
-            return [];
-        }
-
-        $labels = [];
-        $data = [];
-
-        foreach ($months as $month) {
-            $labels[] = $month->format('M Y');
-            $data[] = (float) $expenses
-                ->filter(fn ($e) => $e->date->month === $month->month && $e->date->year === $month->year)
-                ->sum('amount');
-        }
-
-        return [
-            'labels' => $labels,
-            'datasets' => [[
-                'label' => 'Expenses',
-                'data' => $data,
-            ]],
-        ];
-    }
-
-    /**
      * @return array{labels: string[], datasets: array<int, array{label: string, data: float[], backgroundColor: string, borderColor: string, borderWidth: int, tension: float, fill: string, pointBackgroundColor: string, pointRadius: int}>}
      */
     public function getWeeklyRevenueTrend(User $user, int $weeks = 12): array

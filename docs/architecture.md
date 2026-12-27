@@ -111,7 +111,7 @@ graph TB
 
 - **Policy-Based Authorization:** Laravel Policies replace Supabase RLS — each model gets a policy ensuring users only access their own data. _Rationale:_ Same user isolation guarantee, but enforced at application level with Laravel's built-in `authorize()`.
 
-- **Blade Component Architecture:** Reusable Blade components (`<x-stat-card>`, `<x-data-table>`, `<x-form-group>`) replace the React shared UI library. _Rationale:_ Mirrors the existing component library structure while staying server-rendered.
+- **Blade Component Architecture:** Reusable Blade components (`<x-stat-card>`, `<x-data-table>`, `<x-forms.input>`) replace the React shared UI library. _Rationale:_ Mirrors the existing component library structure while staying server-rendered.
 
 ---
 
@@ -539,13 +539,11 @@ public function store(StoreEggEntryRequest $request)
 | `<x-forms.textarea>` | `TextareaInput` | Textarea with error state |
 | `<x-forms.date-input>` | `DateInput` | Date picker input |
 | `<x-forms.form-card>` | `FormCard` | Styled card wrapping a form |
-| `<x-forms.form-group>` | `FormGroup` | Label + input + error message wrapper |
 | `<x-forms.form-row>` | `FormRow` | Horizontal group of form fields |
 | `<x-forms.submit-button>` | `SubmitButton` | Form submit button |
 | `<x-tables.data-table>` | `DataTable` | Sortable table with optional HTMX pagination |
 | `<x-tables.pagination>` | `Pagination` | Page navigation using Laravel's paginator |
 | `<x-modals.modal>` | `FormModal` / `ConfirmDialog` | HTMX-powered modal dialog |
-| `<x-modals.confirm-delete>` | `AlertDialog` | Delete confirmation with HTMX |
 | `<x-layout.page-header>` | N/A | Page title and subtitle |
 | `<x-layout.section>` | N/A | Content section wrapper |
 | `<x-premium-gate>` | `PremiumFeatureGate` | Shows upgrade prompt for free-tier users |
@@ -578,7 +576,6 @@ public function store(StoreEggEntryRequest $request)
 | `DashboardService` | Aggregates data across all models for dashboard | `getSummary(User): array` |
 | `ReportService` | Sales report generation — totals by period, per-customer breakdowns | `getSalesReport(User, ?from, ?to): array` |
 | `FlockSummaryService` | Flock data across batches — total birds, mortality, breed distribution | `getFlockSummary(User): array` |
-| `SavingsService` | Financial analysis — income vs expenses, profit margins, cost per egg | `getFinancialAnalysis(User): array` |
 | `ViabilityService` | Viability calculations — cost/profit per bird, break-even | `calculate(User, array): array` |
 
 ### Middleware
@@ -587,7 +584,6 @@ public function store(StoreEggEntryRequest $request)
 |-----------|---------|
 | `auth` (Breeze) | Ensures user is logged in |
 | `EnsurePremiumTier` | Blocks free-tier users from premium routes |
-| `DetectHtmx` | Sets `$request->isHtmx()` helper |
 
 ### Form Requests (Validation)
 
@@ -1051,9 +1047,9 @@ resources/views/
 │   └── landing.blade.php            # Landing page layout
 ├── components/
 │   ├── ui/                          # stat-card, progress-card, empty-state, flash, timeline, chart
-│   ├── forms/                       # input, select, textarea, date-input, form-card, form-group, form-row, submit-button
+│   ├── forms/                       # input, select, textarea, date-input, form-card, form-row, submit-button
 │   ├── tables/                      # data-table, pagination
-│   ├── modals/                      # modal, confirm-delete
+│   ├── modals/                      # modal
 │   ├── layout/                      # sidebar, navbar, page-header, section
 │   └── premium-gate.blade.php
 ├── dashboard/                       # index + partials/
@@ -1584,8 +1580,7 @@ ChickenCare/
 │   │   │   ├── ViabilityController.php
 │   │   │   └── AccountController.php
 │   │   ├── Middleware/
-│   │   │   ├── EnsurePremiumTier.php
-│   │   │   └── DetectHtmx.php
+│   │   │   └── EnsurePremiumTier.php
 │   │   └── Requests/                         # All Form Requests
 │   ├── Models/                               # All 11 Eloquent models
 │   ├── Policies/                             # All 10 authorization policies

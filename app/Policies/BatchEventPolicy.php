@@ -8,11 +8,6 @@ use App\Models\User;
 
 class BatchEventPolicy
 {
-    public function viewAny(User $user): bool
-    {
-        return $user->isPremium();
-    }
-
     public function view(User $user, BatchEvent $batchEvent): bool
     {
         return $user->id === $batchEvent->user_id;

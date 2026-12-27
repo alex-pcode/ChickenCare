@@ -3,7 +3,6 @@
 return [
     'page' => [
         'title' => 'Grupe jata',
-        'header' => 'Grupe jata',
         'create_title' => 'Dodaj novu grupu',
     ],
     'actions' => [

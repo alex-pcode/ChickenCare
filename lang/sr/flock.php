@@ -3,11 +3,9 @@
 return [
     'page' => [
         'title' => 'Profil jata',
-        'header' => 'Profil jata',
     ],
     'hero' => [
         'image_alt' => 'Kokoske na farmi',
-        'badge_fallback' => 'Moje jato',
         'status' => [
             'no_recount_title' => 'Prebrojavanje nije evidentirano',
             'no_recount_short' => 'Nema prebrojavanja',
@@ -93,7 +91,6 @@ return [
         'affected_birds' => '{1} :count ptica zahvacena|[2,4] :count ptice zahvacene|[5,*] :count ptica zahvaceno',
         'actions' => [
             'edit' => 'Izmeni',
-            'delete' => 'Obrisi',
             'edit_aria_label' => 'Izmeni dogadjaj: :description',
             'delete_aria_label' => 'Obrisi dogadjaj: :description',
             'delete_confirm' => 'Ukloniti ovaj dogadjaj?',

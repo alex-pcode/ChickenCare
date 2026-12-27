@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Middleware\DetectHtmx;
 use App\Http\Middleware\EnsurePremiumTier;
 use App\Http\Middleware\ResolveLocale;
 use App\Http\Middleware\ServerTiming;
@@ -30,7 +29,6 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         // Before auth, so ?ui= also sticks when the visit ends in a redirect to login.
         $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: UseUiVersion::class);
-        $middleware->append(DetectHtmx::class);
         $middleware->alias([
             'premium' => EnsurePremiumTier::class,
         ]);

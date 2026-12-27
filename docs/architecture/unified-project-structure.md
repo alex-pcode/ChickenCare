@@ -40,7 +40,6 @@ ChickenCare/
 │   │   │   ├── SavingsPreferencesController.php
 │   │   │   └── ViabilityController.php
 │   │   ├── Middleware/
-│   │   │   ├── DetectHtmx.php
 │   │   │   ├── EnsurePremiumTier.php
 │   │   │   ├── ResolveLocale.php
 │   │   │   ├── ServerTiming.php
@@ -49,7 +48,7 @@ ChickenCare/
 │   │   └── Requests/                         # 31 Form Requests
 │   ├── Models/                               # 12 Eloquent models
 │   ├── Policies/                             # 10 authorization policies
-│   ├── Services/                             # 15 service classes
+│   ├── Services/                             # 14 service classes
 │   │   ├── CrmReportsService.php
 │   │   ├── DashboardService.php
 │   │   ├── DashboardV2Service.php
@@ -62,7 +61,6 @@ ChickenCare/
 │   │   ├── ImportDataService.php
 │   │   ├── ReportService.php
 │   │   ├── SavingsAnalysisService.php
-│   │   ├── SavingsService.php
 │   │   ├── SetupProgressService.php
 │   │   └── ViabilityService.php
 │   ├── Support/

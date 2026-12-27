@@ -30,7 +30,6 @@ return [
         'logout' => 'Logout (:name)',
     ],
     'navbar' => [
-        'toggle_navigation' => 'Toggle navigation',
         'account_settings' => 'Account Settings',
         'logout' => 'Logout',
     ],

@@ -27,9 +27,9 @@ resources/views/
 │   │                                #   breadcrumbs, comparison-card, confirm-dialog, metric-display,
 │   │                                #   summary-card, theme-toggle, toast, skel, pwa-banner
 │   ├── v2/                          # The v2 component set
-│   ├── forms/                       # input, select, textarea, date-input, form-card, form-group, form-row, submit-button, errors
+│   ├── forms/                       # input, select, textarea, date-input, form-card, form-row, submit-button, errors
 │   ├── tables/                      # data-table, pagination
-│   ├── modals/                      # modal, confirm-delete
+│   ├── modals/                      # modal
 │   ├── layout/                      # sidebar, navbar, page-header, section, mobile-dock
 │   └── premium-gate.blade.php
 ├── dashboard/                       # index + partials/ (financial-overview, production-chart,

@@ -3,11 +3,9 @@
 return [
     'page' => [
         'title' => 'Zalihe hrane',
-        'header' => 'Zalihe hrane',
     ],
     'hero' => [
         'image_alt' => 'Kokoska na veceri - pracenje hrane',
-        'badge' => '🌾 Pracenje hrane',
         'welcome' => 'Pratite svoju hranu!',
         'status' => [
             'days_ago_title' => ':days dan od poslednje kupovine|:days dana od poslednje kupovine',
@@ -106,46 +104,6 @@ return [
         ],
         'tooltips' => [
             'per_bird_suffix' => '/ptica',
-        ],
-    ],
-    'breakdown' => [
-        'title' => 'Pregled perioda hrane',
-        'subtitle' => 'Detaljna analiza svakog zavrsenog ciklusa hrane',
-        'summary' => [
-            'brand' => 'Brend',
-            'period' => 'Period',
-            'flock_size' => 'Velicina jata',
-            'cost_per_bird_month' => 'Trosak/ptica/mesec',
-            'birds' => 'ptica',
-            'flock_changes' => 'Promene u jatu tokom ovog perioda',
-        ],
-        'details' => [
-            'feed_details' => 'Detalji hrane',
-            'type' => 'Tip',
-            'quantity' => 'Kolicina',
-            'batch_number' => 'Serija #',
-            'consumption' => 'Potrosnja',
-            'duration' => 'Trajanje',
-            'opened' => 'Otvoreno',
-            'depleted' => 'Potroseno',
-            'cost_analysis' => 'Analiza troskova',
-            'total_cost' => 'Ukupan trosak',
-            'cost_per_bird_day' => 'Trosak/ptica/dan',
-            'flock_changes' => 'Promene u jatu',
-            'cost_allocation' => 'Raspodela troskova po podperiodu',
-            'days' => 'Dani',
-            'flock' => 'Jato',
-            'bird_days' => 'Ptica-dani',
-            'cost' => 'Trosak',
-        ],
-        'how_it_works' => [
-            'toggle' => 'Kako funkcionisu izracuni',
-            'basic_title' => 'Osnovna raspodela troskova',
-            'basic_body' => 'Trosak po ptici po danu = ukupan trosak podeljen sa trajanjem (dani) i velicinom jata. Mesecni trosak = dnevni trosak x 30.',
-            'aware_title' => 'Raspodela uz promene jata',
-            'aware_body' => 'Kada se velicina jata promeni tokom perioda hrane, delimo period na podperiode. Svaki podperiod dobija proporcionalni deo troska na osnovu ptica-dana (velicina jata x broj dana u tom podperiodu).',
-            'bird_days_title' => 'Pojam ptica-dani',
-            'bird_days_body' => 'Ptica-dani mere ukupno vreme koje ptice provedu u jatu. Ako imate 10 ptica tokom 5 dana, to je 50 ptica-dana. Ako se jato promeni sa 10 na 15 ptica na polovini perioda, racunamo ptica-dane za svaki podperiod posebno radi pravedne raspodele troskova.',
         ],
     ],
     'messages' => [

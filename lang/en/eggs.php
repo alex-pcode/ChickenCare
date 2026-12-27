@@ -6,7 +6,6 @@ return [
     ],
     'hero' => [
         'image_alt' => 'Hen sitting on eggs',
-        'badge' => '🥚 Egg Counter',
     ],
     'status' => [
         'logged_today_title' => 'You collected eggs today!',

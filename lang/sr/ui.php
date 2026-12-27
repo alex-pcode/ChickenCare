@@ -18,8 +18,6 @@ return [
         'light_aria_label' => 'Svetla tema',
         'dark' => 'Tamna',
         'dark_aria_label' => 'Tamna tema',
-        'system' => 'Sistemska',
-        'system_aria_label' => 'Sistemska tema',
     ],
     'stat_card' => [
         'versus' => 'u odnosu na',

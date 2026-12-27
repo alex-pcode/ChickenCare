@@ -7,11 +7,6 @@ use App\Models\User;
 
 class FlockProfilePolicy
 {
-    public function viewAny(User $user): bool
-    {
-        return $user->isPremium();
-    }
-
     public function view(User $user, FlockProfile $flockProfile): bool
     {
         return $user->id === $flockProfile->user_id;

@@ -3,8 +3,6 @@
 return [
     'page' => [
         'title' => 'CRM',
-        'badge' => '💼 CRM System',
-        'welcome' => 'Manage your customers!',
         'tabs_label' => 'CRM sections',
     ],
     'hero' => [
@@ -28,8 +26,6 @@ return [
         'reports' => 'Reports',
     ],
     'quick_sale' => [
-        'title' => 'Quick Sale ⚡',
-        'subtitle' => 'Record a sale in seconds with smart calculations',
         'form' => [
             'title' => 'Record Sale',
             'subtitle' => 'Enter sale details and pricing below',
@@ -38,7 +34,6 @@ return [
                 'customer' => 'Customer',
                 'sale_date' => 'Sale Date',
                 'number_of_eggs' => 'Number of Eggs',
-                'total_amount' => 'Total Amount ($)',
                 'notes' => 'Notes (optional)',
             ],
             'placeholders' => [

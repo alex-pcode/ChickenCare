@@ -5,18 +5,13 @@ return [
         'title' => 'Savings Analysis',
     ],
     'hero' => [
-        'badge' => '💰 Savings Tracker',
-        'welcome' => 'Track your savings!',
         'title' => 'Savings Calculator',
         'title_short' => 'Savings',
         'detail_short' => 'Compared to buying eggs',
         'detail' => 'See how much your flock is saving you compared to store-bought eggs.',
     ],
     'preferences' => [
-        'toggle' => '⚙️ Savings Preferences',
         'egg_price' => 'Egg Price ($)',
-        'goal' => 'Goal',
-        'save' => 'Save',
         'apply' => 'Apply',
     ],
     'goals' => [

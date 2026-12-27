@@ -3,11 +3,9 @@
 return [
     'page' => [
         'title' => 'Flock Profile',
-        'header' => 'Flock Profile',
     ],
     'hero' => [
         'image_alt' => 'Chickens on a farm',
-        'badge_fallback' => 'My Flock',
         'status' => [
             'no_recount_title' => 'No Recount Logged',
             'no_recount_short' => 'No recount yet',
@@ -93,7 +91,6 @@ return [
         'affected_birds' => '{1} :count bird affected|[2,*] :count birds affected',
         'actions' => [
             'edit' => 'Edit',
-            'delete' => 'Delete',
             'edit_aria_label' => 'Edit event: :description',
             'delete_aria_label' => 'Delete event: :description',
             'delete_confirm' => 'Remove this event?',

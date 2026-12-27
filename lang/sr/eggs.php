@@ -6,7 +6,6 @@ return [
     ],
     'hero' => [
         'image_alt' => 'Kokoska sedi na jajima',
-        'badge' => '🥚 Brojac jaja',
     ],
     'status' => [
         'logged_today_title' => 'Sakupili ste jaja danas!',

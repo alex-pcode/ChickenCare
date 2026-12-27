@@ -3,11 +3,9 @@
 return [
     'page' => [
         'title' => 'Feed Inventory',
-        'header' => 'Feed Inventory',
     ],
     'hero' => [
         'image_alt' => 'Chicken having dinner - feed tracking',
-        'badge' => '🌾 Feed Tracker',
         'status' => [
             'days_ago_title' => ':days day since last feed purchase|:days days since last feed purchase',
             'days_ago_short' => '{0} Bought today|{1} Bought :days day ago|[2,*] Bought :days days ago',
@@ -105,46 +103,6 @@ return [
         ],
         'tooltips' => [
             'per_bird_suffix' => '/bird',
-        ],
-    ],
-    'breakdown' => [
-        'title' => 'Feed Period Breakdown',
-        'subtitle' => 'Detailed analysis of each completed feed cycle',
-        'summary' => [
-            'brand' => 'Brand',
-            'period' => 'Period',
-            'flock_size' => 'Flock Size',
-            'cost_per_bird_month' => 'Cost/Bird/Month',
-            'birds' => 'birds',
-            'flock_changes' => 'Flock changes during this period',
-        ],
-        'details' => [
-            'feed_details' => 'Feed Details',
-            'type' => 'Type',
-            'quantity' => 'Quantity',
-            'batch_number' => 'Batch #',
-            'consumption' => 'Consumption',
-            'duration' => 'Duration',
-            'opened' => 'Opened',
-            'depleted' => 'Depleted',
-            'cost_analysis' => 'Cost Analysis',
-            'total_cost' => 'Total Cost',
-            'cost_per_bird_day' => 'Cost/Bird/Day',
-            'flock_changes' => 'Flock Changes',
-            'cost_allocation' => 'Cost Allocation by Sub-Period',
-            'days' => 'Days',
-            'flock' => 'Flock',
-            'bird_days' => 'Bird-Days',
-            'cost' => 'Cost',
-        ],
-        'how_it_works' => [
-            'toggle' => 'How Calculations Work',
-            'basic_title' => 'Basic Cost Allocation',
-            'basic_body' => 'Cost per bird per day = Total Cost divided by Duration (days) divided by Flock Size. Monthly cost = daily cost x 30.',
-            'aware_title' => 'Flock-Change-Aware Allocation',
-            'aware_body' => 'When your flock size changes during a feed period, we split it into sub-periods. Each sub-period gets a proportional share of the cost based on bird-days (flock size x days in that sub-period).',
-            'bird_days_title' => 'Bird-Days Concept',
-            'bird_days_body' => 'Bird-days measure total bird-time. If you have 10 birds for 5 days, that is 50 bird-days. If your flock changes from 10 to 15 birds midway through, we calculate bird-days for each sub-period separately to allocate costs fairly.',
         ],
     ],
     'messages' => [

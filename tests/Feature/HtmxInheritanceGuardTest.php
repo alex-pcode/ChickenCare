@@ -68,9 +68,6 @@ class HtmxInheritanceGuardTest extends TestCase
     private const NOT_RENDERED = [
         'batches/partials/death-row.blade.php',
         'batches/partials/event-row.blade.php',
-        'components/modals/confirm-delete.blade.php',
-        'crm/partials/tab-reports.blade.php',
-        'savings/partials/preferences.blade.php',
         'v2/batches/partials/death-row.blade.php',
         'v2/batches/partials/event-row.blade.php',
     ];

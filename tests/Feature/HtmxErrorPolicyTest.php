@@ -27,7 +27,6 @@ class HtmxErrorPolicyTest extends TestCase
         'account/partials/tab-profile.blade.php' => 1, // password reset link
         'feed/partials/entry-row.blade.php' => 1, // mark as used up
         'sales/partials/entry-row.blade.php' => 1, // paid or not
-        'savings/partials/preferences.blade.php' => 1, // included by nothing
     ];
 
     public function test_every_v1_form_that_saves_shows_its_messages_somewhere(): void

@@ -87,6 +87,6 @@ graph TB
 
 - **Policy-Based Authorization:** Laravel Policies replace Supabase RLS — each model gets a policy ensuring users only access their own data. _Rationale:_ Same user isolation guarantee, but enforced at application level with Laravel's built-in `authorize()`.
 
-- **Blade Component Architecture:** Reusable Blade components (`<x-ui.stat-card>`, `<x-tables.data-table>`, `<x-forms.form-group>`, and `<x-v2.*>` for v2) replace the React shared UI library. _Rationale:_ Mirrors the existing component library structure while staying server-rendered.
+- **Blade Component Architecture:** Reusable Blade components (`<x-ui.stat-card>`, `<x-tables.data-table>`, `<x-forms.input>`, and `<x-v2.*>` for v2) replace the React shared UI library. _Rationale:_ Mirrors the existing component library structure while staying server-rendered.
 
 ---

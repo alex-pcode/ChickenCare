@@ -3,12 +3,9 @@
 return [
     'page' => [
         'title' => 'Expenses',
-        'header' => 'Expense Tracking',
     ],
     'hero' => [
         'image_alt' => 'Chicken with coin - expense tracking',
-        'badge' => '💰 Expense Tracker',
-        'welcome' => 'Track every expense!',
         'status' => [
             'no_expenses_title' => 'No Expenses This Month',
             'no_expenses_short' => 'No expenses yet',
@@ -24,10 +21,6 @@ return [
             'title' => 'Monthly Expenses',
             'last_month' => 'Last Month',
             'this_month' => 'This Month',
-        ],
-        'stat_card' => [
-            'title' => 'This Month',
-            'label' => 'total expenses',
         ],
     ],
     'form' => [
@@ -100,7 +93,6 @@ return [
     ],
     'actions' => [
         'edit' => 'Edit',
-        'delete' => 'Delete',
         'save' => 'Save',
         'cancel' => 'Cancel',
         'edit_aria_label' => 'Edit expense for :date',

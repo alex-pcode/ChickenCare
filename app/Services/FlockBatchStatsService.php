@@ -2,8 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\DeathRecord;
-use App\Models\FlockBatch;
 use App\Models\User;
 
 class FlockBatchStatsService
@@ -28,45 +26,10 @@ class FlockBatchStatsService
         ];
     }
 
-    public function metricDisplayStats(User $user): array
-    {
-        $stats = $this->activeBatchAggregates($user);
-        $activeBatchIds = $user->flockBatches()->active()->select('id');
-
-        return [
-            'totalBatches' => (int) $stats->total_batches,
-            'totalBirds' => (int) $stats->total_birds,
-            'layingBatches' => (int) $stats->laying_batch_count,
-            'totalLosses' => (int) DeathRecord::whereIn('batch_id', $activeBatchIds)->sum('count'),
-        ];
-    }
-
-    public function tabCounts(User $user): array
-    {
-        return [
-            'batches' => $user->flockBatches()->active()->count(),
-            'deaths' => DeathRecord::whereIn('batch_id', $user->flockBatches()->select('id'))->count(),
-            'addBatch' => null,
-        ];
-    }
-
-    public function batchComposition(FlockBatch $batch): array
-    {
-        return [
-            'hens' => $batch->hens_count ?? 0,
-            'activeHens' => max(0, ($batch->hens_count ?? 0) - ($batch->brooding_count ?? 0)),
-            'brooding' => $batch->brooding_count ?? 0,
-            'roosters' => $batch->roosters_count ?? 0,
-            'chicks' => $batch->chicks_count ?? 0,
-            'total' => $batch->current_count ?? 0,
-        ];
-    }
-
     private function activeBatchAggregates(User $user): object
     {
         return once(fn () => $user->flockBatches()
             ->active()
-            ->selectRaw('COUNT(*) as total_batches')
             ->selectRaw('COALESCE(SUM(current_count), 0) as total_birds')
             ->selectRaw('COALESCE(SUM(CASE WHEN actual_laying_start_date IS NOT NULL THEN 1 ELSE 0 END), 0) as laying_batch_count')
             ->selectRaw('COALESCE(SUM(CASE WHEN actual_laying_start_date IS NOT NULL THEN CASE WHEN COALESCE(hens_count, 0) - COALESCE(brooding_count, 0) > 0 THEN COALESCE(hens_count, 0) - COALESCE(brooding_count, 0) ELSE 0 END ELSE 0 END), 0) as laying_total')

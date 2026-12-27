@@ -8,11 +8,6 @@ use App\Models\User;
 
 class DeathRecordPolicy
 {
-    public function viewAny(User $user): bool
-    {
-        return $user->isPremium();
-    }
-
     public function view(User $user, DeathRecord $deathRecord): bool
     {
         return $user->id === $deathRecord->user_id;

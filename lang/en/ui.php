@@ -18,8 +18,6 @@ return [
         'light_aria_label' => 'Light theme',
         'dark' => 'Dark',
         'dark_aria_label' => 'Dark theme',
-        'system' => 'System',
-        'system_aria_label' => 'System theme',
     ],
     'stat_card' => [
         'versus' => 'vs',

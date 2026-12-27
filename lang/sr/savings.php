@@ -5,18 +5,13 @@ return [
         'title' => 'Analiza ustede',
     ],
     'hero' => [
-        'badge' => '💰 Pracenje ustede',
-        'welcome' => 'Pratite svoju ustedu!',
         'title' => 'Kalkulator ustede',
         'title_short' => 'Usteda',
         'detail_short' => 'U poredjenju sa kupovinom jaja',
         'detail' => 'Pogledajte koliko vam jato stedi u poredjenju sa kupovnim jajima.',
     ],
     'preferences' => [
-        'toggle' => '⚙️ Podesavanja ustede',
         'egg_price' => 'Cena jajeta (€)',
-        'goal' => 'Cilj',
-        'save' => 'Sacuvaj',
     ],
     'goals' => [
         'hobby' => 'Hobi',

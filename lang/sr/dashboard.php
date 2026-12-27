@@ -97,8 +97,6 @@ return [
     ],
     'recent_activity' => [
         'heading' => 'Nedavne aktivnosti',
-        'refresh' => 'Osvezi',
-        'refresh_aria_label' => 'Osvezi nedavne aktivnosti',
         'empty_title' => 'Nema nedavnih aktivnosti',
         'empty_description' => 'Pocnite da pratite jaja, prodaju ili dogadjaje jata da biste ovde videli aktivnosti.',
         'types' => [

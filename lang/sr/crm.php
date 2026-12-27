@@ -3,8 +3,6 @@
 return [
     'page' => [
         'title' => 'CRM',
-        'badge' => '💼 CRM sistem',
-        'welcome' => 'Upravljajte svojim kupcima!',
         'tabs_label' => 'CRM sekcije',
     ],
     'hero' => [
@@ -28,8 +26,6 @@ return [
         'reports' => 'Izvestaji',
     ],
     'quick_sale' => [
-        'title' => 'Brza prodaja ⚡',
-        'subtitle' => 'Evidentirajte prodaju za nekoliko sekundi uz pametne obracune',
         'form' => [
             'title' => 'Evidentiraj prodaju',
             'subtitle' => 'Unesite detalje prodaje i cenu ispod',
@@ -38,7 +34,6 @@ return [
                 'customer' => 'Kupac',
                 'sale_date' => 'Datum prodaje',
                 'number_of_eggs' => 'Broj jaja',
-                'total_amount' => 'Ukupan iznos ($)',
                 'notes' => 'Napomene (opciono)',
             ],
             'placeholders' => [

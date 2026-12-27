@@ -26,14 +26,12 @@ These are the v1 components. v2 pages use `<x-v2.*>` (`resources/views/component
 | `<x-forms.textarea>` | `TextareaInput` | Textarea with error state |
 | `<x-forms.date-input>` | `DateInput` | Date picker input |
 | `<x-forms.form-card>` | `FormCard` | Styled card wrapping a form |
-| `<x-forms.form-group>` | `FormGroup` | Label + input + error message wrapper |
 | `<x-forms.form-row>` | `FormRow` | Horizontal group of form fields |
 | `<x-forms.submit-button>` | `SubmitButton` | Form submit button |
 | `<x-forms.errors>` | N/A | Where a rejected save shows its messages (`hx-status:422`) |
 | `<x-tables.data-table>` | `DataTable` | Sortable table with optional HTMX pagination |
 | `<x-tables.pagination>` | `Pagination` | Page navigation using Laravel's paginator |
 | `<x-modals.modal>` | `FormModal` / `ConfirmDialog` | HTMX-powered modal dialog |
-| `<x-modals.confirm-delete>` | `AlertDialog` | Delete confirmation with HTMX |
 | `<x-layout.page-header>` | N/A | Page title and subtitle |
 | `<x-layout.section>` | N/A | Content section wrapper |
 | `<x-premium-gate>` | `PremiumFeatureGate` | Shows upgrade prompt for free-tier users |
@@ -70,7 +68,6 @@ These are the v1 components. v2 pages use `<x-v2.*>` (`resources/views/component
 |---------|---------------|---------------|
 | `DashboardService` | Aggregates data across all models for dashboard | `getSummary(User): array` |
 | `ReportService` | Sales report generation — totals by period, per-customer breakdowns | `getSalesReport(User, ?from, ?to): array` |
-| `SavingsService` | Financial analysis — income vs expenses, profit margins, cost per egg | `getFinancialAnalysis(User): array` |
 | `SavingsAnalysisService` | Advanced savings analysis with period comparison and lifetime impact | `analyze(User, SavingsPeriod): array` |
 | `ViabilityService` | Viability calculations — cost/profit per bird, break-even | `calculate(User, array): array` |
 | `EggStatsService` | Egg production statistics — weekly/monthly totals, averages, streaks | `getStats(User): array` |
@@ -115,11 +112,12 @@ These are the v1 components. v2 pages use `<x-v2.*>` (`resources/views/component
 |-----------|---------|
 | `auth` (Breeze) | Ensures user is logged in |
 | `EnsurePremiumTier` | Blocks free-tier users from premium routes |
-| `DetectHtmx` | Does nothing at the moment. The `isHtmx()` macros are in `AppServiceProvider` |
 | `UseUiVersion` | Picks v1 or v2 |
 | `SetDynamicResponseCacheHeaders` | `no-store` for pages, 5 seconds for boosted navigation |
 | `ResolveLocale` | Picks the language |
 | `ServerTiming` | Adds the `Server-Timing` header |
+
+htmx requests are detected with the `isHtmx()` request macro in `AppServiceProvider`, not with middleware.
 
 ## Form Requests (Validation)
 

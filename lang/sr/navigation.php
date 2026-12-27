@@ -30,7 +30,6 @@ return [
         'logout' => 'Odjava (:name)',
     ],
     'navbar' => [
-        'toggle_navigation' => 'Prikazi ili sakrij navigaciju',
         'account_settings' => 'Podešavanja naloga',
         'logout' => 'Odjava',
     ],
