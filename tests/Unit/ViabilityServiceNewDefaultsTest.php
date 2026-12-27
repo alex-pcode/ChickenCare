@@ -17,7 +17,7 @@ class ViabilityServiceNewDefaultsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new ViabilityService();
+        $this->service = new ViabilityService;
     }
 
     public function test_get_new_defaults_returns_correct_structure(): void
@@ -80,6 +80,6 @@ class ViabilityServiceNewDefaultsTest extends TestCase
 
         $defaults = $this->service->getNewDefaults($user);
 
-        $this->assertEquals(50, $defaults['startingCost']);
+        $this->assertEquals(100, $defaults['startingCost']);
     }
 }

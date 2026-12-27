@@ -1,251 +1,179 @@
 @php
-    use Illuminate\Support\HtmlString;
-
     $js = __('viability.js');
-    $title = new HtmlString(
-        '<span class="d-none-mobile">'.e(__('viability.hero.notice')).'</span>'
-        .'<span class="d-only-mobile">'.e(__('viability.hero.notice_short')).'</span>'
-    );
+    $words = __('ui_v2.viability');
 @endphp
 
-<div class="vv2" x-data="viabilityCalculator({{ Js::from($newDefaults) }}, {{ Js::from(__('viability')) }})">
-    <x-v2.panel :title="$title" image="images/cute-chickens-discussing.webp" :alt="__('viability.hero.image_alt')" motion="rock">
-        <p>{{ __('ui_v2.viability.intro') }} <span class="vv2-intro-more">{{ __('ui_v2.viability.intro_more') }}</span></p>
-        <x-slot:facts id="vv2-answers">
-            <x-v2.panel.fact :label="__('viability.metrics.monthly_profit')">
-                <span x-text="showResults ? formatUsd(results.monthlyProfit) : '—'">—</span>
-                <span class="vv2-verdict" x-show="showResults" x-cloak x-bind:class="isProfitable ? 'vv2-verdict--good' : 'vv2-verdict--bad'">
-                    <span aria-hidden="true" x-text="isProfitable ? '↗' : '↘'"></span>
-                    <span x-text="isProfitable ? i18n.labels.profitable : i18n.labels.loss"></span>
-                </span>
-            </x-v2.panel.fact>
-            <x-v2.panel.fact :label="__('viability.sections.annual_summary.first_year_profit')">
-                <span x-text="showResults ? formatUsd(results.annualProfit) : '—'">—</span>
-            </x-v2.panel.fact>
-            <x-v2.panel.fact :label="__('viability.sections.payback.payback_period')">
-                <span x-text="showResults ? paybackText : '—'">—</span>
-            </x-v2.panel.fact>
-        </x-slot:facts>
-    </x-v2.panel>
+<div class="vv2" x-data="viabilityV2({{ Js::from($newDefaults) }}, {{ Js::from(__('viability')) }}, {{ Js::from($words) }})">
+    {{-- One question at a time while the hen walks along; then the ground opens up into the answer --}}
+    <section class="v2-panel vv2-stage" id="vv2-stage" x-ref="stage" aria-label="{{ __('viability.page.title') }}"
+        x-bind:class="{ 'is-result': step === 'result', 'is-loss': results.monthlyProfit < 0 }">
+        <div class="vv2-stage__top">
+            <x-v2.viability.question step="birds" :hint="$words['hint']['birds']" fact="eggsText">
+                <div class="vv2-stepper">
+                    <button type="button" aria-label="{{ $words['fewer'] }}" x-on:click="changeBirds(-1)" x-bind:disabled="! (birdCount > 1)">−</button>
+                    <input type="number" id="bird-count" min="1" max="100" step="1" inputmode="numeric" aria-labelledby="vv2-ask-birds"
+                        x-model.number="birdCount" x-on:keydown.enter.prevent="next()">
+                    <button type="button" aria-label="{{ $words['more'] }}" x-on:click="changeBirds(1)" x-bind:disabled="birdCount >= 100">+</button>
+                </div>
+            </x-v2.viability.question>
 
-    {{-- Starting investment --}}
-    <x-v2.card :title="__('viability.sections.starting_investment.title')">
-        <p class="vv2-intro">{{ __('viability.sections.starting_investment.description') }}</p>
-        <p class="vv2-note"><strong>{{ __('viability.sections.starting_investment.reminder_title') }}</strong> {{ __('viability.sections.starting_investment.reminder_body') }}</p>
+            <x-v2.viability.question step="start" :hint="$words['hint']['start']">
+                <div class="vv2-picks" role="radiogroup" aria-labelledby="vv2-ask-start">
+                    @foreach ($js['acquisitionOptions'] as $option)
+                        <x-v2.viability.option name="vv2-acquisition" :value="$option['id']" x-model="selectedAcquisitionId"
+                            :title="$words['short'][$option['id']]" :when="$words['when']['start'][$option['id']]"
+                            :image="'images/v2/'.($option['id'] === 'baby_chicks' ? 'stat-chicks' : 'stat-hens').'.webp'"
+                            :figure="'birdPriceText(\''.$option['id'].'\')'" :suggested="$option['id'] === 'laying_hens'" />
+                    @endforeach
+                </div>
+            </x-v2.viability.question>
 
-        <fieldset class="vv2-choices vv2-choices--4">
-            <legend class="v2-sr">{{ __('viability.sections.starting_investment.title') }}</legend>
-            @foreach ($js['startingCostOptions'] as $i => $option)
-                <label class="vv2-choice">
-                    <input type="radio" name="vv2-cost" class="vv2-choice__radio"
-                        x-bind:checked="selectedStartingCostId === @js($option['id'])"
-                        x-on:change="selectStartingCost(startingCostOptions[{{ $i }}])">
-                    <span class="vv2-choice__figure">${{ $option['cost'] }}</span>
-                    <span class="vv2-choice__title">{{ $option['title'] }}</span>
-                    <span class="vv2-choice__desc">{{ $option['description'] }}</span>
-                    @include('viability.partials.details', ['details' => $option['details']])
-                </label>
-            @endforeach
-        </fieldset>
+            <x-v2.viability.question step="cost" :hint="$words['hint']['cost']" fact="birdCostText">
+                <div class="vv2-picks" role="radiogroup" aria-labelledby="vv2-ask-cost">
+                    @foreach ($js['startingCostOptions'] as $i => $option)
+                        <x-v2.viability.option name="vv2-cost" :value="$option['id']"
+                            x-bind:checked="selectedStartingCostId === '{{ $option['id'] }}'"
+                            x-on:change="selectStartingCost(startingCostOptions[{{ $i }}])"
+                            :title="$words['short']['cost'][$option['id']]" :when="$words['when']['cost'][$option['id']]"
+                            :figure="'money('.$option['cost'].')'" :suggested="$option['id'] === 'basic'" />
+                    @endforeach
+                </div>
+                <div class="vv2-other">
+                    <label for="vv2-custom-amount">{{ $words['other_amount'] }}</label>
+                    <span class="vv2-money"><span aria-hidden="true">$</span><input type="number" id="vv2-custom-amount" min="0" inputmode="decimal"
+                        x-model.number="startingCost" x-on:keydown.enter.prevent="next()"
+                        x-on:input="selectedStartingCostId = startingCostOptions.find((option) => option.cost === startingCost)?.id || 'custom'"></span>
+                </div>
+            </x-v2.viability.question>
 
-        <div class="vv2-custom" x-bind:class="{ 'is-selected': selectedStartingCostId === 'custom' }">
-            <div>
-                <h3 class="vv2-custom__title"><label for="vv2-custom-amount">{{ __('viability.sections.starting_investment.custom_amount_title') }}</label></h3>
-                <p class="v2-muted" id="vv2-custom-help">{{ __('viability.sections.starting_investment.custom_amount_description') }}</p>
-            </div>
-            <div class="vv2-custom__input">
-                <input type="number" min="0" id="vv2-custom-amount" class="v2-input" inputmode="decimal" aria-describedby="vv2-custom-help"
-                    x-model.number="startingCost"
-                    x-on:input="selectedStartingCostId = startingCostOptions.find(o => o.cost === startingCost)?.id || 'custom'">
-                <span class="v2-muted">{{ __('viability.sections.starting_investment.currency_label') }}</span>
-            </div>
-        </div>
-    </x-v2.card>
+            <x-v2.viability.question step="feed" :hint="$words['hint']['feed']">
+                <div class="vv2-picks" role="radiogroup" aria-labelledby="vv2-ask-feed">
+                    @foreach ($js['feedOptions'] as $option)
+                        <x-v2.viability.option name="vv2-feed" :value="$option['id']" x-model="selectedFeedId"
+                            :title="$words['short']['feed'][$option['id']]" :when="$words['when']['feed'][$option['id']]"
+                            :figure="'aMonth('.$option['costPerBird'].' * birdCount)'" :suggested="$option['id'] === 'standard'" />
+                    @endforeach
+                </div>
+            </x-v2.viability.question>
 
-    {{-- Acquisition method --}}
-    <x-v2.card :title="__('viability.sections.acquisition.title')">
-        <p class="vv2-intro">{{ __('viability.sections.acquisition.description') }}</p>
-        <fieldset class="vv2-choices vv2-choices--2">
-            <legend class="v2-sr">{{ __('viability.sections.acquisition.title') }}</legend>
-            @foreach ($js['acquisitionOptions'] as $option)
-                <label class="vv2-choice">
-                    <input type="radio" name="vv2-acquisition" class="vv2-choice__radio" value="{{ $option['id'] }}" x-model="selectedAcquisitionId">
-                    <span class="vv2-choice__figure" aria-hidden="true">{{ $option['emoji'] }}</span>
-                    <span class="vv2-choice__title">{{ $option['title'] }}</span>
-                    <span class="vv2-choice__desc">{{ $option['description'] }}</span>
-                    @if ($option['layingDelayMonths'] > 0)
-                        <x-v2.badge tone="warn" class="vv2-choice__badge">{{ str_replace(':months', $option['layingDelayMonths'], $js['labels']['months_until_laying']) }}</x-v2.badge>
-                    @endif
-                    @include('viability.partials.details', ['details' => $option['details']])
-                </label>
-            @endforeach
-        </fieldset>
-    </x-v2.card>
+            <x-v2.viability.question step="laying" :hint="$words['hint']['laying']">
+                <div class="vv2-picks" role="radiogroup" aria-labelledby="vv2-ask-laying">
+                    @foreach ($js['productionOptions'] as $option)
+                        <x-v2.viability.option name="vv2-laying" :value="$option['id']" x-model="selectedProductionId"
+                            :title="$words['short']['laying'][$option['id']]" :when="$words['when']['laying'][$option['id']]"
+                            :figure="'eggsAWeek('.$option['eggsPerBirdPerWeek'].')'" :suggested="$option['id'] === 'realistic'" />
+                    @endforeach
+                </div>
+            </x-v2.viability.question>
 
-    {{-- Setup parameters --}}
-    <x-v2.card :title="__('viability.sections.parameters.title')">
-        <x-v2.form-row>
-            <x-v2.input type="number" id="bird-count" :label="__('viability.sections.parameters.bird_count')" min="1" max="100" step="1" inputmode="numeric" x-model.number="birdCount" />
-            <x-v2.input type="number" id="egg-price" :label="__('viability.sections.parameters.egg_price')" min="0" step="0.01" inputmode="decimal" x-model.number="eggPrice" />
-        </x-v2.form-row>
-    </x-v2.card>
+            <x-v2.viability.question step="price" :hint="$words['hint']['price']" fact="dozenText">
+                @include('viability.partials.price')
+            </x-v2.viability.question>
 
-    {{-- Feeding approach --}}
-    <x-v2.card :title="__('viability.sections.feeding.title')">
-        <p class="vv2-intro">{{ __('viability.sections.feeding.description') }}</p>
-        <fieldset class="vv2-choices vv2-choices--3">
-            <legend class="v2-sr">{{ __('viability.sections.feeding.title') }}</legend>
-            @foreach ($js['feedOptions'] as $option)
-                <label class="vv2-choice">
-                    <input type="radio" name="vv2-feed" class="vv2-choice__radio" value="{{ $option['id'] }}" x-model="selectedFeedId">
-                    <span class="vv2-choice__figure">${{ number_format($option['costPerBird'], 2) }}</span>
-                    <span class="vv2-choice__title">{{ $option['title'] }}</span>
-                    <span class="vv2-choice__desc">{{ $option['description'] }}</span>
-                    @include('viability.partials.details', ['details' => $option['details']])
-                </label>
-            @endforeach
-        </fieldset>
-    </x-v2.card>
-
-    {{-- Egg production scenario --}}
-    <x-v2.card :title="__('viability.sections.production.title')">
-        <p class="vv2-intro">{{ __('viability.sections.production.description') }}</p>
-        <fieldset class="vv2-choices vv2-choices--3">
-            <legend class="v2-sr">{{ __('viability.sections.production.title') }}</legend>
-            @foreach ($js['productionOptions'] as $option)
-                <label class="vv2-choice">
-                    <input type="radio" name="vv2-production" class="vv2-choice__radio" value="{{ $option['id'] }}" x-model="selectedProductionId">
-                    <span class="vv2-choice__figure">{{ $option['eggsPerBirdPerWeek'] }}</span>
-                    <span class="vv2-choice__title">{{ $option['title'] }}</span>
-                    <span class="vv2-choice__desc">{{ $option['description'] }}</span>
-                    @include('viability.partials.details', ['details' => $option['details']])
-                </label>
-            @endforeach
-        </fieldset>
-    </x-v2.card>
-
-    <div id="vv2-results" class="vv2-results">
-        <x-v2.card x-show="!showResults" x-cloak>
-            <x-v2.empty :title="__('ui_v2.viability.no_birds')" />
-        </x-v2.card>
-
-        <x-v2.figures :title="__('viability.sections.analysis.title')" x-show="showResults" class="vv2-analysis">
-            <x-v2.figure :label="__('viability.metrics.monthly_egg_production')">
-                <span x-text="results.monthlyEggProduction"></span>
-                <span class="vv2-meta" x-text="results.layingDelayMonths > 0 ? interpolate(i18n.labels.after_months, { months: results.layingDelayMonths }) : i18n.labels.eggs_per_month"></span>
-            </x-v2.figure>
-            <x-v2.figure :label="__('viability.metrics.monthly_egg_value')">
-                <span x-text="formatUsd(results.monthlyEggValue)"></span>
-                <span class="vv2-meta" x-text="i18n.labels.potential_revenue"></span>
-            </x-v2.figure>
-            <x-v2.figure :label="__('viability.metrics.monthly_feed_cost')">
-                <span x-text="formatUsd(results.monthlyFeedCost)"></span>
-                <span class="vv2-meta" x-text="i18n.labels.total_feed_expense"></span>
-            </x-v2.figure>
-            <x-v2.figure :label="__('viability.metrics.monthly_profit')">
-                <span x-text="formatUsd(results.monthlyProfit)"></span>
-                <span class="vv2-meta">
-                    <span class="v2-badge" x-bind:class="isProfitable ? 'v2-badge--up' : 'v2-badge--down'">
-                        <span aria-hidden="true" x-text="isProfitable ? '↗' : '↘'"></span>
-                        <span x-text="isProfitable ? i18n.labels.profitable : i18n.labels.loss"></span>
-                    </span>
-                </span>
-            </x-v2.figure>
-        </x-v2.figures>
-
-        <x-v2.card :title="__('viability.sections.timeline.title')" x-show="showResults && results.layingDelayMonths > 0" x-cloak class="vv2-timeline">
-            <ul>
-                <li x-text="interpolate(@js(__('viability.sections.timeline.non_laying_period')), { months: results.layingDelayMonths, cost: formatUsd(results.nonLayingFeedCost) })"></li>
-                <li x-text="interpolate(@js(__('viability.sections.timeline.first_year_production')), { months: 12 - results.layingDelayMonths })"></li>
-                <li>{{ __('viability.sections.timeline.starting_investment') }}</li>
-            </ul>
-        </x-v2.card>
-
-        <div class="vv2-pair" x-show="showResults">
-            <x-v2.card :title="__('viability.sections.annual_summary.title')">
-                <dl class="vv2-rows">
-                    <div>
-                        <dt>{{ __('viability.sections.annual_summary.first_year_feed_cost') }}</dt>
-                        <dd><span x-text="formatUsd(results.annualFeedCost)"></span><small x-text="interpolate(i18n.labels.times_twelve, { amount: formatUsd(results.monthlyFeedCost) })"></small></dd>
-                    </div>
-                    <div>
-                        <dt>{{ __('viability.sections.annual_summary.first_year_egg_value') }}</dt>
-                        <dd><span x-text="formatUsd(results.annualEggValue)"></span><small x-text="interpolate(i18n.labels.times_laying_months, { amount: formatUsd(results.monthlyEggValue), months: 12 - results.layingDelayMonths })"></small></dd>
-                    </div>
-                </dl>
-                <p class="vv2-warning" x-show="results.layingDelayMonths > 0" x-cloak x-text="interpolate(@js(__('viability.sections.annual_summary.non_laying_months')), { months: results.layingDelayMonths })"></p>
-                <dl class="vv2-rows vv2-rows--total">
-                    <div>
-                        <dt>{{ __('viability.sections.annual_summary.first_year_profit') }}</dt>
-                        <dd x-bind:class="results.annualProfit >= 0 ? 'vv2-good' : 'vv2-bad'">
-                            <span aria-hidden="true" x-text="results.annualProfit >= 0 ? '↗' : '↘'"></span>
-                            <span x-text="formatUsd(results.annualProfit)"></span>
-                        </dd>
-                    </div>
-                </dl>
-            </x-v2.card>
-
-            <x-v2.card :title="__('viability.sections.payback.title')">
-                <dl class="vv2-rows">
-                    <div>
-                        <dt>{{ __('viability.sections.payback.starting_investment') }}</dt>
-                        <dd x-text="formatUsd(startingCost)"></dd>
-                    </div>
-                    <div>
-                        <dt>{{ __('viability.sections.payback.monthly_profit') }}</dt>
-                        <dd x-bind:class="results.monthlyProfit >= 0 ? 'vv2-good' : 'vv2-bad'">
-                            <span aria-hidden="true" x-text="results.monthlyProfit >= 0 ? '↗' : '↘'"></span>
-                            <span x-text="formatUsd(results.monthlyProfit)"></span>
-                        </dd>
-                    </div>
-                </dl>
-                <dl class="vv2-rows vv2-rows--total">
-                    <div>
-                        <dt>{{ __('viability.sections.payback.payback_period') }}</dt>
-                        <dd><span class="v2-badge vv2-payback" x-bind:class="{ green: 'v2-badge--up', orange: 'v2-badge--warn', red: 'v2-badge--down' }[paybackColor]" x-text="paybackText"></span></dd>
-                    </div>
-                </dl>
-            </x-v2.card>
+            @include('viability.partials.stage-nav')
         </div>
 
-        <x-v2.card :title="__('viability.sections.assessment.title')" x-show="showResults" class="vv2-assessment">
-            <div class="vv2-assessment__main">
-                <h3>{{ __('viability.sections.assessment.your_assessment') }}</h3>
-                <p x-text="assessmentText"></p>
+        @include('viability.partials.landscape')
+    </section>
+
+    <div class="vv2-after" x-show="step === 'result'" x-cloak>
+        @include('viability.partials.answers')
+
+        <details class="vv2-numbers" open>
+            <summary>{{ $words['numbers'] }}</summary>
+            <div class="vv2-numbers__cards">
+                @foreach ([
+                    'pay' => ['once' => 'money(target.start)', 'monthly' => 'money(results.monthlyFeedCost)', 'budget' => 'money(results.totalFirstYearCost)'],
+                    'get' => ['eggs' => 'eggsAWeek(selectedProduction.eggsPerBirdPerWeek)', 'first' => 'firstEggsValue', 'worth' => 'aMonth(results.monthlyEggValue)'],
+                ] as $group => $facts)
+                    <x-v2.card :title="$words['expect'][$group]">
+                        <dl class="vv2-facts">
+                            @foreach ($facts as $fact => $value)
+                                <div>
+                                    <dt>{{ $words['expect'][$fact] }}</dt>
+                                    <dd class="vv2-facts__value" x-text="{{ $value }}"></dd>
+                                    <dd x-text="expect.{{ $fact }}"></dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                    </x-v2.card>
+                @endforeach
+
+                <x-v2.card :title="$words['one_egg']" class="vv2-egg-card">
+                    <div class="vv2-egg" aria-hidden="true"><i x-bind:class="{ 'is-full': feedShare === 100 }" x-bind:style="`height:${feedShare}%`"></i></div>
+                    <dl class="vv2-rows">
+                        <div>
+                            <dt>{{ $words['sells_for'] }}</dt>
+                            <dd x-text="exact(eggPrice || 0)"></dd>
+                        </div>
+                        <div>
+                            <dt><i class="vv2-swatch vv2-swatch--feed" aria-hidden="true"></i>{{ $words['feed_share'] }}</dt>
+                            <dd x-text="exact(-feedPerEgg)"></dd>
+                        </div>
+                        <div class="vv2-rows__total">
+                            <dt><i class="vv2-swatch vv2-swatch--yours" aria-hidden="true"></i>{{ $words['your_share'] }}</dt>
+                            <dd x-bind:class="{ 'vv2-bad': ! isProfitable }" x-text="exact((eggPrice || 0) - feedPerEgg)"></dd>
+                        </div>
+                    </dl>
+                    <p class="vv2-explain" x-text="expect.egg"></p>
+                </x-v2.card>
+
+                <x-v2.card :title="$words['first_year']" class="vv2-year">
+                    <dl class="vv2-rows">
+                        <div>
+                            <dt>{{ $words['eggs_laid'] }}</dt>
+                            <dd x-text="number(results.monthlyEggProduction * results.layingMonths)"></dd>
+                        </div>
+                        <div>
+                            <dt>{{ $words['eggs_worth'] }}</dt>
+                            <dd x-text="exact(results.annualEggValue)"></dd>
+                        </div>
+                        <div>
+                            <dt>{{ $words['feed_share'] }}</dt>
+                            <dd x-text="exact(-results.annualFeedCost)"></dd>
+                        </div>
+                        <div>
+                            <dt>{{ $words['ask']['cost'] }}</dt>
+                            <dd x-text="exact(-target.start)"></dd>
+                        </div>
+                        <div class="vv2-rows__total">
+                            <dt>{{ $words['after_year'] }}</dt>
+                            <dd x-bind:class="results.annualProfit - target.start < 0 ? 'vv2-bad' : 'vv2-good'" x-text="exact(results.annualProfit - target.start)"></dd>
+                        </div>
+                        <div>
+                            <dt>{{ $words['expect']['next_years'] }}</dt>
+                            <dd x-text="exact(results.monthlyProfit * 12)"></dd>
+                        </div>
+                    </dl>
+                    <p class="vv2-explain" x-text="expect.year"></p>
+                </x-v2.card>
+
+                <x-v2.card :title="$words['expect']['what_if']" :subtitle="$words['expect']['what_if_text']" class="vv2-wide">
+                    @include('viability.partials.scenarios', ['current' => 'scenario.id === selectedProductionId', 'payback' => $words['expect']['payback']])
+                </x-v2.card>
+
+                <x-v2.card :title="$words['expect']['not_counted']" class="vv2-wide">
+                    <h3 class="vv2-missing__title">{{ $words['expect']['good_part'] }}</h3>
+                    <ul class="vv2-missing vv2-missing--good">
+                        @foreach (['saved', 'raised', 'saw'] as $joy)
+                            <li>
+                                <img src="{{ asset("images/v2/lifetime-{$joy}.webp") }}" alt="" width="96" height="96" loading="lazy">
+                                <div><strong x-text="joys.{{ $joy }}.title"></strong> <span x-text="joys.{{ $joy }}.text"></span></div>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <h3 class="vv2-missing__title">{{ $words['expect']['keep_in_mind'] }}</h3>
+                    <ul class="vv2-missing">
+                        @foreach ($words['expect']['not_counted_items'] as $title => $text)
+                            <li><strong>{{ $title }}</strong> {{ $text }}</li>
+                        @endforeach
+                    </ul>
+                </x-v2.card>
             </div>
-            <div>
-                <h3>{{ __('viability.sections.assessment.recommendations') }}</h3>
-                <p x-text="recommendationText"></p>
-            </div>
-            <div>
-                <h3>{{ __('viability.sections.assessment.break_even_title') }}</h3>
-                <p>{{ __('viability.sections.assessment.break_even_body') }}</p>
-            </div>
-        </x-v2.card>
+        </details>
     </div>
 
-    {{-- Keeps the answer in sight while the choices change. On the body, because the calculator's container would hold a fixed element --}}
-    <template x-teleport="body">
-    <div class="ui-v2 ui-v2-portal">
-    <div class="vv2-bar" x-cloak
-        x-data="{ heroInView: true, resultsInView: false }"
-        x-init="
-            const watch = (element, key) => new IntersectionObserver(([entry]) => { $data[key] = entry.isIntersecting }).observe(element);
-            watch(document.getElementById('vv2-answers'), 'heroInView');
-            watch(document.getElementById('vv2-results'), 'resultsInView');
-        "
-        x-show="showResults && !heroInView && !resultsInView">
-        <p>
-            <span>{{ __('viability.metrics.monthly_profit') }}</span>
-            <strong>
-                <span aria-hidden="true" x-text="isProfitable ? '↗' : '↘'"></span>
-                <span x-text="formatUsd(results.monthlyProfit)"></span>
-                <span class="v2-sr" x-text="isProfitable ? i18n.labels.profitable : i18n.labels.loss"></span>
-            </strong>
-        </p>
-        <p><span>{{ __('viability.sections.payback.payback_period') }}</span><strong x-text="paybackText"></strong></p>
-        <x-v2.button variant="violet" size="small" x-on:click="document.getElementById('vv2-results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })"><span class="vv2-bar__label">{{ __('viability.sections.analysis.title') }}</span> <span aria-hidden="true">↓</span></x-v2.button>
-    </div>
-    </div>
-    </template>
+    @isset($after)
+        @include($after)
+    @endisset
 </div>

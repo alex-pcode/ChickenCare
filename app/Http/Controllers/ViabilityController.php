@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\UseUiVersion;
+use App\Services\FlockGrowthService;
 use App\Services\ViabilityService;
 use App\Traits\HandlesHtmx;
 use Illuminate\Http\Request;
@@ -11,7 +13,7 @@ class ViabilityController extends Controller
 {
     use HandlesHtmx;
 
-    public function index(Request $request, ViabilityService $viabilityService): View
+    public function index(Request $request, ViabilityService $viabilityService, FlockGrowthService $flockGrowth): View
     {
         $defaults = $viabilityService->getDefaults($request->user());
         $newDefaults = $viabilityService->getNewDefaults($request->user());
@@ -32,6 +34,9 @@ class ViabilityController extends Controller
             return view('viability.partials.results', compact('results'));
         }
 
-        return view('viability.index', compact('defaults', 'results', 'newDefaults'));
+        // v2 starts from the keeper's own records; v1 is the same calculator as /costs
+        $flock = UseUiVersion::isV2() ? $flockGrowth->today($request->user()) : null;
+
+        return view('viability.index', compact('defaults', 'results', 'newDefaults', 'flock'));
     }
 }

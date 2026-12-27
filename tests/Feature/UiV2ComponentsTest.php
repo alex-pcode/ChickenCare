@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
 use Tests\TestCase;
@@ -340,5 +341,19 @@ class UiV2ComponentsTest extends TestCase
         $html = Blade::render('<x-ui.chart id="c" type="bar" />');
 
         $this->assertStringContainsString('window.v2Chart.create(ctx', $html);
+    }
+
+    /** `artisan view:cache` does not search views/v2, so a component that exists only there breaks the deploy */
+    public function test_every_component_in_the_v2_views_overrides_a_shared_one(): void
+    {
+        $missing = [];
+
+        foreach (File::allFiles(resource_path('views/v2/components')) as $file) {
+            if (! File::exists(resource_path('views/components/'.$file->getRelativePathname()))) {
+                $missing[] = str_replace('\\', '/', $file->getRelativePathname());
+            }
+        }
+
+        $this->assertSame([], $missing, 'Put a new v2 component in resources/views/components/v2 and call it as <x-v2.*>.');
     }
 }

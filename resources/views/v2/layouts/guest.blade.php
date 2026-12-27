@@ -8,6 +8,9 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/images/pwa/apple-touch-icon.png">
     <title>{{ config('app.name', 'ChickenCare') }} — @yield('title', __('auth.guest.default_title'))</title>
+    @hasSection('description')
+        <meta name="description" content="@yield('description')">
+    @endif
     <script>
         (function() {
             var t = document.cookie.match(/(?:^|; )theme=([^;]+)/)?.[1] || 'system';

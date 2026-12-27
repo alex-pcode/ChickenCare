@@ -23,6 +23,8 @@ import {
 } from './htmx-adapter.js';
 import { attachCsrfToken } from './htmx-csrf.js';
 import './viability-calculator.js';
+import './viability-v2.js';
+import './viability-growth.js';
 import './landing-v2.js';
 import './dashboard-v2.js';
 import './eggs-v2.js';

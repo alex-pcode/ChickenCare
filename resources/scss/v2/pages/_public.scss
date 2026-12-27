@@ -118,6 +118,29 @@
     border-top: 1px solid var(--line);
 }
 
+.ui-v2 .pv2-intro {
+    margin-block: 1.75rem -1rem; // closer to what it introduces than the sections are to each other
+    text-align: center;
+
+    h1 {
+        max-width: 24ch;
+        margin-inline: auto;
+        font-size: clamp(1.875rem, 5vw, 3rem);
+        font-weight: $font-weight-bold;
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+        text-wrap: balance;
+    }
+
+    p {
+        max-width: 42rem;
+        margin: 0.875rem auto 0;
+        color: var(--muted);
+        font-size: 1.1875rem;
+        text-wrap: balance;
+    }
+}
+
 .ui-v2 .pv2-hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -161,6 +184,79 @@
     }
 }
 
+// The calculator's guess on one side, what the visitor would write down on the other,
+// and a trail of eggs that leads down to the plans
+.ui-v2 .pv2-bridge {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    margin-top: 4.5rem;
+
+    &__hen { width: 8.5rem; height: auto; }
+
+    &__intro {
+        text-align: center;
+
+        .pv2-title { max-width: 26ch; margin-inline: auto; }
+        p { max-width: 38rem; margin: 0.875rem auto 0; color: var(--muted); font-size: 1.125rem; text-wrap: balance; }
+    }
+
+    &__rows {
+        box-sizing: border-box;
+        width: min(100%, 52rem);
+        margin-top: 0.5rem;
+        padding-block: 0.5rem;
+
+        li {
+            display: grid;
+            grid-template-columns: 3.5rem minmax(0, 1fr);
+            align-items: center;
+            gap: 0.5rem 1rem;
+            padding-block: 1.125rem;
+
+            + li { border-top: 1px solid var(--line); }
+        }
+
+        img { width: 3.5rem; height: 3.5rem; object-fit: contain; }
+        h3 { font-size: 1.1875rem; font-weight: $font-weight-bold; }
+        div p { color: var(--muted); }
+    }
+
+    &__guess {
+        display: flex;
+        grid-column: 2;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0 0.5rem;
+
+        span { color: var(--muted); font-size: 0.9375rem; }
+        strong { font-size: 1.125rem; font-variant-numeric: lining-nums; }
+    }
+
+    &__next { font-size: 1.1875rem; font-weight: $font-weight-semibold; text-align: center; text-wrap: balance; }
+
+    &__trail {
+        display: grid;
+        gap: 0.875rem;
+
+        i {
+            width: 0.875rem;
+            height: 1.125rem;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            background: $yolk;
+
+            &:nth-child(odd) { translate: -0.375rem 0; }
+            &:nth-child(even) { translate: 0.375rem 0; }
+        }
+    }
+
+    @container (min-width: 44rem) {
+        &__rows li { grid-template-columns: 3.5rem minmax(0, 1fr) 11rem; }
+
+        &__guess { grid-column: auto; flex-direction: column; align-items: flex-end; text-align: end; }
+    }
+}
+
 .ui-v2 .pv2-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 
 .ui-v2 .pv2-title {
@@ -188,6 +284,8 @@
     gap: 1.25rem;
 }
 
+.ui-v2 .pv2-plans { margin-top: 0.5rem; }
+
 .ui-v2 .pv2-plan {
     display: flex;
     flex-direction: column;
@@ -195,9 +293,21 @@
     gap: 0.75rem;
     text-align: center;
 
-    &--lifetime { border: 3px solid var(--link); }
+    position: relative;
+    padding-top: 2.25rem;
 
-    &__popular { align-self: center; }
+    &--free { border: 3px solid var(--link); }
+
+    // On the card's edge, so the prices stay in line
+    &__badge {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        translate: -50% -50%;
+        white-space: nowrap;
+    }
+
+    &--free .pv2-plan__badge { background: $violet; color: #fff; }
 
     &__price {
         font-size: 3rem;

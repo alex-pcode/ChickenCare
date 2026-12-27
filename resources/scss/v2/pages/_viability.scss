@@ -2,305 +2,765 @@
 @use '../tokens' as *;
 
 // ==========================================================================
-// Viability v2: choices, live answers, results.
+// Viability v2: one question at a time, then the money landscape.
 // ==========================================================================
 
+$soil: $violet-ground; // the panel's darker band is the ground
+$hole: $plum;
+
 .ui-v2 .vv2 {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem;
     container-type: inline-size;
 
-    > * { min-width: 0; }
-
-    fieldset { min-width: 0; border: 0; padding: 0; margin: 0; }
+    ul { list-style: none; }
 }
 
-// ---------- Panel ----------
+// ---------- Stage ----------
 
-.ui-v2 .vv2 .v2-panel__title { max-width: 26ch; font-size: clamp(1.75rem, 3.4cqi, 2.625rem); }
+.ui-v2 .vv2-stage {
+    min-height: 44rem; // the same for every question, so nothing jumps on the way
+    scroll-margin-top: 1rem;
+    text-align: center;
 
-.ui-v2 .vv2-verdict {
+    &__top {
+        display: grid;
+        flex: 1 0 auto;
+        align-content: start;
+        justify-items: center;
+        padding: 2.75rem 1.5rem 0;
+    }
+
+    &__title {
+        max-width: 17ch;
+        margin-inline: auto;
+        color: #fff;
+        font-size: clamp(2rem, 6.4cqi, 4rem);
+        font-weight: $font-weight-bold;
+        line-height: 1.06;
+        letter-spacing: -0.035em;
+        text-wrap: balance;
+        outline: none; // focused by the script only, to be read out
+
+        em { color: $yolk; font-style: normal; }
+    }
+
+    // Yolk is money earned, so a loss gets its own colour
+    &.is-loss :is(.vv2-stage__title em, .vv2-band p strong) { color: #ffc2b8; }
+}
+
+.ui-v2 .vv2-step {
+    width: 100%;
+    animation: vv2-arrive 320ms $settle both;
+
+    .vv2-stage__title { max-width: none; font-size: clamp(2rem, 5cqi, 3.5rem); }
+    &__hint { max-width: 38rem; margin: 0.625rem auto 0; font-size: 1.1875rem; line-height: 1.4; text-wrap: balance; }
+    &__control { width: min(100%, 48rem); margin: 1.5rem auto 0; }
+    &__fact { min-height: 1.5em; margin-top: 1rem; font-size: 1.125rem; font-weight: $font-weight-semibold; font-variant-numeric: lining-nums; }
+}
+
+@keyframes vv2-arrive {
+    from { opacity: 0; transform: translateX(1.5rem); }
+}
+
+.ui-v2 .vv2-link {
+    min-height: 2.75rem;
+    padding: 0.25rem 0.75rem;
+    border: 0;
+    background: none;
+    color: #fff;
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+
+    &:hover { text-decoration-thickness: 2px; }
+    &:disabled { visibility: hidden; }
+}
+
+.ui-v2 .vv2-nav {
     display: flex;
-    gap: 0.3em;
-    width: fit-content;
-    margin-top: 0.375rem;
-    padding: 0.125rem 0.625rem;
-    border-radius: 999px;
-    background: #fff;
-    font-size: 0.875rem;
-    letter-spacing: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 0.75rem;
+    margin-top: 1.25rem;
 
-    &--good { color: #166534; }
-    &--bad { color: #b91c1c; }
+    .v2-btn { min-width: 12rem; }
 }
 
-@container (min-width: 62rem) {
-    .ui-v2 .vv2 .v2-panel__title { font-size: 3rem; }
-    .ui-v2 .vv2 .v2-panel__status { max-width: 42rem; font-size: 1.25rem; }
+// ---------- Controls ----------
+
+.ui-v2 .vv2-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+
+    input {
+        width: 9rem;
+        font-size: 5rem;
+        text-align: center;
+    }
+
+    button {
+        width: 3.75rem;
+        height: 3.75rem;
+        border: 0;
+        border-radius: 50%;
+        background: #fff;
+        color: $violet;
+        font: inherit;
+        font-size: 2rem;
+        font-weight: $font-weight-bold;
+        line-height: 1;
+        box-shadow: 0 4px 0 #b9b4f5;
+        cursor: pointer;
+        transition: transform 140ms $settle, box-shadow 140ms $settle;
+
+        &:active { transform: translateY(4px); box-shadow: none; }
+        &:disabled { opacity: 0.45; box-shadow: none; cursor: default; }
+    }
 }
 
-@container (max-width: 26rem) {
-    .ui-v2 .vv2 .v2-panel__title { font-size: 1.25rem; }
-    .ui-v2 .vv2 .v2-panel__status { margin-top: 0.5rem; font-size: 1rem; }
-    // The figures right under it already say this on a phone
-    .ui-v2 .vv2-intro-more { display: none; }
-}
-
-@container (max-width: 40rem) {
-    // Monthly profit on its own row, the other two side by side
-    .ui-v2 .vv2 .v2-panel__facts > li:first-child { grid-column: 1 / -1; }
-}
-
-// ---------- Choices ----------
-
-.ui-v2 .vv2-intro { max-width: 80ch; margin-bottom: 1rem; color: var(--muted); }
-
-.ui-v2 .vv2-note {
-    margin-bottom: 1rem;
-    padding: 0.75rem 1rem;
+.ui-v2 .vv2-stepper input,
+.ui-v2 .vv2-money input {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
     border-radius: 1rem;
-    background: color-mix(in srgb, var(--tint) 70%, transparent);
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    font-weight: $font-weight-bold;
+    font-variant-numeric: lining-nums;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    appearance: textfield;
+    -moz-appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button { margin: 0; appearance: none; }
 }
 
-.ui-v2 .vv2 .vv2-choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+.ui-v2 .vv2-picks {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0.75rem;
+}
 
-.ui-v2 .vv2-choice {
+.ui-v2 .vv2-step__control:has(.vv2-pick:nth-child(4)) { width: min(100%, 64rem); }
+
+.ui-v2 .vv2-pick {
     position: relative;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.125rem;
-    padding: 1rem 1.125rem;
-    border: 2px solid var(--line);
+    align-items: center;
+    gap: 1rem;
+    padding: 1.125rem 1.25rem 1.25rem;
     border-radius: 1.25rem;
+    background: $soil;
+    line-height: 1.35;
+    text-align: start;
     cursor: pointer;
-    transition: border-color 140ms linear, background-color 140ms linear;
+    transition: background-color 140ms linear;
 
-    &:hover { border-color: var(--eggs); }
+    input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+    img { flex: none; width: 5.5rem; height: 5.5rem; object-fit: contain; }
+
+    &__text { display: flex; flex-direction: column; align-items: flex-start; align-self: stretch; min-width: 0; }
+    &__title { font-weight: $font-weight-semibold; }
+
+    b { font-size: 1.5rem; font-weight: $font-weight-bold; font-variant-numeric: lining-nums; letter-spacing: -0.02em; line-height: 1.25; }
+    small { margin-top: 0.375rem; color: #e3e0ff; font-size: 1rem; }
+
+    em {
+        margin-top: auto;
+        padding-top: 0.75rem;
+        color: $yolk-text;
+        font-size: 0.9375rem;
+        font-style: normal;
+        font-weight: $font-weight-bold;
+    }
+
+    &:hover { background: $violet-edge; }
 
     &:has(:checked) {
-        border-color: var(--eggs);
-        background: color-mix(in srgb, var(--tint) 70%, transparent);
+        background: #fff;
+        color: $ink;
+        box-shadow: 0 4px 0 #b9b4f5;
+
+        small { color: #575078; }
+        em { color: $violet; }
     }
 
-    &:has(:focus-visible) { outline: 3px solid var(--link); outline-offset: 2px; }
+    &:has(:focus-visible) { outline: 3px solid $yolk; outline-offset: 3px; }
+}
 
-    &__radio {
+// Three with a picture: the picture goes on top, or the text has no room
+.ui-v2 .vv2-picks:has(.vv2-pick--pictured:nth-child(3)) .vv2-pick {
+    @container (min-width: 40rem) {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.5rem;
+        padding-top: 0.875rem;
+
+        img { width: 4rem; height: 4rem; }
+        .vv2-pick__text { flex: 1; }
+    }
+}
+
+.ui-v2 .vv2-step__control:has(.vv2-pick--pictured:nth-child(3)) { width: min(100%, 56rem); }
+
+.ui-v2 .vv2-other {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.ui-v2 .vv2-money {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding-inline: 1rem;
+    border-radius: $radius-pill;
+    background: #fff;
+    color: $ink;
+    font-size: 1.25rem;
+
+    input { width: 4rem; font-size: 1.25rem; outline: none; }
+
+    &:has(:focus-visible) { outline: 3px solid $yolk; outline-offset: 2px; }
+}
+
+.ui-v2 .vv2-price {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+
+    .vv2-money {
+        padding: 0.25rem 1.5rem;
+        font-size: 2.5rem;
+
+        input { width: 7.5rem; font-size: 3rem; }
+    }
+}
+
+// The handle is an egg
+.ui-v2 .vv2-slider {
+    display: block;
+    width: min(100%, 28rem);
+    height: 3.25rem;
+    margin: 0;
+    border-radius: 1rem;
+    background: none;
+    appearance: none;
+    cursor: pointer;
+
+    @mixin track {
+        height: 0.875rem;
+        border-radius: $radius-pill;
+        background: linear-gradient($yolk, $yolk) 0 / var(--fill, 0%) 100% no-repeat $soil;
+    }
+
+    @mixin thumb {
+        width: 2.25rem;
+        height: 2.875rem;
+        border: 0;
+        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        background: #fff;
+        box-shadow: 0 4px 0 #b9b4f5;
+        cursor: grab;
+    }
+
+    &::-webkit-slider-runnable-track { @include track; }
+    &::-moz-range-track { @include track; }
+    &::-webkit-slider-thumb { appearance: none; margin-top: -1rem; @include thumb; }
+    &::-moz-range-thumb { @include thumb; }
+}
+
+// ---------- Landscape ----------
+
+.ui-v2 .vv2-land {
+    position: relative;
+    height: 12rem;
+    outline: none;
+    transition: height 700ms $settle;
+
+    &:focus-visible::after {
+        content: '';
         position: absolute;
-        top: 1rem;
-        right: 1rem;
-        width: 1.25rem;
-        height: 1.25rem;
-        accent-color: var(--eggs);
-        outline: none;
+        inset: 0.25rem;
+        border: 3px solid $yolk;
+        border-radius: 1rem;
+        pointer-events: none;
     }
 
-    &__figure {
-        padding-inline-end: 2rem;
-        font-size: 1.75rem;
-        font-weight: $font-weight-bold;
-        line-height: 1.2;
-        letter-spacing: -0.03em;
-        font-variant-numeric: lining-nums;
+    svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    &__soil { fill: $soil; }
+    &__hole { fill: $hole; }
+    &__hill { fill: $yolk; }
+
+    &__notes {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+
+        p { position: absolute; margin: 0; white-space: nowrap; }
     }
 
-    &__title { font-weight: $font-weight-bold; }
-    &__desc { color: var(--muted); font-size: 0.9375rem; }
-    &__badge { margin-top: 0.375rem; }
+    &__start,
+    &__end { font-size: 1.375rem; font-weight: $font-weight-bold; line-height: 1.2; letter-spacing: -0.02em; font-variant-numeric: lining-nums; }
 
-    // Narrow: the points run on as one short paragraph, so all of them stay readable
-    &__details {
-        margin-top: 0.5rem;
-        list-style: none;
+    &__start { padding: 0.375rem 0 0 0.125rem; }
+
+    &__end {
+        transform: translateY(calc(-100% - 0.375rem));
+
+        &.is-below { transform: translateY(0.375rem); }
+    }
+
+    &__eggs {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding-top: 0.25rem;
+        transform: translateX(-1rem);
+        font-weight: $font-weight-semibold;
+
+        img { width: 2rem; height: 2rem; }
+    }
+
+    &__tick {
+        bottom: 0.75rem;
+        color: #e3e0ff;
         font-size: 0.9375rem;
+        transform: translateX(-50%);
 
-        li { display: inline; }
-        li + li::before { content: ' · '; color: var(--muted); }
+        &.is-first { transform: none; }
+        &.is-last { transform: translateX(-100%); }
+    }
+
+    // Questions answered so far, on the way to the result
+    &__egg {
+        position: absolute;
+        top: 82%;
+        width: 0.875rem;
+        height: 1.125rem;
+        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        background: #7d76ea;
+        translate: -50% 0;
+        transition: background-color 240ms linear, scale 240ms $spring;
+
+        &.is-done { background: $yolk; }
+        &.is-now { background: #fff; scale: 1.3; }
+    }
+
+    &__hen {
+        position: absolute;
+        width: 0;
+
+        img {
+            position: absolute;
+            bottom: -0.375rem;
+            left: 0;
+            width: auto;
+            max-width: none;
+            height: clamp(6.25rem, 17cqi, 8.5rem);
+            transform-origin: center bottom;
+            translate: -50% 0;
+            animation: vv2-hop 520ms $spring both;
+        }
+    }
+
+    &__scrub {
+        i, b { position: absolute; translate: -50% 0; }
+        i { top: 2.75rem; bottom: 2.5rem; width: 2px; background: #fff; }
+
+        b {
+            width: 0.875rem;
+            height: 0.875rem;
+            border: 2px solid $ink;
+            border-radius: 50%;
+            background: #fff;
+            translate: -50% -50%;
+        }
+
+        p {
+            top: 0.625rem;
+            padding: 0.375rem 0.875rem;
+            border-radius: $radius-pill;
+            background: #fff;
+            color: $ink;
+            font-weight: $font-weight-bold;
+            font-variant-numeric: tabular-nums lining-nums;
+        }
     }
 }
 
-@container (min-width: 40rem) {
-    .ui-v2 .vv2 .vv2-choices--2,
-    .ui-v2 .vv2 .vv2-choices--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-    .ui-v2 .vv2 .vv2-choices--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-
-    .ui-v2 .vv2-choice__details {
-        li { position: relative; display: block; padding: 0.125rem 0 0.125rem 1.375rem; }
-        li + li::before { content: none; }
-        li::after { content: '✓'; position: absolute; top: 0.125rem; left: 0; color: var(--link); font-weight: $font-weight-bold; }
-    }
+@keyframes vv2-hop {
+    0% { transform: scale(1.1, 0.8); }
+    45% { transform: translateY(-14%) scale(0.96, 1.04); }
+    100% { transform: none; }
 }
 
-@container (min-width: 62rem) {
-    .ui-v2 .vv2 .vv2-choices--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ui-v2 .vv2-stage.is-result .vv2-land {
+    height: clamp(16rem, 34cqi, 23rem);
+    cursor: crosshair;
+    touch-action: pan-y;
 }
 
-.ui-v2 .vv2-custom {
+.ui-v2 .vv2-band {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem 1.5rem;
-    margin-top: 0.75rem;
-    padding: 1rem 1.125rem;
-    border: 2px dashed var(--line);
-    border-radius: 1.25rem;
+    gap: 0.875rem 2rem;
+    padding: 1.125rem 4% 1.5rem;
+    border-top: 1px solid var(--line);
+    background: $soil;
+    text-align: start;
 
-    &.is-selected { border-style: solid; border-color: var(--eggs); }
+    p { display: grid; }
+    span { color: #e3e0ff; }
 
-    > div:first-child { flex: 1 1 18rem; }
-
-    &__title { font-size: 1rem; font-weight: $font-weight-bold; }
-
-    &__input {
-        display: flex;
-        align-items: center;
-        gap: 0.625rem;
-
-        .v2-input { width: 9rem; }
+    p strong {
+        color: $yolk;
+        font-size: 2.25rem;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+        font-variant-numeric: lining-nums;
     }
 }
 
-// ---------- Results ----------
-
-.ui-v2 .vv2-results,
-.ui-v2 .vv2-server {
+.ui-v2 .vv2-idea {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem;
-    scroll-margin-top: 5rem;
+    padding: 0.625rem 1.375rem 0.75rem;
+    border: 0;
+    border-radius: 1.25rem;
+    background: $yolk;
+    color: $ink;
+    font: inherit;
+    line-height: 1.3;
+    text-align: start;
+    box-shadow: 0 4px 0 $yolk-edge;
+    cursor: pointer;
+    transition: transform 140ms $settle, box-shadow 140ms $settle;
+
+    span { color: inherit; }
+    strong { font-size: 1.1875rem; font-variant-numeric: lining-nums; }
+
+    &:hover { transform: translateY(-2px); box-shadow: 0 6px 0 $yolk-edge; }
+    &:active { transform: translateY(4px); box-shadow: none; }
 }
 
-.ui-v2 .vv2-meta {
-    display: block;
-    color: var(--muted);
-    font-size: 0.9375rem;
-    font-weight: $font-weight-normal;
-    letter-spacing: 0;
+@container (max-width: 40rem) {
+    .ui-v2 .vv2-stage { min-height: 38rem; }
+    .ui-v2 .vv2-stage__top { padding: 1.75rem 1rem 0; }
+    .ui-v2 .vv2-land__start,
+    .ui-v2 .vv2-land__end { font-size: 1.125rem; }
+    .ui-v2 .vv2-land__tick { font-size: 0.875rem; }
+    .ui-v2 .vv2-idea { width: 100%; }
+
+    .ui-v2 .vv2-step__hint { font-size: 1.0625rem; }
+
+    // Choices as a list, the figure level with the name
+    .ui-v2 .vv2-picks { grid-auto-flow: row; gap: 0.625rem; }
+    .ui-v2 .vv2-pick { gap: 0.75rem; padding: 0.75rem 1rem 0.875rem; }
+    .ui-v2 .vv2-pick img { width: 4rem; height: 4rem; }
+    .ui-v2 .vv2-pick b { font-size: 1.25rem; }
+    .ui-v2 .vv2-pick small { margin-top: 0.125rem; }
+    .ui-v2 .vv2-pick em { padding-top: 0.25rem; }
 }
 
-.ui-v2 .vv2-timeline ul { padding-inline-start: 1.25rem; }
-.ui-v2 .vv2-timeline li + li { margin-top: 0.375rem; }
+// ---------- Under the result ----------
 
-.ui-v2 .vv2-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.ui-v2 .vv2-after,
+.ui-v2 .vv2-after__result { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 
-@container (min-width: 46rem) {
-    .ui-v2 .vv2-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ui-v2 .vv2-after { margin-top: 1.25rem; }
+
+// The keeper's own flock: as it is while they answer, then with the new birds in it
+.ui-v2 .vv2-flock {
+    dl {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.25rem 1rem;
+        margin-top: 1rem;
+    }
+
+    img { width: 3rem; height: 3rem; margin-bottom: 0.375rem; object-fit: contain; }
+    dt { font-weight: $font-weight-semibold; line-height: 1.3; }
+    dd { color: var(--muted); line-height: 1.35; }
+
+    .vv2-flock__value {
+        color: var(--text);
+        font-size: 2rem;
+        font-weight: $font-weight-bold;
+        font-variant-numeric: lining-nums;
+        line-height: 1.2;
+        letter-spacing: -0.03em;
+    }
 }
 
-.ui-v2 .vv2-pair .v2-card { display: flex; flex-direction: column; }
+.ui-v2 .vv2-unknown {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+
+    img { width: 5.5rem; height: auto; }
+    > div { flex: 1 1 18rem; }
+    &__links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 1rem; }
+    a:not(.v2-btn) { color: var(--link); }
+}
+
+// Each answer leads back to its question; the pencil says so before anyone hovers
+.ui-v2 .vv2-answers {
+    ul {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+        margin-top: 1.125rem;
+    }
+
+    li { display: grid; }
+
+    button {
+        position: relative;
+        display: grid;
+        align-content: start;
+        padding: 0.875rem 1rem 1rem;
+        border: 0;
+        border-radius: 1.25rem;
+        background: var(--tint);
+        color: var(--text);
+        font: inherit;
+        line-height: 1.35;
+        text-align: start;
+        box-shadow: 0 4px 0 color-mix(in srgb, var(--tint) 80%, $violet);
+        cursor: pointer;
+        transition: transform 140ms $settle, box-shadow 140ms $settle;
+
+        &:hover { transform: translateY(-2px); box-shadow: 0 6px 0 color-mix(in srgb, var(--tint) 80%, $violet); }
+        &:active { transform: translateY(4px); box-shadow: none; }
+        &:hover .vv2-answers__edit { background: $violet; color: #fff; }
+    }
+
+    img { width: 3rem; height: 3rem; margin-bottom: 0.625rem; object-fit: contain; }
+    strong { font-size: 1.25rem; font-weight: $font-weight-bold; font-variant-numeric: lining-nums; letter-spacing: -0.02em; }
+
+    &__label { color: var(--muted); }
+
+    &__edit {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        display: grid;
+        place-items: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 50%;
+        background: var(--card);
+        color: var(--link);
+        transition: background-color 140ms linear, color 140ms linear;
+
+        svg { width: 1.125rem; height: 1.125rem; }
+    }
+}
+
+.ui-v2 .vv2-numbers {
+    summary {
+        width: fit-content;
+        margin-inline: auto;
+        padding: 0.625rem 1rem;
+        border-radius: 1rem;
+        color: var(--link);
+        font-weight: $font-weight-semibold;
+        cursor: pointer;
+    }
+
+    &__cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-top: 0.75rem; }
+}
+
+@container (min-width: 40rem) {
+    .ui-v2 .vv2-flock dl { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .ui-v2 .vv2-answers ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ui-v2 .vv2-numbers__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container (min-width: 62rem) {
+    .ui-v2 .vv2-answers ul { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+.ui-v2 .vv2-egg-card,
+.ui-v2 .vv2-year { display: flex; flex-direction: column; }
 
 .ui-v2 .vv2-rows {
+    margin-top: auto;
+
     > div {
         display: flex;
-        flex-wrap: wrap;
         align-items: baseline;
         justify-content: space-between;
-        gap: 0.25rem 1rem;
-        padding-block: 0.75rem;
-        border-top: 1px solid var(--line);
+        gap: 1rem;
+        padding-block: 0.5rem;
     }
 
     dd {
-        margin-inline-start: auto;
-        font-size: 1.25rem;
+        font-size: 1.125rem;
         font-weight: $font-weight-bold;
         font-variant-numeric: tabular-nums lining-nums;
-        text-align: end;
+        white-space: nowrap;
     }
 
-    small { display: block; color: var(--muted); font-size: 0.875rem; font-weight: $font-weight-normal; }
+    > .vv2-rows__total {
+        margin-top: 0.375rem;
+        padding-top: 0.75rem;
+        border-top: 2px solid var(--line);
 
-    &--total { margin-top: auto; }
-    &--total > div { border-top-width: 2px; }
-    &--total dt { font-weight: $font-weight-bold; }
+        dt { font-weight: $font-weight-bold; }
+        dd { font-size: 1.5rem; letter-spacing: -0.02em; }
+    }
 }
 
 .ui-v2 .vv2-good { color: var(--up); }
 .ui-v2 .vv2-bad { color: var(--down); }
-.ui-v2 .vv2-payback { font-size: 1rem; }
 
-.ui-v2 .vv2-warning {
-    margin-bottom: 0.75rem;
-    padding: 0.5rem 0.75rem;
-    border-radius: 0.75rem;
-    background: color-mix(in srgb, var(--spent) 18%, transparent);
+.ui-v2 .vv2-swatch {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-inline-end: 0.5rem;
+    border-radius: 0.25rem;
+
+    &--feed { background: var(--spent); }
+    &--yours { background: var(--eggs); }
 }
 
-.ui-v2 .vv2-assessment {
-    h3 { font-size: 1rem; font-weight: $font-weight-bold; }
-    > div + div { margin-top: 1rem; }
-    p { max-width: 80ch; }
+// Feed fills the egg from the bottom; what's above it is yours
+.ui-v2 .vv2-egg {
+    position: relative;
+    width: 7.5rem;
+    height: 9.75rem;
+    margin: 0 auto 1.25rem;
+    overflow: hidden;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: var(--eggs);
+
+    i {
+        position: absolute;
+        inset: auto 0 0;
+        border-top: 2px solid var(--card);
+        background: var(--spent);
+        transition: height 450ms $settle;
+
+        &.is-full { border: 0; }
+    }
 }
 
-.ui-v2 .vv2-assessment__main {
-    padding: 0.875rem 1rem;
-    border-radius: 1rem;
-    background: color-mix(in srgb, var(--tint) 70%, transparent);
+.ui-v2 .vv2-year .vv2-rows { margin-top: 0; }
+
+.ui-v2 .vv2-explain { margin-top: 1rem; }
+
+// Side by side: the egg next to its figures, so both cards come out about as tall
+@container (min-width: 52rem) {
+    .ui-v2 .vv2-egg-card {
+        display: grid;
+        grid-template: 'head head' auto 'egg rows' 1fr 'text text' auto / auto minmax(0, 1fr);
+        column-gap: 2rem;
+
+        .v2-card__head { grid-area: head; }
+        .vv2-egg { grid-area: egg; align-self: center; margin: 0; }
+        .vv2-rows { grid-area: rows; align-self: center; margin: 0; }
+        .vv2-explain { grid-area: text; }
+    }
 }
 
-// ---------- Answer bar ----------
+// A number, what it is and what it means
+.ui-v2 .vv2-facts {
+    display: grid;
+    gap: 1.25rem;
 
-.ui-v2 .vv2-bar {
-    position: fixed;
-    right: max(1rem, calc((100% - #{$sidebar-width} - 100rem) / 2)); // the page column's edge on wide screens
-    bottom: 1rem;
-    z-index: 20;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 1.5rem;
-    max-width: calc(100% - 2rem);
-    padding: 0.625rem 0.75rem 0.625rem 1.25rem;
-    border: 1px solid var(--line);
-    border-radius: 1.5rem;
-    background: var(--card);
-    color: var(--text);
-    box-shadow: 0 0.5rem 1.5rem #1a144033;
+    > div + div { padding-top: 1.25rem; border-top: 1px solid var(--line); }
+    dt { font-weight: $font-weight-semibold; }
+    dd { color: var(--muted); }
 
-    p { display: grid; }
-    p > span { color: var(--muted); font-size: 0.8125rem; }
-    strong { font-size: 1.125rem; font-variant-numeric: lining-nums; }
+    .vv2-facts__value {
+        color: var(--text);
+        font-size: 1.75rem;
+        font-weight: $font-weight-bold;
+        font-variant-numeric: lining-nums;
+        line-height: 1.25;
+        letter-spacing: -0.03em;
+    }
 }
 
-@media (max-width: 48rem) {
-    // Above the phone dock
-    .ui-v2 .vv2-bar {
-        right: 0.75rem;
-        bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
-        left: 0.75rem;
-        justify-content: flex-start;
-        max-width: none;
-        flex-wrap: nowrap;
-        column-gap: 1rem;
+.ui-v2 .vv2-wide { grid-column: 1 / -1; }
 
-        .v2-btn { flex: none; width: 2.75rem; height: 2.75rem; margin-inline-start: auto; padding: 0; }
+.ui-v2 .vv2-ifs {
+    display: grid;
+    gap: 0.75rem;
+
+    li {
+        display: flex;
+        flex-direction: column;
+        padding: 1rem 1.125rem;
+        border: 2px solid var(--line);
+        border-radius: 1.25rem;
+
+        &.is-current { border-color: var(--eggs); background: color-mix(in srgb, var(--tint) 60%, transparent); }
     }
 
-    // The arrow says it; the words stay for screen readers
-    .ui-v2 .vv2-bar__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    strong { font-size: 1.125rem; font-variant-numeric: lining-nums; }
+    span, dt { color: var(--muted); }
+
+    dl { display: grid; gap: 0.25rem; margin-top: auto; padding-top: 0.875rem; }
+    dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 0.75rem; }
+    dd { font-weight: $font-weight-bold; font-variant-numeric: lining-nums; }
 }
 
-// Four money figures: two by two until there is room for a row
-.ui-v2 .vv2 .v2-figures,
-.ui-v2 .vv2-server .v2-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ui-v2 .vv2-missing {
+    display: grid;
+    gap: 0.75rem 2rem;
 
-.ui-v2 .vv2 .v2-figure { justify-content: flex-start; }
+    li { color: var(--muted); }
+    strong { display: block; color: var(--text); }
 
-.ui-v2 .vv2 .v2-figure__value { font-size: clamp(1.5rem, 4cqi, 2.25rem); overflow-wrap: anywhere; }
+    &__title { margin-bottom: 0.75rem; font-size: 1.125rem; font-weight: $font-weight-bold; }
 
-@container (min-width: 62rem) {
-    .ui-v2 .vv2 .vv2-analysis .v2-figures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .ui-v2 .vv2 .vv2-server .v2-figures { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    &--good {
+        margin-bottom: 1.5rem;
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.125rem;
+            border-radius: 1.25rem;
+            background: var(--tint);
+        }
+
+        img { flex: none; width: 5rem; height: 5rem; object-fit: contain; }
+        strong { font-size: 1.125rem; font-variant-numeric: lining-nums; line-height: 1.25; margin-bottom: 0.25rem; }
+    }
 }
 
-.ui-v2 .vv2 .vv2-meta .v2-badge { max-width: 100%; margin-top: 0.25rem; white-space: normal; text-align: start; }
-
-.dark .ui-v2 .vv2-choice__radio { color-scheme: dark; }
-
-@container (max-width: 30rem) {
-    .ui-v2 .vv2 .v2-panel__facts li:not(:first-child) .v2-panel__value { font-size: 1.25rem; overflow-wrap: normal; }
+@container (min-width: 48rem) {
+    .ui-v2 .vv2-ifs,
+    .ui-v2 .vv2-missing { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+// ---------- Fragment answered to htmx (partials/results) ----------
+
+.ui-v2 .vv2-server {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+
+    .v2-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.ui-v2 .vv2-meta { display: block; font-size: 0.9375rem; font-weight: $font-weight-normal; letter-spacing: 0; }

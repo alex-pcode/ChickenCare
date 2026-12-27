@@ -101,7 +101,7 @@ class ViabilityService
         return [
             'birdCount' => $activeBirds > 0 ? $activeBirds : 5,
             'eggPrice' => 0.30,
-            'startingCost' => 50,
+            'startingCost' => 100,
         ];
     }
 }

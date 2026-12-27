@@ -229,9 +229,20 @@ class UiV2AccountAuthTest extends TestCase
     {
         $costs = $this->guestV2(route('costs'))->assertOk()
             ->assertSee('ui-v2 v2-guest pv2', false)
+            ->assertSee(__('ui_v2.public.costs.headline'))
             ->assertSee(__('ui_v2.public.costs.sub'))
+            ->assertSee('<meta name="description" content="'.e(__('ui_v2.public.costs.description')).'">', false)
+            ->assertDontSee('pv2-hero', false)
             ->assertSee('id="calculator"', false)
-            ->assertSee('id="pricing"', false)
+            ->assertSeeInOrder([
+                'id="calculator"',
+                e(__('ui_v2.public.bridge.title')),
+                e(__('ui_v2.public.bridge.next')),
+                'id="pricing"',
+                e(__('ui_v2.public.pricing.plans.free.badge')),
+                'v2-btn--violet',
+                e(__('ui_v2.public.pricing.plans.free.action')),
+            ], false)
             ->assertSee(__('ui_v2.public.pricing.plans.lifetime.action'))
             ->assertSee(__('ui_v2.public.cta.message'));
 

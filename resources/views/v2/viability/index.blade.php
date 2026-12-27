@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', __('viability.page.title'))
+@section('title', __('ui_v2.growth.title'))
 
 @section('content')
-    @include('viability.partials.calculator', ['newDefaults' => $newDefaults])
+    @include('viability.partials.growth')
 @endsection
