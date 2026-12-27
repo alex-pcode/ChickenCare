@@ -1,4 +1,4 @@
-const SW_VERSION = '2026-12-27-1';
+const SW_VERSION = '2026-12-27-2';
 const CACHE_PREFIX = 'chickencare-sw-';
 const PRECACHE_NAME = `${CACHE_PREFIX}precache-v${SW_VERSION}`;
 const ASSET_CACHE_NAME = `${CACHE_PREFIX}assets-v${SW_VERSION}`;
@@ -367,6 +367,8 @@ async function sendQueuedRequest(item, csrfToken) {
             headers: {
                 ...item.headers,
                 'X-CSRF-TOKEN': csrfToken,
+                // The server saves an entry once, however often it is sent
+                'X-Offline-Save-Id': item.id,
             },
             body: buildQueuedRequestBody(item.fields, csrfToken),
         });

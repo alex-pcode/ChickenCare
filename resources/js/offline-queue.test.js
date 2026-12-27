@@ -273,7 +273,10 @@ test('only a send that failed on the network is queued, not the other kinds of h
     const ctx = (extra = {}, reason = undefined) => ({ sourceElement: form, request: { method: 'POST', signal: { reason } }, ...extra });
     const failed = new TypeError('Failed to fetch');
 
-    fire('htmx:before:request', { ctx: ctx() });
+    const sent = ctx();
+    sent.request.headers = {};
+    fire('htmx:before:request', { ctx: sent });
+    assert.ok(sent.request.headers['X-Offline-Save-Id']);
     // Swap error, timeout, script error, error before the request left
     fire('htmx:error', { ctx: ctx({ response: { status: 200, headers: new Headers() } }), error: failed });
     fire('htmx:error', { ctx: ctx({}, 'timeout'), error: 'timeout' });
@@ -283,4 +286,29 @@ test('only a send that failed on the network is queued, not the other kinds of h
 
     fire('htmx:error', { ctx: ctx(), error: failed });
     assert.equal(opened, 1);
+});
+
+test('every send of an entry carries the same id, so the server can save it once', async () => {
+    const store = createMemoryQueueStore();
+    const ids = [];
+    const processor = createQueueProcessor({
+        store,
+        fetchImpl: async (url, options) => {
+            ids.push(options.headers['X-Offline-Save-Id']);
+            // Cut off after the server got it, then answered as already saved
+            if (ids.length === 1) throw new TypeError('Failed to fetch');
+
+            return new Response(null, { status: 204 });
+        },
+        refreshCsrfToken: async () => ({ token: 'fresh-token' }),
+        translations,
+    });
+
+    await processor.enqueue(baseQueueItem({ id: 'entry-1' }));
+    await processor.replayPending();
+    await processor.replayPending();
+
+    assert.deepEqual(ids, ['entry-1', 'entry-1']);
+    assert.equal((await store.listQueued()).length, 0);
+    assert.equal((await store.listFailed()).length, 0);
 });

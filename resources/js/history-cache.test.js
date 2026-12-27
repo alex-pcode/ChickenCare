@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-// The module registers an htmx extension and listens on the document as it loads, so the two
+// The module registers an htmx extension and listens on the document as it loads, so the
 // functions are read out of it here rather than imported
 const source = readFileSync(new URL('./history-cache.js', import.meta.url), 'utf8');
-const [forgetSavedPages, forgetOtherSignIns] = new Function(`
+const [forgetSavedPages, forgetOtherSignIns, markMadeByAlpine] = new Function(`
     const USER_KEY = 'chickencare:user';
+    const MARK = 'data-made-by-alpine';
     ${source.slice(source.indexOf('export function forgetSavedPages'), source.indexOf("onHtmx('beforeHistorySave'")).replaceAll('export ', '')}
-    return [forgetSavedPages, forgetOtherSignIns];
+    return [forgetSavedPages, forgetOtherSignIns, markMadeByAlpine];
 `)();
 
 function storageWith(entries) {
@@ -73,4 +74,21 @@ test('pages saved by the service worker go when the sign-in ends, also from a ne
 
     open(page({ signedOut: true }));
     assert.equal(forgotten, 2);
+});
+
+test('what Alpine makes from a template is marked, and only that', () => {
+    const element = () => ({ marked: false, setAttribute() { this.marked = true; }, removeAttribute() { this.marked = false; } });
+    const [looped, conditional, teleported, noLongerMade] = [element(), element(), element(), element()];
+    noLongerMade.marked = true;
+
+    const templates = [
+        { _x_lookup: new Map([['a', looped]]) },
+        { _x_currentIfEl: conditional },
+        { _x_teleport: teleported },
+        {},
+    ];
+
+    markMadeByAlpine({ querySelectorAll: (selector) => (selector === 'template' ? templates : [noLongerMade]) });
+
+    assert.deepEqual([looped, conditional, teleported, noLongerMade].map(({ marked }) => marked), [true, true, true, false]);
 });

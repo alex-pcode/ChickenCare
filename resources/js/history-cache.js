@@ -3,18 +3,17 @@
 // It has to be imported after htmx.
 //
 // Two things about the copies are looked after here:
-// - Alpine runs each x-teleport again when a copy is put back, so what was teleported when it
-//   was saved would be there twice: marked when saving, dropped before the copy is put back
-//   (Alpine would also fail on it there, outside the scope it was written for).
+// - Alpine runs each x-teleport, x-for and x-if again when a copy is put back, so what they had
+//   made when it was saved would be there twice: marked when saving, dropped before the copy is
+//   put back (Alpine would also fail on it there, outside the scope it was written for).
 // - They must not outlive the sign-in they were made in (they hold the pages and what was typed).
 
 import 'htmx.org/dist/ext/hx-history-cache.js';
 import { onHtmx } from './htmx-adapter.js';
 import { forgetWorkerPages } from './ui-version.js';
 
-const MARK = 'data-teleported';
+const MARK = 'data-made-by-alpine';
 const USER_KEY = 'chickencare:user';
-const isTeleported = (element) => '_x_teleportBack' in element;
 
 export function forgetSavedPages(storage) {
     Object.keys(storage)
@@ -62,18 +61,31 @@ export function forgetOtherSignIns(
     }
 }
 
+// What Alpine made from a <template>, and will make again
+export function markMadeByAlpine(documentObject = document) {
+    const made = new Set();
+
+    documentObject.querySelectorAll('template').forEach((template) => {
+        template._x_lookup?.forEach((element) => made.add(element));
+        [template._x_currentIfEl, template._x_teleport].forEach((element) => element && made.add(element));
+    });
+
+    documentObject.querySelectorAll(`[${MARK}]`).forEach((element) => made.has(element) || element.removeAttribute(MARK));
+    made.forEach((element) => element.setAttribute(MARK, ''));
+}
+
 onHtmx('beforeHistorySave', () => {
     // A loading placeholder must not be part of the copy
     window.ChickenCare.skeletons.hideAll();
 
-    [...document.body.children].forEach((element) => element.toggleAttribute(MARK, isTeleported(element)));
+    markMadeByAlpine();
 });
 
 onHtmx('historyCacheHit', (evt) => {
     const { item } = evt.detail;
     const saved = new DOMParser().parseFromString(item.content, 'text/html');
 
-    saved.querySelectorAll(`body > [${MARK}]`).forEach((element) => element.remove());
+    saved.querySelectorAll(`[${MARK}]`).forEach((element) => element.remove());
     item.content = saved.body.outerHTML;
 });
 

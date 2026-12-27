@@ -21,6 +21,7 @@ use App\Http\Controllers\SalesReportController;
 use App\Http\Controllers\SavingsController;
 use App\Http\Controllers\SavingsPreferencesController;
 use App\Http\Controllers\ViabilityController;
+use App\Http\Middleware\IgnoreRepeatedOfflineSave;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('landing');
@@ -34,7 +35,7 @@ Route::middleware('auth')->get('/csrf-token', function () {
 
 require __DIR__.'/auth.php';
 
-Route::middleware(['auth'])->prefix('app')->name('app.')->group(function () {
+Route::middleware(['auth', IgnoreRepeatedOfflineSave::class])->prefix('app')->name('app.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/__skeleton', [DashboardController::class, 'skeleton'])->name('skeleton.dashboard');
 

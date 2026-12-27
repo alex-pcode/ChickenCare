@@ -1,4 +1,4 @@
-import { isNetworkFailure, onHtmx, requestOf } from './htmx-adapter.js';
+import { isNetworkFailure, onHtmx, requestHeaders, requestOf } from './htmx-adapter.js';
 
 export const OFFLINE_QUEUE_SYNC_TAG = 'chickencare-offline-sync';
 
@@ -8,6 +8,8 @@ const QUEUED_STORE = 'queued';
 const FAILED_STORE = 'failed';
 const LOCK_LEASE_MS = 15_000;
 const RETRY_DELAY_MS = 30_000;
+// Lets the server save an entry once when it is sent again: IgnoreRepeatedOfflineSave.php
+const SAVE_ID_HEADER = 'X-Offline-Save-Id';
 
 const QUEUE_SOURCE_DEFINITIONS = {
     eggs: {
@@ -634,6 +636,7 @@ export function createQueueProcessor(options) {
                     headers: {
                         ...item.headers,
                         'X-CSRF-TOKEN': csrfToken,
+                        [SAVE_ID_HEADER]: item.id,
                     },
                     body: createRequestBody(item.fields, csrfToken),
                 });
@@ -875,7 +878,8 @@ export function createOfflineQueueManager(options = {}) {
         ownerId: `page-${createQueueId()}`,
     });
 
-    const queueForm = async (form) => {
+    // sentId: what the save was already sent with, in case the server has it after all
+    const queueForm = async (form, sentId = null) => {
         const item = createQueueItemFromForm(form, {
             documentObject,
             locationObject: windowObject.location,
@@ -884,6 +888,8 @@ export function createOfflineQueueManager(options = {}) {
         if (!item) {
             return;
         }
+
+        item.id = sentId ?? item.id;
 
         await processor.enqueue(item);
         syncResetFields(form);
@@ -954,6 +960,12 @@ export function createOfflineQueueManager(options = {}) {
 
         if (item) {
             pendingSubmissions.set(form, item);
+
+            const headers = requestHeaders(event);
+
+            if (headers) {
+                headers[SAVE_ID_HEADER] = item.id;
+            }
         }
     };
 
@@ -971,7 +983,7 @@ export function createOfflineQueueManager(options = {}) {
         }
 
         if (isNetworkFailure(event)) {
-            void queueForm(form);
+            void queueForm(form, pendingItem.id);
         }
     };
 

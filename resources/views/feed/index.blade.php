@@ -101,7 +101,11 @@ function feedCostCalculator() {
                     headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
                 });
                 this.stats = await resp.json();
-                this.$nextTick(() => this.renderCharts());
+                // Chart.js arrives once the card is on screen
+                this.$nextTick(() => {
+                    const card = this.$refs.desktopChart?.closest('.feed__chart-card');
+                    if (card) window.deferChart(card, () => card.isConnected && this.renderCharts());
+                });
             } catch (e) {
                 console.error('Failed to fetch feed stats', e);
             }

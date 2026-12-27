@@ -354,5 +354,6 @@ test('a replayed write carries the freshly fetched token, not the inherited hx-h
         sent.map((options) => [options.headers['X-CSRF-TOKEN'], options.body.get('_token')]),
         [['fresh-token-1', 'fresh-token-1'], ['fresh-token-2', 'fresh-token-2']],
     );
+    assert.deepEqual(sent.map((options) => options.headers['X-Offline-Save-Id']), ['item-1', 'item-1']);
     assert.deepEqual(completed, ['item-1']);
 });
