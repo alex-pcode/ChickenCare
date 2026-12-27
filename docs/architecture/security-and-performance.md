@@ -47,7 +47,7 @@
 - **CRM per-customer reports** now use aggregate summaries, grouped monthly trends, and a limited recent-transactions query instead of loading full customer history into memory.
 - **CRM cache invalidation** uses per-user versioned cache keys instead of tag-based invalidation so it works cleanly with the local `file` cache store.
 - **CRM reports tab** only loads the customer selector list for per-customer views; overview requests skip that extra query entirely.
-- **Shared HTMX skeleton loaders** now render immediately for boosted page navigation plus Account and CRM tab targets, masking first-hit cold latency while the server finishes the swap.
+- **Shared HTMX skeleton loaders** render at once for Account and CRM tab targets, and for boosted page navigation that takes longer than `SHOW_DELAY_MS`, masking first-hit cold latency while the server finishes the swap.
 - **Flock overview cards** now derive totals and counts from active-batch SQL aggregates rather than collection filtering with eager-loaded death records.
 - **Feed monthly trends** are grouped by month in SQL before flock-size enrichment, which reduces the amount of depleted feed history loaded into PHP.
 
@@ -66,7 +66,7 @@ Without a copy, the page is requested again with `HX-Request` and `HX-History-Re
 
 `htmx.config.transitions = true` (`applyHtmxConfig()` in `resources/js/htmx-adapter.js`) wraps each boosted swap in the browser's View Transitions API. Because `hx-boost` swaps the whole `<body>`, the default `root` transition would crossfade the *entire* page — including the persistent chrome (`.sidebar`, `.navbar`, `.mobile-dock`), making them flicker on every navigation.
 
-`resources/scss/_layout.scss` lifts the chrome into its own named snapshots (`view-transition-name: app-sidebar | app-navbar | app-dock`) and disables their old/new animations, so the chrome holds steady (active-link state flips instantly, no fade) while only the content area crossfades under `root` — tuned to a 200ms eased fade with no size-morph slide. The whole block is gated behind `@media (prefers-reduced-motion: no-preference)`.
+`resources/scss/_layout.scss` lifts the chrome into its own named snapshots (`view-transition-name: app-sidebar | app-navbar | app-dock`) disables their animations and hides the old snapshots (the v2 navbar is transparent, so both titles would show), so the chrome holds steady (active-link state flips instantly, no fade) while only the content area crossfades under `root` — tuned to a 100ms eased fade with no size-morph slide. The whole block is gated behind `@media (prefers-reduced-motion: no-preference)`.
 
 #### Link prefetching (intent-based)
 
@@ -109,7 +109,8 @@ Boosted page navigations don't render the skeleton immediately — they defer it
 Tuning history and the trade-off:
 
 - **180ms → 400ms**: raised so typical production navigations (PHP ~130–160ms + ~40ms network ≈ 170–210ms total) swap cleanly without a skeleton flash on desktop.
-- **400ms → 200ms** (current): lowered after profiling on a mid-range phone (Slow 4G + 4× CPU), where a boosted nav takes **~380ms** (≈240ms fetch + ≈135ms swap/settle). At 400ms the skeleton never fired, leaving the old page frozen with **no feedback** for the full ~380ms — the perceived "click-to-render delay" on mobile. 200ms is the balance point: fast desktop navs (~170ms) finish before the timer fires so there's no skeleton flash, while slow mobile navs still reveal the skeleton for feedback.
+- **400ms → 200ms**: lowered after profiling on a mid-range phone (Slow 4G + 4× CPU), where a boosted nav takes **~380ms** (≈240ms fetch + ≈135ms swap/settle). At 400ms the skeleton never fired, leaving the old page frozen with **no feedback** for the full ~380ms — the perceived "click-to-render delay" on mobile. 200ms is the balance point: fast desktop navs (~170ms) finish before the timer fires so there's no skeleton flash, while slow mobile navs still reveal the skeleton for feedback.
+- **200ms → 800ms** (current): on a phone most navs take 250–450ms, so the skeleton flashed for a few frames between the two pages. The feedback now comes from the tapped dock or sidebar link, which takes the active look at once (`.htmx-request` in `resources/scss/v2/_shell.scss`), and the skeleton is left for really slow answers. The timer also stops when the response arrives rather than after the swap.
 
 The skeleton URLs (`/app/__skeleton`, `/app/eggs/__skeleton`, `/app/account/__skeleton`) are real Laravel routes that render the page Blade with `$skel = true` and zeroed data — no DB queries, no `Cache::rememberForever` (Blade view caching in `storage/framework/views/` already makes each render <10ms). `Cache-Control: private, max-age=300` lets the browser cache the response for 5 min within a session. To add a new page: drop a `skeleton()` controller method, add the route inside the `auth` middleware group, and add the path → URL pair to `SKELETON_ROUTES` in `app.js`.
 

@@ -87,6 +87,11 @@ html:has(> body > .app-layout.ui-v2) { scrollbar-gutter: stable; }
 
         &__nav > * { flex: none; }
 
+        &__nav:has(.htmx-request) .sidebar__link--active:not(.htmx-request) {
+            background: transparent;
+            color: var(--text);
+        }
+
         &__section-label {
             padding: $space-2 $space-3 $space-1;
             color: var(--muted);
@@ -108,7 +113,8 @@ html:has(> body > .app-layout.ui-v2) { scrollbar-gutter: stable; }
             }
 
             &--active,
-            &--active:hover {
+            &--active:hover,
+            &.htmx-request {
                 background: $violet;
                 color: #fff;
                 font-weight: $font-weight-semibold;
@@ -298,11 +304,18 @@ html:has(> body > .app-layout.ui-v2) { scrollbar-gutter: stable; }
             color: var(--text);
         }
 
+        // htmx marks the tapped link while its page is on the way: the highlight moves at once
         &--active,
-        &--active:hover {
+        &--active:hover,
+        &.htmx-request {
             background: var(--tint);
             color: var(--text);
         }
+    }
+
+    &__bar:has(.htmx-request) .mobile-dock__item--active:not(.htmx-request) {
+        background: transparent;
+        color: var(--muted);
     }
 
     &__icon,
@@ -371,7 +384,8 @@ html:has(> body > .app-layout.ui-v2) { scrollbar-gutter: stable; }
             &:hover { background: var(--tint); }
 
             &--active,
-            &--active:hover {
+            &--active:hover,
+            &.htmx-request {
                 background: $violet;
                 color: #fff;
             }

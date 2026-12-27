@@ -891,7 +891,17 @@
     animation: none;
   }
 
+  // Without its fade-out the old chrome would stay visible behind the new one, and
+  // the v2 navbar is transparent: both page titles showed on top of each other.
+  ::view-transition-old(app-sidebar),
+  ::view-transition-old(app-navbar),
+  ::view-transition-old(app-dock) {
+    display: none;
+  }
+
   // Content area (everything left under `root`): quick eased crossfade, no slide.
+  // The group is included because its default 250ms would hold the transition open.
+  ::view-transition-group(root),
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: 100ms;

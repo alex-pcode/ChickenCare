@@ -335,9 +335,9 @@ window.ChickenCare.skeletons = (() => {
     };
 
     // Only show the loading skeleton if a boosted navigation is still pending after
-    // this delay. Fast/warmed pages resolve first and swap with a clean view
-    // transition (no placeholder flash); genuinely slow pages still get a skeleton.
-    const SHOW_DELAY_MS = 200;
+    // this delay. It has to be well above an ordinary answer on a phone (250-450 ms),
+    // or the skeleton only flashes between two pages. Until then the old page stays.
+    const SHOW_DELAY_MS = 800;
     let pendingTimer = null;
 
     function clearPending() {
@@ -511,6 +511,7 @@ window.ChickenCare.skeletons = (() => {
 
     return {
         show,
+        clearPending,
         hideAll,
         hideFromEvent,
     };
@@ -674,6 +675,11 @@ document.addEventListener('closeModal', function() {
 
 // Before anything is swapped in or reported as saved
 onHtmx('beforeResponse', (evt) => {
+    // The page is here: a skeleton now would only be caught in the crossfade
+    if (requestOf(evt).boosted) {
+        window.ChickenCare.skeletons.clearPending();
+    }
+
     if (isSignedOut(evt)) {
         evt.preventDefault();
         window.location.href = '/login';

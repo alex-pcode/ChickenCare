@@ -86,6 +86,8 @@ onHtmx('historyCacheHit', (evt) => {
     const saved = new DOMParser().parseFromString(item.content, 'text/html');
 
     saved.querySelectorAll(`[${MARK}]`).forEach((element) => element.remove());
+    // The copy was made while the tapped link still showed that its page was on the way
+    saved.querySelectorAll('.htmx-request').forEach((element) => element.classList.remove('htmx-request'));
     item.content = saved.body.outerHTML;
 });
 
