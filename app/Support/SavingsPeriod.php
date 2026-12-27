@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 final class SavingsPeriod
 {
@@ -44,6 +46,24 @@ final class SavingsPeriod
             'all' => self::all(),
             default => self::month(),
         };
+    }
+
+    /**
+     * @template TQuery of Builder|Relation
+     *
+     * @param  TQuery  $query
+     * @return TQuery
+     */
+    public function constrain(Builder|Relation $query, string $column): Builder|Relation
+    {
+        if ($this->from) {
+            $query->where($column, '>=', $this->from);
+        }
+        if ($this->to) {
+            $query->where($column, '<=', $this->to);
+        }
+
+        return $query;
     }
 
     public function includesStartupCosts(): bool

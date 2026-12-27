@@ -143,7 +143,7 @@ new MutationObserver(() => {
 // "currency" puts $ on the value axis and tooltip, and shortens "Jan 2026" labels on narrow charts.
 const declared = new WeakSet();
 
-const money = (value) => '$' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = (value) => (value < 0 ? '−$' : '$') + Math.abs(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function declaredConfig(canvas) {
     const config = JSON.parse(canvas.dataset.v2Chart);
@@ -151,7 +151,7 @@ function declaredConfig(canvas) {
 
     if (canvas.dataset.v2ChartFormat === 'currency') {
         extra.options = {
-            plugins: { tooltip: { callbacks: { label: (item) => money(item.parsed.y) } } },
+            plugins: { tooltip: { callbacks: { label: (item) => (item.chart.data.datasets.length > 1 ? `${item.dataset.label}: ` : '') + money(item.parsed.y) } } },
             scales: {
                 x: {
                     ticks: {
@@ -169,7 +169,7 @@ function declaredConfig(canvas) {
                         },
                     },
                 },
-                y: { ticks: { callback: (value) => '$' + value } },
+                y: { ticks: { callback: (value) => (value < 0 ? '−$' : '$') + Math.abs(value) } },
             },
         };
     }

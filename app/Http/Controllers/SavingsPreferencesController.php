@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SavingsPreferencesRequest;
+use App\Services\ProfitReportService;
 use App\Services\SavingsAnalysisService;
 use App\Support\SavingsPeriod;
 use App\Traits\HandlesHtmx;
@@ -13,7 +14,7 @@ class SavingsPreferencesController extends Controller
 {
     use HandlesHtmx;
 
-    public function update(SavingsPreferencesRequest $request, SavingsAnalysisService $service): RedirectResponse|View
+    public function update(SavingsPreferencesRequest $request, SavingsAnalysisService $service, ProfitReportService $profit): RedirectResponse|View
     {
         $user = $request->user();
         $user->update($request->validated());
@@ -22,8 +23,9 @@ class SavingsPreferencesController extends Controller
             $period = SavingsPeriod::fromRequest('month');
             $summary = $service->financialSummary($user, $period);
             $analysis = $service->costAnalysis($user, $period, $summary['eggPrice']);
+            $report = $profit->for($user, $period);
 
-            return view('savings.partials.financial-summary', compact('summary', 'period', 'analysis'));
+            return view('savings.partials.financial-summary', compact('summary', 'period', 'analysis', 'report'));
         }
 
         return redirect()->back()->with('success', __('savings.messages.preferences_updated'));

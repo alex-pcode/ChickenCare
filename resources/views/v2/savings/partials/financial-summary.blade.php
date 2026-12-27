@@ -36,6 +36,9 @@
             :note="__('savings.summary.cards.'.$netKey.'.'.($netPositive ? 'positive' : 'negative'))">
             @if (round($summary['netResult'], 2) != 0)<span aria-hidden="true">{{ $netPositive ? '↗' : '↘' }}</span> @endif{{ $money($summary['netResult']) }}
         </x-v2.panel.fact>
+        @if (($report['owed'] ?? 0) > 0)
+            <x-v2.panel.fact :label="__('dashboard_v2.overview.unpaid')" :value="$money($report['owed'])" :href="route('app.crm.index').'#crm-owed'" />
+        @endif
         <x-v2.panel.fact :label="__('savings.summary.cards.got.title')" :value="number_format($summary['totalEggs'])"
             :note="__('savings.summary.cards.got.label')" />
         <x-v2.panel.fact :label="__('savings.summary.cards.'.$gained.'.title')"
@@ -47,3 +50,7 @@
 </section>
 
 @include('savings.partials.analysis')
+
+@if ($report)
+    @include('savings.partials.profit-report')
+@endif

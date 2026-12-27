@@ -110,6 +110,7 @@ class UiV2SavingsTest extends TestCase
             ->assertSee(__('savings.analysis.cost'))
             ->assertSee('$0.208') // cost per egg
             ->assertSee('$0.292') // profit per egg
+            ->assertSeeInOrder(['eggs after covering all costs', '14', 'costs covered at 10'])
             ->assertSee(__('savings.analysis.metrics.unit_eggs'))
             ->assertDontSee(__('savings.analysis.metrics.including_startup'));
     }
@@ -128,8 +129,81 @@ class UiV2SavingsTest extends TestCase
             ->assertSee(__('savings.summary.cards.net_profit.negative'))
             ->assertSee('sv2-net--bad', false)
             ->assertSee('−$16.00')
-            ->assertSee('−$1.900')
+            ->assertSee('−$1.600') // the same loss over 10 eggs
+            ->assertSee('eggs left to cover all costs')
+            ->assertDontSee('eggs after covering all costs')
             ->assertSee(__('savings.analysis.profitability'));
+    }
+
+    public function test_a_business_sees_where_its_profit_comes_from(): void
+    {
+        $user = User::factory()->premium()->business()->withEggPrice(0.50)->create();
+        $this->eggs($user, 100, '2026-06-02');
+        $this->expense($user, 6, '2026-05-03');
+        $this->expense($user, 10, '2026-06-03');
+        Sale::factory()->create(['user_id' => $user->id, 'sale_date' => '2026-06-04', 'total_amount' => 20, 'dozen_count' => 4, 'individual_count' => 2, 'paid' => false]);
+
+        $page = $this->v2($user)->get(route('app.savings.index'))->assertOk()
+            ->assertSeeInOrder([
+                'savings-summary-heading', __('dashboard_v2.overview.unpaid'), '$20.00',
+                'savings-analysis-heading', '$0.400', 'your price: $0.50', '$0.100', __('savings.analysis.metrics.margin'), '50%', 'eggs after covering all costs', '25', 'costs covered at 25',
+                'savings-monthly-heading', 'May 2026 – Jun 2026', 'savings-monthly-chart',
+                'savings-costs-heading', __('savings.costs.of_earned'), __('savings.costs.left'),
+                'savings-eggs-heading', __('savings.eggs.sold'), '50%',
+                'sv2-lifetime--strip',
+            ], false)
+            ->assertSee('href="'.route('app.crm.index').'#crm-owed"', false)
+            ->assertSee('href="'.route('app.account.index', ['tab' => 'farm']).'"', false)
+            ->assertDontSee('name="egg_price"', false);
+
+        preg_match('/data-v2-chart="([^"]+)"/', $page->getContent(), $match);
+        $chart = json_decode(html_entity_decode($match[1]), true);
+        $this->assertEquals([[0, 20], [6, 10], [-6, 10]], array_column($chart['data']['datasets'], 'data'));
+
+        // Changing the period brings all of it along
+        $this->v2($user)->get(route('app.savings.index', ['period' => 'year']), self::HTMX)->assertOk()
+            ->assertSee('savings-monthly-chart', false)
+            ->assertSee('savings-costs-heading', false)
+            ->assertSee('savings-eggs-heading', false);
+    }
+
+    public function test_a_business_reads_once_that_all_time_includes_startup(): void
+    {
+        $user = User::factory()->premium()->business()->create();
+        $this->eggs($user, 30, '2025-02-02');
+        $this->expense($user, 9, '2025-02-03');
+
+        $html = $this->v2($user)->get(route('app.savings.index', ['period' => 'all']), self::HTMX)->assertOk()
+            ->assertSee(__('savings.analysis.profitability').__('savings.analysis.metrics.including_startup'))
+            ->getContent();
+
+        $this->assertSame(1, substr_count($html, trim(__('savings.analysis.metrics.including_startup'))));
+    }
+
+    public function test_a_new_business_has_no_empty_charts(): void
+    {
+        $user = User::factory()->premium()->business()->create();
+
+        $this->v2($user)->get(route('app.savings.index'))->assertOk()
+            ->assertSee(__('savings.analysis.empty.no_sales'))
+            ->assertSee(__('savings.costs.none'))
+            ->assertDontSee('savings-monthly-chart', false)
+            ->assertDontSee('savings-eggs-heading', false)
+            ->assertDontSee(__('dashboard_v2.overview.unpaid'));
+    }
+
+    public function test_other_goals_keep_their_page(): void
+    {
+        $user = User::factory()->premium()->hobby()->create();
+        $this->expense($user, 6, '2026-05-03');
+        Sale::factory()->create(['user_id' => $user->id, 'sale_date' => '2026-06-04', 'total_amount' => 20, 'paid' => false]);
+
+        $this->v2($user)->get(route('app.savings.index'))->assertOk()
+            ->assertSee('name="egg_price"', false)
+            ->assertDontSee('sv2-report', false)
+            ->assertDontSee('sv2-lifetime--strip', false)
+            ->assertDontSee('#crm-owed', false)
+            ->assertDontSee(__('savings.analysis.metrics.margin'));
     }
 
     public function test_empty_account_shows_the_analysis_messages(): void

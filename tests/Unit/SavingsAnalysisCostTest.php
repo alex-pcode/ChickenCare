@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Models\EggEntry;
 use App\Models\Expense;
+use App\Models\Sale;
 use App\Models\User;
 use App\Services\SavingsAnalysisService;
 use App\Support\SavingsPeriod;
@@ -19,7 +20,7 @@ class SavingsAnalysisCostTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new SavingsAnalysisService();
+        $this->service = new SavingsAnalysisService;
     }
 
     public function test_cost_per_egg_divides_expenses_by_eggs(): void
@@ -59,6 +60,49 @@ class SavingsAnalysisCostTest extends TestCase
         $this->assertFalse($result['profitPositive']);
     }
 
+    public function test_business_profit_per_egg_comes_from_sales(): void
+    {
+        $user = User::factory()->premium()->business()->withEggPrice(0.50)->create();
+        EggEntry::factory()->create(['user_id' => $user->id, 'count' => 100, 'date' => now()]);
+        Expense::factory()->create(['user_id' => $user->id, 'amount' => 10.00, 'date' => now()]);
+        Sale::factory()->create(['user_id' => $user->id, 'sale_date' => now(), 'total_amount' => 25.00]);
+        // Given away, and sold outside the period
+        Sale::factory()->create(['user_id' => $user->id, 'sale_date' => now(), 'total_amount' => 0]);
+        Sale::factory()->create(['user_id' => $user->id, 'sale_date' => now()->subYear(), 'total_amount' => 500.00]);
+
+        $result = $this->service->costAnalysis($user, SavingsPeriod::month(), 0.50);
+        $summary = $this->service->financialSummary($user, SavingsPeriod::month());
+
+        // (25 - 10) / 100, whatever the egg price is
+        $this->assertEqualsWithDelta(0.15, $result['profitPerEgg'], 0.001);
+        $this->assertTrue($result['profitPositive']);
+        $this->assertEqualsWithDelta($summary['netResult'], $result['profitPerEgg'] * $summary['totalEggs'], 0.001);
+    }
+
+    public function test_business_without_sales_loses_the_cost_of_every_egg(): void
+    {
+        $user = User::factory()->premium()->business()->create();
+        EggEntry::factory()->create(['user_id' => $user->id, 'count' => 100, 'date' => now()]);
+        Expense::factory()->create(['user_id' => $user->id, 'amount' => 10.00, 'date' => now()]);
+
+        $result = $this->service->costAnalysis($user, SavingsPeriod::month(), 0.50);
+
+        $this->assertEqualsWithDelta(-0.10, $result['profitPerEgg'], 0.001);
+        $this->assertFalse($result['profitPositive']);
+    }
+
+    public function test_sales_do_not_change_the_profit_per_egg_of_a_hobby(): void
+    {
+        $user = User::factory()->premium()->hobby()->create();
+        EggEntry::factory()->create(['user_id' => $user->id, 'count' => 100, 'date' => now()]);
+        Expense::factory()->create(['user_id' => $user->id, 'amount' => 10.00, 'date' => now()]);
+        Sale::factory()->create(['user_id' => $user->id, 'sale_date' => now(), 'total_amount' => 25.00]);
+
+        $result = $this->service->costAnalysis($user, SavingsPeriod::month(), 0.50);
+
+        $this->assertEqualsWithDelta(0.40, $result['profitPerEgg'], 0.001);
+    }
+
     public function test_eggs_to_break_even(): void
     {
         $user = User::factory()->premium()->create();
@@ -69,6 +113,29 @@ class SavingsAnalysisCostTest extends TestCase
 
         // ceil(100 / 0.50) = 200
         $this->assertEquals(200, $result['eggsToBreakEven']);
+        $this->assertSame(-150, $result['eggsPastBreakEven']);
+    }
+
+    public function test_a_business_covers_its_costs_at_the_average_price_it_sold_for(): void
+    {
+        $user = User::factory()->premium()->business()->create();
+        Expense::factory()->create(['user_id' => $user->id, 'amount' => 10.00, 'date' => now()]);
+
+        // Its own price until something was sold
+        $before = $this->service->costAnalysis($user, SavingsPeriod::month(), 0.50);
+        $this->assertSame(20, $before['eggsToBreakEven']);
+        $this->assertSame(-20, $before['eggsPastBreakEven']);
+        $this->assertNull($before['averagePrice']);
+        $this->assertNull($before['margin']);
+
+        Sale::factory()->create(['user_id' => $user->id, 'sale_date' => now(), 'total_amount' => 40.00, 'dozen_count' => 8, 'individual_count' => 4]);
+        Sale::factory()->create(['user_id' => $user->id, 'sale_date' => now(), 'total_amount' => 0, 'dozen_count' => 5]);
+
+        $after = $this->service->costAnalysis($user, SavingsPeriod::month(), 0.50);
+        $this->assertEqualsWithDelta(0.40, $after['averagePrice'], 0.0001);
+        $this->assertSame(25, $after['eggsToBreakEven']);
+        $this->assertSame(75, $after['eggsPastBreakEven']); // 100 sold, not counting the ones given away
+        $this->assertEqualsWithDelta(75.0, $after['margin'], 0.001);
     }
 
     public function test_no_cost_data_when_zero_eggs(): void

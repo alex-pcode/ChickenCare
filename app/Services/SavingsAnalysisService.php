@@ -6,6 +6,7 @@ use App\Enums\BatchAgeAtAcquisition;
 use App\Models\User;
 use App\Support\SavingsPeriod;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 final class SavingsAnalysisService
 {
@@ -28,15 +29,7 @@ final class SavingsAnalysisService
         $totalEggs = (int) $eggsQuery->sum('count');
         $eggValue = $totalEggs * $eggPrice;
 
-        // Query sales revenue for period
-        $salesQuery = $user->sales();
-        if ($period->from) {
-            $salesQuery->where('sale_date', '>=', $period->from);
-        }
-        if ($period->to) {
-            $salesQuery->where('sale_date', '<=', $period->to);
-        }
-        $actualRevenue = (float) $salesQuery->sum('total_amount');
+        $actualRevenue = $this->salesRevenue($user, $period);
 
         // Query expenses for period
         $expensesQuery = $user->expenses();
@@ -109,7 +102,12 @@ final class SavingsAnalysisService
     }
 
     /**
-     * @return array{costPerEgg: float|null, profitPerEgg: float|null, eggsToBreakEven: int|null, hasCostData: bool, hasBreakEvenData: bool, profitPositive: bool}
+     * Profit per egg is the net result of financialSummary() spread over the eggs collected: a business
+     * earns what it sold, anyone else saves the price of every egg. In the same way, a business covers its
+     * costs at the average price it sold for, and at its own price until it has sold something. Eggs past
+     * break even are negative while there are still eggs to go.
+     *
+     * @return array{costPerEgg: float|null, profitPerEgg: float|null, eggsToBreakEven: int|null, eggsPastBreakEven: int|null, hasCostData: bool, hasBreakEvenData: bool, profitPositive: bool, averagePrice: float|null, margin: float|null}
      */
     public function costAnalysis(User $user, SavingsPeriod $period, float $eggPrice): array
     {
@@ -135,21 +133,48 @@ final class SavingsAnalysisService
         // Cost per egg
         $costPerEgg = $totalEggs > 0 ? $totalExpenses / $totalEggs : null;
 
+        $isBusiness = $user->isBusiness();
+        $revenue = $isBusiness ? $this->salesRevenue($user, $period) : 0.0;
+        $eggsSold = $isBusiness ? $this->eggsSold($user, $period) : 0;
+        $averagePrice = $eggsSold > 0 ? $revenue / $eggsSold : null;
+
         // Profit per egg
-        $profitPerEgg = $totalEggs > 0 ? $eggPrice - ($totalExpenses / $totalEggs) : null;
+        $profitPerEgg = null;
+        if ($totalEggs > 0) {
+            $profitPerEgg = $isBusiness ? ($revenue - $totalExpenses) / $totalEggs : $eggPrice - $costPerEgg;
+        }
 
         // Eggs to break even
+        $eggPrice = $averagePrice ?? $eggPrice;
         $eggsToBreakEven = ($totalExpenses > 0 && $eggPrice > 0)
-            ? (int) ceil($totalExpenses / $eggPrice)
+            ? (int) ceil(round($totalExpenses / $eggPrice, 6))
             : null;
 
         return [
             'costPerEgg' => $costPerEgg,
             'profitPerEgg' => $profitPerEgg,
             'eggsToBreakEven' => $eggsToBreakEven,
+            'eggsPastBreakEven' => $eggsToBreakEven === null ? null : ($isBusiness ? $eggsSold : $totalEggs) - $eggsToBreakEven,
             'hasCostData' => $totalEggs > 0,
             'hasBreakEvenData' => $totalExpenses > 0 && $eggPrice > 0,
             'profitPositive' => $profitPerEgg !== null && $profitPerEgg >= 0,
+            'averagePrice' => $averagePrice,
+            'margin' => $revenue > 0 ? ($revenue - $totalExpenses) / $revenue * 100 : null,
         ];
+    }
+
+    private function salesRevenue(User $user, SavingsPeriod $period): float
+    {
+        return (float) $period->constrain($user->sales(), 'sale_date')->sum('total_amount');
+    }
+
+    /**
+     * Without the eggs that were given away.
+     */
+    private function eggsSold(User $user, SavingsPeriod $period): int
+    {
+        return (int) $period->constrain($user->sales(), 'sale_date')
+            ->where('total_amount', '>', 0)
+            ->sum(DB::raw('dozen_count * 12 + individual_count'));
     }
 }
