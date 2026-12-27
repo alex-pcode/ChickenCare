@@ -11,7 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Picks the v1 or v2 interface. With v2 on, `resources/views/v2` is searched
  * before `resources/views`, so controllers keep calling `view('expenses.index')`
- * and any view without a v2 version falls back to the old one.
+ * and any view without a v2 version falls back to the old one. v1 itself can only
+ * be picked where `app.ui_v1_available` says so: not on the live site.
  */
 class UseUiVersion
 {
@@ -61,6 +62,10 @@ class UseUiVersion
 
     private function validVersion(mixed $version): ?string
     {
+        if ($version === 'v1' && ! config('app.ui_v1_available')) {
+            return null;
+        }
+
         return in_array($version, self::VERSIONS, true) ? $version : null;
     }
 

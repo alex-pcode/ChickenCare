@@ -96,11 +96,14 @@ return [
     | The interface shown to anyone who has not picked one themselves: "v1" or
     | "v2". Visiting any page with ?ui=v2 or ?ui=v1 stores a personal choice
     | in the cookie below, which takes priority over this default. The old
-    | interface ("v1") is kept as a draft and is not linked from anywhere.
+    | interface ("v1") is kept as a draft and is not linked from anywhere: it
+    | can only be opened on a local install, everyone else always gets "v2".
     |
     */
 
     'ui_version' => env('APP_UI_VERSION', 'v2'),
+
+    'ui_v1_available' => in_array(env('APP_ENV', 'production'), ['local', 'testing'], true),
 
     'ui_cookie' => 'chickencare_ui',
 

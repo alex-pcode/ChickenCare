@@ -44,6 +44,21 @@ class UiVersionTest extends TestCase
         $this->assertUiVersion('v2');
     }
 
+    public function test_v1_cannot_be_opened_where_it_is_not_available(): void
+    {
+        config(['app.ui_v1_available' => false]);
+
+        $this->get('/login?ui=v1')->assertOk()->assertCookieMissing('chickencare_ui');
+        $this->assertUiVersion('v2');
+
+        $this->withCookie('chickencare_ui', 'v1')->get('/login')->assertOk();
+        $this->assertUiVersion('v2');
+
+        config(['app.ui_version' => 'v1']);
+        $this->get('/login')->assertOk();
+        $this->assertUiVersion('v2');
+    }
+
     public function test_query_turns_v2_on_and_remembers_it(): void
     {
         $this->get('/login?ui=v2')
