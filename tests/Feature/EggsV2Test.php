@@ -239,13 +239,28 @@ class EggsV2Test extends TestCase
         // The same while an earlier year is on the calendar
         foreach (['7', '2025-12'] as $view) {
             $response = $this->actingAs($user)->get(route('app.eggs.v2', ['view' => $view]))
-                ->assertSeeInOrder(['ev2-day', 'ev2-figures', 'Eggs this month', '12', '+50%', 'Previous month: 8', 'Eggs in 2026', '20', '5 a day', '60%', '$10.00', 'ev2-calendar', 'ev2-year-title'], false);
+                ->assertSeeInOrder(['ev2-day', 'ev2-figures', 'Eggs this month', '12', '+50%', '8 last month to the 17th', 'Eggs in 2026', '20', '5 a day', '60%', '$10.00', 'ev2-calendar', 'ev2-year-title'], false);
             $figures = $response->viewData('figures');
 
-            $this->assertSame(['previous' => 8, 'current' => 12, 'percent' => 50], $figures['months']);
+            $this->assertSame(['previous' => 8, 'current' => 12, 'percent' => 50, 'comparedTo' => '17th'], $figures['months']);
             $this->assertSame(['label' => '2026', 'eggs' => 20, 'average' => 5.0], $figures['year']);
             $this->assertSame(['rate' => 60, 'hens' => 10], $figures['lay']);
             $this->assertSame(10.0, $figures['saved']);
+        }
+    }
+
+    public function test_eggs_are_compared_with_the_same_days_of_last_month(): void
+    {
+        $user = User::factory()->create();
+        $this->logEggs($user, '2026-05-05', 10);
+        $this->logEggs($user, '2026-05-28', 90);
+        $this->logEggs($user, '2026-06-01', 5);
+
+        foreach (['05' => [10, null], '27' => [10, -50], '28' => [100, -95]] as $day => [$previous, $percent]) {
+            $this->travelTo('2026-06-'.$day.' 12:00:00');
+            $months = $this->actingAs($user)->get(route('app.eggs.v2'))->assertOk()->viewData('figures')['months'];
+
+            $this->assertSame([$previous, 5, $percent], [$months['previous'], $months['current'], $months['percent']]);
         }
     }
 

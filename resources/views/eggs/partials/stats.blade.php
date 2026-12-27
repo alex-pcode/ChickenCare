@@ -24,7 +24,7 @@
             @include('eggs.partials.last-7-days-sparkline', ['days' => $stats['last7Days']])
             <x-ui.comparison-card
                 :title="__('eggs.comparison.monthly_title')"
-                :before="['value' => $stats['previousMonthTotal'], 'label' => __('eggs.comparison.previous_month')]"
+                :before="['value' => $stats['previousMonthTotal'], 'label' => __('eggs.comparison.previous_month', ['day' => $stats['comparedTo']])]"
                 :after="['value' => $stats['thisMonthTotal'], 'label' => __('eggs.comparison.this_month')]"
             />
         @endif

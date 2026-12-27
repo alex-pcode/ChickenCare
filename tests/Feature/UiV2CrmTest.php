@@ -27,15 +27,16 @@ class UiV2CrmTest extends TestCase
         $customer = $this->customer($user, 'Green Bakery');
         $this->sale($user, $customer, ['sale_date' => '2026-05-10']);
         $this->sale($user, $customer, ['sale_date' => '2026-06-02']);
+        $this->sale($user, $customer, ['sale_date' => '2026-06-03']);
 
         $response = $this->v2($user)->get(route('app.crm.index'))->assertOk();
 
         $response->assertSee('cute-chicken-business.webp', false)
             ->assertSee('v2-motion-entrance', false)
             ->assertSee(__('crm.hero.strong_month_title'))
-            ->assertSee(__('crm.hero.strong_month_detail', ['count' => 1, 'sales' => 'sale', 'month' => 'June']))
+            ->assertSee('2 sales recorded in June.')
             ->assertSee('v2-panel__facts', false)
-            ->assertSeeInOrder([__('ui_v2.crm.hero_this_month'), __('ui_v2.crm.hero_last_month'), __('ui_v2.crm.hero_customers')])
+            ->assertSeeInOrder([__('ui_v2.crm.hero_this_month'), 'Last month to the 17th', __('ui_v2.crm.hero_customers')])
             // Tabs, then the full-width panel, then the part the tabs swap
             ->assertSeeInOrder(['crmv2-nav', 'crmv2-hero-title', 'crmv2-hero-figures', 'id="crm-tab-content"'], false)
             ->assertSee(__('crm.tabs.quick_sale'))
@@ -68,6 +69,50 @@ class UiV2CrmTest extends TestCase
             ->assertSee(__('crm.quick_sale.form.placeholders.customer_empty'))
             ->assertSee('disabled="disabled"', false)
             ->assertDontSee('crmv2-grid', false);
+    }
+
+    public function test_sales_are_compared_with_the_same_days_of_last_month(): void
+    {
+        $user = User::factory()->premium()->create();
+        $sell = fn (int $count, string $date) => Sale::factory()->count($count)->create(['user_id' => $user->id, 'customer_id' => null, 'sale_date' => $date]);
+        $sell(19, '2026-05-02');
+        $sell(1, '2026-05-05');
+        $sell(30, '2026-05-28');
+        $sell(2, '2026-06-01');
+
+        // The 5th: 2 against 20 is a drop, but far too soon to say so
+        $this->travelTo('2026-06-05 12:00:00');
+        $this->v2($user)->get(route('app.crm.index'))->assertOk()
+            ->assertSee('2 sales so far this month')
+            ->assertSee(__('crm.hero.early_detail'))
+            ->assertSee('Last month to the 5th')
+            ->assertViewHas('heroStats', fn (array $stats): bool => $stats['lastMonthSales'] === 20)
+            ->assertDontSee(__('crm.hero.down_month_title'))
+            ->assertDontSee('v2-change', false);
+
+        // The 27th: 19 against 20, the 30 sold later in May left out
+        $sell(17, '2026-06-20');
+        $this->travelTo('2026-06-27 12:00:00');
+        $this->v2($user)->get(route('app.crm.index'))
+            ->assertSee('19 sales so far this month')
+            ->assertSee(__('crm.hero.steady_detail'))
+            ->assertSee('5%');
+
+        // The 28th: that day counts, so 19 against 50
+        $this->travelTo('2026-06-28 12:00:00');
+        $this->v2($user)->get(route('app.crm.index'))
+            ->assertSee(__('crm.hero.down_month_title'))
+            ->assertSee('19 sales recorded — fewer than by the 28th last month.')
+            ->assertViewHas('heroStats', fn (array $stats): bool => $stats['lastMonthSales'] === 50);
+    }
+
+    public function test_the_sales_count_follows_serbian_grammar(): void
+    {
+        app()->setLocale('sr');
+
+        foreach ([1 => '1 prodaja evidentirana', 5 => '5 prodaja evidentirano', 12 => '12 prodaja evidentirano', 21 => '21 prodaja evidentirana', 34 => '34 prodaje evidentirane'] as $count => $words) {
+            $this->assertSame($words.' — manje nego prošlog meseca do 27.', trans_choice('crm.hero.down_month_detail', $count, ['day' => '27.']));
+        }
     }
 
     public function test_new_sales_are_marked_paid_unless_unticked(): void

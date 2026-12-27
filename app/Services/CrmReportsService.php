@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Customer;
 use App\Models\Sale;
 use App\Models\User;
+use App\Support\MonthToDate;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -375,9 +376,15 @@ class CrmReportsService
         );
     }
 
+    /**
+     * Sales this month so far, and in the same days of last month.
+     *
+     * @return array{thisMonthSales: int, lastMonthSales: int, thisMonthName: string, comparedTo: string, isEarly: bool, status: 'no_sales'|'early'|'steady'|'strong_month'|'down_month'}
+     */
     public function monthlySalesSummary(User $user): array
     {
         $now = now();
+        $month = MonthToDate::until($now);
 
         $thisMonthSales = (int) $user->sales()
             ->whereBetween('sale_date', [
@@ -386,19 +393,27 @@ class CrmReportsService
             ])
             ->count();
 
-        $lastMonth = $now->copy()->startOfMonth()->subMonth();
-
         $lastMonthSales = (int) $user->sales()
             ->whereBetween('sale_date', [
-                $lastMonth->toDateString(),
-                $lastMonth->copy()->endOfMonth()->toDateString(),
+                $month->previousFrom->toDateString(),
+                $month->previousTo->toDateTimeString(),
             ])
             ->count();
+
+        $trend = $month->trend($lastMonthSales, $thisMonthSales);
 
         return [
             'thisMonthSales' => $thisMonthSales,
             'lastMonthSales' => $lastMonthSales,
             'thisMonthName' => $now->translatedFormat('F'),
+            'comparedTo' => $month->lastDay(),
+            'isEarly' => $month->isEarly(),
+            'status' => match (true) {
+                $thisMonthSales === 0 => 'no_sales',
+                $trend === 'down' => 'down_month',
+                $trend === 'up', $trend === 'new' => 'strong_month',
+                default => $trend,
+            },
         ];
     }
 

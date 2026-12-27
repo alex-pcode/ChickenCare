@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Support\MonthToDate;
 
 class EggStatsService
 {
@@ -15,9 +16,9 @@ class EggStatsService
         $prevWeekEnd = $now->copy()->subWeek()->endOfWeek()->toDateString();
         $thisMonthStart = $now->copy()->startOfMonth()->toDateString();
         $thisMonthEnd = $now->copy()->endOfMonth()->toDateString();
-        $prevMonthDate = $now->copy()->startOfMonth()->subMonth();
-        $prevMonthStart = $prevMonthDate->copy()->startOfMonth()->toDateString();
-        $prevMonthEnd = $prevMonthDate->copy()->endOfMonth()->toDateString();
+        $month = MonthToDate::until($now);
+        $prevMonthStart = $month->previousFrom->toDateString();
+        $prevMonthEnd = $month->previousTo->toDateTimeString();
         $thisYearStart = $now->copy()->startOfYear()->toDateString();
         $thisYearEnd = $now->copy()->endOfYear()->toDateString();
 
@@ -67,6 +68,7 @@ class EggStatsService
             'previousWeekTotal' => (int) $stats->prev_week,
             'thisMonthTotal' => (int) $stats->this_month,
             'previousMonthTotal' => (int) $stats->prev_month,
+            'comparedTo' => $month->lastDay(),
             'thisYearTotal' => $thisYearTotal,
             'moneySavedThisYear' => round($thisYearTotal * $eggPrice, 2),
             'proteinLbs' => round($totalEggs * 0.125),

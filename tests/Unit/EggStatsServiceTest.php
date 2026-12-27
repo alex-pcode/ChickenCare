@@ -80,6 +80,8 @@ class EggStatsServiceTest extends TestCase
 
     public function test_month_scoping_with_current_and_previous_month(): void
     {
+        $this->travelTo('2026-06-17 12:00:00');
+
         $user = User::factory()->create();
 
         // Current month entry
@@ -92,9 +94,12 @@ class EggStatsServiceTest extends TestCase
         // Previous month entry
         EggEntry::factory()->create([
             'user_id' => $user->id,
-            'date' => now()->startOfMonth()->subMonth()->addDays(2)->format('Y-m-d'),
+            'date' => now()->startOfMonth()->subMonth()->addDays(16)->format('Y-m-d'), // the same day as today
             'count' => 7,
         ]);
+
+        // Later last month than we are now
+        EggEntry::factory()->create(['user_id' => $user->id, 'date' => '2026-05-18', 'count' => 50]);
 
         $stats = $this->service->getStats($user);
 

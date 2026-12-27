@@ -25,7 +25,7 @@ return [
     ],
     'crm' => [
         'hero_this_month' => 'Sales this month',
-        'hero_last_month' => 'Sales last month',
+        'hero_last_month' => 'Last month to the :day',
         'hero_customers' => 'Active customers',
         'dozen_breakdown' => ':dozend + :individual',
         'sales_title' => 'Sales',

@@ -9,7 +9,7 @@
                     <span @class(['dv2-change', 'dv2-change--up' => $percent > 0, 'dv2-change--down' => $percent < 0])><span aria-hidden="true">{{ $percent > 0 ? '↗' : ($percent < 0 ? '↘' : '→') }}</span> {{ ($percent > 0 ? '+' : ($percent < 0 ? '−' : '')).$number(abs($percent)) }}%</span>
                 @endif
             </span>
-            <span class="dv2-facts__note">{{ __('eggs_v2.figures.previous_month') }}: {{ $number($figures['months']['previous']) }}</span>
+            <span class="dv2-facts__note">{{ __('eggs_v2.figures.previous_month', ['eggs' => $number($figures['months']['previous']), 'day' => $figures['months']['comparedTo']]) }}</span>
         </div>
     </li>
     <li>

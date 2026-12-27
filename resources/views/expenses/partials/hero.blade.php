@@ -2,13 +2,15 @@
     $thisMonth = $stats['monthOverMonth']['thisMonthTotal'] ?? 0;
     $lastMonth = $stats['monthOverMonth']['previousMonthTotal'] ?? 0;
 
-    if ($thisMonth == 0) {
-        $heroStatus = 'neutral';
-    } elseif ($thisMonth <= $lastMonth || $lastMonth == 0) {
-        $heroStatus = 'success';
-    } else {
-        $heroStatus = 'warning';
-    }
+    $status = $stats['monthOverMonth']['status'] ?? 'no_expenses';
+    $status = $status === 'new' ? 'early' : $status; // nothing last month to compare with
+    $words = $status === 'early' ? 'steady' : $status;
+    $heroStatus = match ($status) {
+        'no_expenses' => 'neutral',
+        'up' => 'warning',
+        default => 'success',
+    };
+    $params = ['amount' => number_format($thisMonth, 2), 'day' => $stats['monthOverMonth']['comparedTo'] ?? ''];
 @endphp
 
 <div class="expenses-hero expenses-hero--{{ $heroStatus }}">
@@ -26,29 +28,11 @@
     <div class="expenses-hero__side">
         <div class="expenses-hero__status expenses-hero__status--{{ $heroStatus }}" role="status">
             <div class="expenses-hero__status-text">
-                @if($thisMonth == 0)
-                    <h2 class="expenses-hero__status-title">
-                        <span class="d-none-mobile">{{ __('expenses.hero.status.no_expenses_title') }}</span>
-                        <span class="d-only-mobile">{{ __('expenses.hero.status.no_expenses_short') }}</span>
-                    </h2>
-                    <p class="expenses-hero__status-detail d-none-mobile">{{ __('expenses.hero.status.no_expenses_detail') }}</p>
-                @elseif($heroStatus === 'success')
-                    <h2 class="expenses-hero__status-title">
-                        <span class="d-none-mobile">{{ __('expenses.hero.status.down_title') }}</span>
-                        <span class="d-only-mobile">{{ __('expenses.hero.status.down_short', ['amount' => number_format($thisMonth, 2)]) }}</span>
-                    </h2>
-                    <p class="expenses-hero__status-detail d-none-mobile">
-                        {{ __('expenses.hero.status.down_detail', ['amount' => number_format($thisMonth, 2)]) }}
-                    </p>
-                @else
-                    <h2 class="expenses-hero__status-title">
-                        <span class="d-none-mobile">{{ __('expenses.hero.status.up_title') }}</span>
-                        <span class="d-only-mobile">{{ __('expenses.hero.status.up_short', ['amount' => number_format($thisMonth, 2)]) }}</span>
-                    </h2>
-                    <p class="expenses-hero__status-detail d-none-mobile">
-                        {{ __('expenses.hero.status.up_detail', ['amount' => number_format($thisMonth, 2)]) }}
-                    </p>
-                @endif
+                <h2 class="expenses-hero__status-title">
+                    <span class="d-none-mobile">{{ __('expenses.hero.status.'.$words.'_title') }}</span>
+                    <span class="d-only-mobile">{{ __('expenses.hero.status.'.$words.'_short', $params) }}</span>
+                </h2>
+                <p class="expenses-hero__status-detail d-none-mobile">{{ __('expenses.hero.status.'.$status.'_detail', $params) }}</p>
             </div>
         </div>
 
@@ -56,7 +40,7 @@
             :title="__('expenses.hero.comparison.title')"
             format="currency"
             semantic="inverse"
-            :before="['value' => $lastMonth, 'label' => __('expenses.hero.comparison.last_month')]"
+            :before="['value' => $lastMonth, 'label' => __('expenses.hero.comparison.last_month', ['day' => $params['day']])]"
             :after="['value' => $thisMonth, 'label' => __('expenses.hero.comparison.this_month')]"
         />
     </div>

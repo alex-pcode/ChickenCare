@@ -6,13 +6,14 @@
 <div class="crm-page">
     {{-- Hero --}}
     @php
-        if ($heroStats['thisMonthSales'] === 0) {
-            $heroStatus = 'neutral';
-        } elseif ($heroStats['thisMonthSales'] >= $heroStats['lastMonthSales']) {
-            $heroStatus = 'success';
-        } else {
-            $heroStatus = 'warning';
-        }
+        $heroStatus = match ($heroStats['status']) {
+            'no_sales' => 'neutral',
+            'down_month' => 'warning',
+            default => 'success',
+        };
+        $heroCount = $heroStats['thisMonthSales'];
+        $heroParams = ['month' => $heroStats['thisMonthName'], 'day' => $heroStats['comparedTo']];
+        $heroWords = $heroStats['status'] === 'early' ? 'steady' : $heroStats['status'];
     @endphp
 
     <div class="crm-page__hero crm-page__hero--{{ $heroStatus }}">
@@ -31,50 +32,17 @@
         <div class="crm-page__hero-side">
             <div class="crm-page__hero-status crm-page__hero-status--{{ $heroStatus }}" role="status">
                 <div class="crm-page__hero-status-text">
-                    @if($heroStats['thisMonthSales'] === 0)
-                        <h2 class="crm-page__hero-status-title">
-                            <span class="d-none-mobile">{{ __('crm.hero.no_sales_title') }}</span>
-                            <span class="d-only-mobile">{{ __('crm.hero.no_sales_short') }}</span>
-                        </h2>
-                        <p class="crm-page__hero-status-detail d-none-mobile">
-                            {{ __('crm.hero.no_sales_detail', ['month' => $heroStats['thisMonthName']]) }}
-                        </p>
-                    @elseif($heroStatus === 'success')
-                        <h2 class="crm-page__hero-status-title">
-                            <span class="d-none-mobile">{{ __('crm.hero.strong_month_title') }}</span>
-                            <span class="d-only-mobile">{{ __('crm.hero.strong_month_short', [
-                                'count' => $heroStats['thisMonthSales'],
-                                'sales' => trans_choice('crm.hero.sale_word', $heroStats['thisMonthSales']),
-                            ]) }}</span>
-                        </h2>
-                        <p class="crm-page__hero-status-detail d-none-mobile">
-                            {{ __('crm.hero.strong_month_detail', [
-                                'count' => $heroStats['thisMonthSales'],
-                                'sales' => trans_choice('crm.hero.sale_word', $heroStats['thisMonthSales']),
-                                'month' => $heroStats['thisMonthName'],
-                            ]) }}
-                        </p>
-                    @else
-                        <h2 class="crm-page__hero-status-title">
-                            <span class="d-none-mobile">{{ __('crm.hero.down_month_title') }}</span>
-                            <span class="d-only-mobile">{{ __('crm.hero.down_month_short', [
-                                'count' => $heroStats['thisMonthSales'],
-                                'sales' => trans_choice('crm.hero.sale_word', $heroStats['thisMonthSales']),
-                            ]) }}</span>
-                        </h2>
-                        <p class="crm-page__hero-status-detail d-none-mobile">
-                            {{ __('crm.hero.down_month_detail', [
-                                'count' => $heroStats['thisMonthSales'],
-                                'sales' => trans_choice('crm.hero.sale_word', $heroStats['thisMonthSales']),
-                            ]) }}
-                        </p>
-                    @endif
+                    <h2 class="crm-page__hero-status-title">
+                        <span class="d-none-mobile">{{ trans_choice('crm.hero.'.$heroWords.'_title', $heroCount) }}</span>
+                        <span class="d-only-mobile">{{ trans_choice('crm.hero.'.$heroWords.'_short', $heroCount, $heroParams) }}</span>
+                    </h2>
+                    <p class="crm-page__hero-status-detail d-none-mobile">{{ trans_choice('crm.hero.'.$heroStats['status'].'_detail', $heroCount, $heroParams) }}</p>
                 </div>
             </div>
 
             <x-ui.comparison-card
                 :title="__('crm.hero.comparison_title')"
-                :before="['value' => $heroStats['lastMonthSales'], 'label' => __('crm.hero.last_month')]"
+                :before="['value' => $heroStats['lastMonthSales'], 'label' => __('crm.hero.last_month', ['day' => $heroStats['comparedTo']])]"
                 :after="['value' => $heroStats['thisMonthSales'], 'label' => __('crm.hero.this_month')]"
             />
         </div>

@@ -72,7 +72,7 @@ return [
     'figures' => [
         'heading' => 'Kako ide',
         'months' => 'Mesečno poređenje',
-        'previous_month' => 'Prošli mesec',
+        'previous_month' => ':eggs prošlog meseca do :day',
         'this_month' => 'Ovaj mesec',
         'lay_rate' => 'Stopa nošenja',
         'lay_setup' => 'Dodajte kada su koke pronele',

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\EggEntry;
 use App\Models\User;
+use App\Support\MonthToDate;
 use Carbon\CarbonInterface;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Carbon;
@@ -320,7 +321,7 @@ class EggsV2Service
      *
      * @param  Collection<string, array{total: int, hasNote: bool}>  $current
      * @return array{
-     *     months: array{previous: int, current: int, percent: ?int},
+     *     months: array{previous: int, current: int, percent: ?int, comparedTo: string},
      *     year: array{label: string, eggs: int, average: float},
      *     lay: array{rate: ?int, hens: int},
      *     saved: float
@@ -329,9 +330,9 @@ class EggsV2Service
     private function getFigures(User $user, Collection $current, Carbon $today): array
     {
         $thisMonth = $today->copy()->startOfMonth();
-        $lastMonth = $thisMonth->copy()->subMonth();
+        $month = MonthToDate::until($today);
         $eggs = (int) $this->between($current, $thisMonth, $today)->sum('total');
-        $previous = (int) $this->between($current, $lastMonth, $lastMonth->copy()->endOfMonth())->sum('total');
+        $previous = (int) $this->between($current, $month->previousFrom, $month->previousTo)->sum('total');
 
         $average = $this->average($this->between($current, $today->copy()->subDays(self::LAY_RATE_DAYS - 1), $today));
         $hens = $this->flockStats->overview($user)['laying']['total'];
@@ -341,7 +342,8 @@ class EggsV2Service
             'months' => [
                 'previous' => $previous,
                 'current' => $eggs,
-                'percent' => $previous > 0 ? (int) round(($eggs - $previous) / $previous * 100) : null,
+                'percent' => $previous > 0 && ! $month->isEarly() ? (int) round(($eggs - $previous) / $previous * 100) : null,
+                'comparedTo' => $month->lastDay(),
             ],
             'year' => [
                 'label' => (string) $today->year,

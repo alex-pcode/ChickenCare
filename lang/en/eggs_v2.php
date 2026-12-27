@@ -72,7 +72,7 @@ return [
     'figures' => [
         'heading' => 'How it\'s going',
         'months' => 'Monthly comparison',
-        'previous_month' => 'Previous month',
+        'previous_month' => ':eggs last month to the :day',
         'this_month' => 'This month',
         'lay_rate' => 'Lay rate',
         'lay_setup' => 'Add when your hens started laying',

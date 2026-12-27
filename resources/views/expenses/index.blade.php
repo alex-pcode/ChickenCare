@@ -58,7 +58,7 @@
             :title="__('expenses.stats.monthly_expenses')"
             format="currency"
             semantic="inverse"
-            :before="['value' => $stats['monthOverMonth']['previousMonthTotal'], 'label' => __('expenses.stats.previous_month')]"
+            :before="['value' => $stats['monthOverMonth']['previousMonthTotal'], 'label' => __('expenses.stats.previous_month', ['day' => $stats['monthOverMonth']['comparedTo']])]"
             :after="['value' => $stats['monthOverMonth']['thisMonthTotal'], 'label' => __('expenses.stats.this_month')]" />
         @include('expenses.partials.cost-per-egg-card', [
             'costPerEgg' => $stats['costPerEgg'],

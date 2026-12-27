@@ -24,7 +24,7 @@ return [
         'previous_7_days' => 'Prethodnih 7 dana',
         'last_7_days' => 'Poslednjih 7 dana',
         'monthly_title' => 'Mesečno poređenje',
-        'previous_month' => 'Prošli mesec',
+        'previous_month' => 'Prošlog meseca do :day',
         'this_month' => 'Ovaj mesec',
     ],
     'sparkline' => [

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\ExpenseCategory;
 use App\Models\Expense;
 use App\Models\User;
+use App\Support\MonthToDate;
 
 final class ExpenseStatsService
 {
@@ -102,15 +103,20 @@ final class ExpenseStatsService
         return $breakdown;
     }
 
+    /**
+     * Spending this month so far, and in the same days of last month.
+     *
+     * @return array{thisMonthTotal: float, previousMonthTotal: float, delta: float, deltaPct: ?float, comparedTo: string, isEarly: bool, status: 'no_expenses'|'early'|'new'|'steady'|'up'|'down'}
+     */
     public function monthOverMonth(): array
     {
         return once(function () {
             $now = now();
+            $month = MonthToDate::until($now);
             $thisStart = $now->copy()->startOfMonth()->toDateString();
             $thisEnd = $now->copy()->endOfMonth()->toDateString();
-            $prev = $now->copy()->startOfMonth()->subMonth();
-            $prevStart = $prev->copy()->startOfMonth()->toDateString();
-            $prevEnd = $prev->copy()->endOfMonth()->toDateString();
+            $prevStart = $month->previousFrom->toDateString();
+            $prevEnd = $month->previousTo->toDateTimeString();
 
             $row = Expense::where('user_id', $this->userId)
                 ->selectRaw('COALESCE(SUM(CASE WHEN date BETWEEN ? AND ? THEN amount ELSE 0 END), 0) as this_month', [$thisStart, $thisEnd])
@@ -127,6 +133,9 @@ final class ExpenseStatsService
                 'previousMonthTotal' => $prevTotal,
                 'delta' => $delta,
                 'deltaPct' => $pct,
+                'comparedTo' => $month->lastDay(),
+                'isEarly' => $month->isEarly(),
+                'status' => $thisTotal == 0 ? 'no_expenses' : $month->trend($prevTotal, $thisTotal),
             ];
         });
     }

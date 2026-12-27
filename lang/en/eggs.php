@@ -28,7 +28,7 @@ return [
         'previous_7_days' => 'Previous 7 Days',
         'last_7_days' => 'Last 7 Days',
         'monthly_title' => 'Monthly Comparison',
-        'previous_month' => 'Previous Month',
+        'previous_month' => 'Last month to the :day',
         'this_month' => 'This Month',
     ],
     'sparkline' => [

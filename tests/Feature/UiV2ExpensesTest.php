@@ -22,6 +22,44 @@ class UiV2ExpensesTest extends TestCase
         $this->travelTo('2026-06-17 12:00:00');
     }
 
+    public function test_spending_is_compared_with_the_same_days_of_last_month(): void
+    {
+        $user = User::factory()->premium()->create();
+        $this->expense($user, 'Feed', 40, '2026-05-05');
+        $this->expense($user, 'Feed', 100, '2026-05-28');
+        $this->expense($user, 'Feed', 10, '2026-06-01');
+
+        $this->travelTo('2026-06-05 12:00:00');
+        $this->v2($user)->get(route('app.expenses.index'))->assertOk()
+            ->assertSee(__('expenses.hero.status.steady_title'))
+            ->assertSee('$10.00 spent so far this month.')
+            ->assertSee('Last month to the 5th')
+            ->assertViewHas('stats', fn (array $stats): bool => $stats['monthOverMonth']['previousMonthTotal'] === 40.0)
+            ->assertDontSee(__('expenses.hero.status.down_title'));
+
+        $this->expense($user, 'Feed', 50, '2026-06-20');
+        $this->travelTo('2026-06-27 12:00:00');
+        $this->v2($user)->get(route('app.expenses.index'))
+            ->assertSee(__('expenses.hero.status.up_title'))
+            ->assertSee('$60.00 spent this month — more than by the 27th last month.');
+
+        $this->travelTo('2026-06-28 12:00:00');
+        $this->v2($user)->get(route('app.expenses.index'))
+            ->assertSee(__('expenses.hero.status.down_title'))
+            ->assertViewHas('stats', fn (array $stats): bool => $stats['monthOverMonth']['previousMonthTotal'] === 140.0);
+    }
+
+    public function test_spending_with_nothing_to_compare_is_not_called_up_or_down(): void
+    {
+        $user = User::factory()->premium()->create();
+        $this->expense($user, 'Feed', 20, '2026-06-02');
+
+        $this->v2($user)->get(route('app.expenses.index'))->assertOk()
+            ->assertSee(__('expenses.hero.status.steady_title'))
+            ->assertDontSee(__('expenses.hero.status.down_title'))
+            ->assertDontSee(__('expenses.hero.status.up_title'));
+    }
+
     public function test_index_has_the_panel_the_form_and_every_region(): void
     {
         $user = User::factory()->premium()->create();
@@ -36,9 +74,9 @@ class UiV2ExpensesTest extends TestCase
             ->assertSee(__('expenses.hero.image_alt'))
             ->assertSee(__('expenses.hero.status.down_title'))
             ->assertSee(__('expenses.hero.status.down_short', ['amount' => '20.00']))
-            ->assertSee(__('expenses.hero.status.down_detail', ['amount' => '20.00']))
+            ->assertSee('$20.00 spent this month — less than by the 17th last month.')
             ->assertSee(__('ui_v2.expenses.all_time'))
-            ->assertSee(__('expenses.hero.comparison.last_month'))
+            ->assertSee('Last month to the 17th')
             ->assertSee(__('expenses.hero.comparison.this_month'))
             ->assertSee('$30.00');
 

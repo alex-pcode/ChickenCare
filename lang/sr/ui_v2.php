@@ -25,7 +25,7 @@ return [
     ],
     'crm' => [
         'hero_this_month' => 'Ovog meseca',
-        'hero_last_month' => 'Prošlog meseca',
+        'hero_last_month' => "Prošlog meseca do\u{00A0}:day", // the day stays with "do" when it wraps
         'hero_customers' => 'Aktivni kupci',
         'dozen_breakdown' => ':dozen tuc. + :individual',
         'sales_title' => 'Prodaja',
