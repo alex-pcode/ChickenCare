@@ -32,6 +32,8 @@ return [
     'toast' => [
         'done' => 'Done.',
         'something_went_wrong' => 'Something went wrong.',
+        'request_failed' => 'Something went wrong. Please try again.',
+        'not_allowed' => 'You are not allowed to do that.',
         'updated' => 'Updated.',
         'flock_updated' => 'Flock updated.',
     ],

@@ -20,12 +20,6 @@
         run: 0,
         stats: { monthlyCostPerBird: 0, totalPurchased: 0, depletedCost: 0, feedCycles: 0, trends: [] },
 
-        errorsFrom(event) {
-            const messages = window.ChickenCare.htmx.formErrors(event);
-
-            return messages.length ? messages : window.ChickenCare.htmx.extractErrors(event);
-        },
-
         money(value) {
             return '$' + Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         },
@@ -112,10 +106,9 @@
     }"
     x-init="fetchStats()"
     x-on:feed:changed.window="fetchStats()"
-    x-on:htmx:before:swap.window="window.ChickenCare.htmx.holdRejected($event, ({ element }) => $root.contains(element))"
     x-on:htmx:response:error="
         if (window.ChickenCare.htmx.responseOf($event).status === 422 && $event.target.closest('#feed-records')) {
-            rowErrors = errorsFrom($event);
+            rowErrors = window.ChickenCare.htmx.extractErrors($event);
         }
     "
     x-on:htmx:before:request="if ($event.target.closest('#feed-records')) { rowErrors = []; }"

@@ -11,9 +11,11 @@
         <form hx-patch="{{ route('app.account.update-profile') }}"
               hx-target="#account-tab-content"
               hx-swap="innerHTML"
+              hx-status:422="target:#account-form-errors swap:innerHTML"
               class="form-card__form"
               x-data="{ name: '{{ addslashes($user->name) }}' }">
             @csrf
+            <x-forms.errors id="account-form-errors" />
 
             <x-forms.input
                 name="name"

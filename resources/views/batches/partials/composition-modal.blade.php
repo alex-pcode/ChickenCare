@@ -49,9 +49,11 @@
                 hx-patch="{{ route('app.batches.composition', $batch) }}"
                 hx-target="closest [role='dialog']"
                 hx-swap="outerHTML"
+                hx-status:422="target:#composition-errors swap:innerHTML"
                 id="composition-form">
                 @csrf
                 @method('PATCH')
+                <x-forms.errors id="composition-errors" />
 
                 <div class="form-row form-row--2-col">
                     <div class="form-group">

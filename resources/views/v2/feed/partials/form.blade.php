@@ -10,7 +10,7 @@
     :hx-headers="json_encode(['Accept' => 'application/json'])"
     x-on:htmx:before:request="submitting = true; errors = []; success = false"
     x-on:htmx:finally:request="submitting = false; if (window.ChickenCare.htmx.responseOf($event).ok) { success = true; window.ChickenCare.htmx.resetForm($event); setTimeout(() => success = false, 3000); }"
-    x-on:htmx:response:error="errors = errorsFrom($event)">
+    x-on:htmx:response:error="errors = window.ChickenCare.htmx.extractErrors($event)">
     <x-v2.form-row :cols="2">
         <x-v2.input name="brand" :label="__('feed.form.fields.brand')" :placeholder="__('feed.form.placeholders.brand')" required />
         <x-v2.select name="feed_type" :label="__('feed.form.fields.feed_type')"

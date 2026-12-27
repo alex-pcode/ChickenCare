@@ -7,6 +7,7 @@
 // Logical name -> the event htmx 4 fires
 export const HTMX_EVENTS = {
     beforeRequest: 'htmx:before:request',
+    beforeResponse: 'htmx:before:response',
     // Not htmx:after:request: that one comes before the swap, and not at all when the send fails.
     // htmx 2's afterRequest came for every outcome.
     afterRequest: 'htmx:finally:request',
@@ -27,8 +28,9 @@ export const HTMX_EVENTS = {
     afterHistoryRestore: 'htmx:history:cache:after:restore',
 };
 
-// htmx 2's answers, which htmx 4 would swap in by default. Everything from 400 up except 422.
-export const NOT_SWAPPED = [204, 304, '40x', '41x', 420, 421, 423, 424, 425, 426, 427, 428, 429, '43x', '44x', '45x', '46x', '47x', '48x', '49x', '5xx'];
+// Error answers stay out of the page. A form that shows the messages of a rejected save says where
+// with hx-status:422, which htmx 4 puts before the '4xx' here.
+export const NOT_SWAPPED = [204, 304, '4xx', '5xx'];
 
 export function onHtmx(logicalName, handler, target = document) {
     if (!Object.hasOwn(HTMX_EVENTS, logicalName)) {
@@ -77,6 +79,19 @@ export function requestOf(evt) {
     };
 }
 
+// The sign-in has ended: 419, or on a page of the app a 401 or a redirect to the login page. The
+// browser follows that redirect by itself, so it looks like a normal answer (a delete gets a 405).
+export function isSignedOut(evt, documentObject = globalThis.document) {
+    const response = evt?.detail?.ctx?.response;
+
+    if (!response) return false;
+    if (response.status === 419) return true;
+    if (!documentObject?.querySelector('#main-content[data-user]')) return false;
+
+    return response.status === 401
+        || (response.raw?.redirected === true && new URL(response.raw.url).pathname === '/login');
+}
+
 export function responseOf(evt) {
     const detail = evt?.detail ?? {};
     const { ctx, xhr } = detail;
@@ -86,8 +101,7 @@ export function responseOf(evt) {
 
         return {
             status,
-            // As on htmx 2, a 422 that was forced to swap counts as successful (see forceSwap)
-            ok: status !== null && ((status >= 200 && status < 400) || ctx.forcedSwap === true),
+            ok: status !== null && status >= 200 && status < 400 && !isSignedOut(evt),
             text: ctx.text ?? '',
             header: (name) => ctx.response?.headers.get(name) ?? null,
         };
@@ -96,7 +110,7 @@ export function responseOf(evt) {
     return {
         // An XHR that got no answer has status 0
         status: xhr?.status || null,
-        // htmx's own verdict: true for a 422 that was forced to swap (see forceSwap)
+        // htmx's own verdict
         ok: detail.successful === true,
         text: xhr?.responseText ?? '',
         header: (name) => xhr?.getResponseHeader?.(name) ?? null,
@@ -109,21 +123,8 @@ export function requestHeaders(evt) {
     return (detail.ctx ? detail.ctx.request?.headers : detail.headers ?? detail.requestConfig?.headers) ?? null;
 }
 
-// Swap an error response into the page and report it as successful.
-// htmx 4 swaps a 422 by itself, so there it is only the verdict.
-export function forceSwap(evt) {
-    if (evt.detail.ctx) {
-        evt.detail.ctx.forcedSwap = true;
-        return;
-    }
-
-    evt.detail.shouldSwap = true;
-    evt.detail.isError = false;
-}
-
 export function cancelSwap(evt) {
     if (evt.detail.ctx) {
-        evt.detail.ctx.forcedSwap = false;
         evt.preventDefault();
         return;
     }
@@ -146,26 +147,20 @@ export function isNetworkFailure(evt) {
     return detail.xhr?.status === 0 && evt.type !== 'htmx:timeout';
 }
 
-// The messages of a rejected save that came back as HTML
-export function formErrors(evt) {
-    const page = new DOMParser().parseFromString(responseOf(evt).text, 'text/html');
+// Whether the page itself tells the user about this failed request. What nobody shows becomes a
+// toast (see app.js).
+const shown = new WeakSet();
 
-    return [...page.querySelectorAll('.form-error')].map((line) => line.textContent);
+export function isShown(evt) {
+    return shown.has(evt.detail?.ctx ?? evt.detail?.xhr ?? evt);
 }
 
-// For a beforeSwap listener on window (so that it has the last word over forceSwap): keeps a
-// rejected save that isMine out of the page and returns its messages. Otherwise null.
-export function holdRejected(evt, isMine) {
-    if (responseOf(evt).status !== 422 || !isMine(requestOf(evt))) {
-        return null;
-    }
-
-    cancelSwap(evt);
-
-    return formErrors(evt);
+function markShown(source) {
+    shown.add(source.detail?.ctx ?? source.detail?.xhr ?? source);
 }
 
-// The messages of a failed save that answered with JSON. Takes the htmx event or an XHR.
+// The messages of a failed request: the lines of a JSON or an HTML answer, else a general one.
+// Takes the htmx event or an XHR. Calling it means that the caller shows them.
 export function extractErrors(source) {
     const fallback = ['An unexpected error occurred.'];
 
@@ -173,26 +168,77 @@ export function extractErrors(source) {
         return fallback;
     }
 
-    const response = responseOf(source.detail ? source : { detail: { xhr: source } });
+    markShown(source);
 
-    if ((response.header('Content-Type') ?? '').includes('application/json')) {
-        try {
-            const payload = JSON.parse(response.text || '{}');
-            const validationErrors = Object.values(payload.errors ?? {}).flat().filter(Boolean);
+    const messages = readMessages(responseOf(source.detail ? source : { detail: { xhr: source } }));
 
-            if (validationErrors.length > 0) {
-                return validationErrors;
-            }
+    return messages.length > 0 ? messages : fallback;
+}
 
-            if (typeof payload.message === 'string' && payload.message.trim() !== '') {
-                return [payload.message];
-            }
-        } catch {
-            // Fall back to the generic message below.
-        }
+function readMessages(response) {
+    if (!(response.header('Content-Type') ?? '').includes('application/json')) {
+        const page = new DOMParser().parseFromString(response.text, 'text/html');
+
+        return [...page.querySelectorAll('.form-error')].map((line) => line.textContent);
     }
 
-    return fallback;
+    try {
+        const payload = JSON.parse(response.text || '{}');
+        const validationErrors = Object.values(payload.errors ?? {}).flat().filter(Boolean);
+
+        if (validationErrors.length > 0) {
+            return validationErrors;
+        }
+
+        return typeof payload.message === 'string' && payload.message.trim() !== '' ? [payload.message] : [];
+    } catch {
+        return [];
+    }
+}
+
+// For a responseError listener on window: the messages of a rejected request that isMine, else null
+export function rejectedMessages(evt, isMine) {
+    return responseOf(evt).status === 422 && isMine(requestOf(evt)) ? extractErrors(evt) : null;
+}
+
+const ERROR_AREA = 'hx-status:422';
+
+// Whether this answer goes into the error area its form names
+export function goesToErrorArea(evt) {
+    return responseOf(evt).status === 422 && requestOf(evt).element?.hasAttribute?.(ERROR_AREA) === true;
+}
+
+// Before the swap: some answers list their messages as JSON, and the area takes lines of HTML
+export function prepareErrorArea(evt) {
+    const messages = extractErrors(evt);
+
+    if (!(responseOf(evt).header('Content-Type') ?? '').includes('application/json')) {
+        return;
+    }
+
+    const area = document.createElement('div');
+    area.className = 'form-errors';
+    area.setAttribute('role', 'alert');
+    area.setAttribute('aria-live', 'assertive');
+    messages.forEach((message) => {
+        const line = document.createElement('p');
+        line.className = 'form-error';
+        line.textContent = message;
+        area.append(line);
+    });
+    evt.detail.ctx.text = area.outerHTML;
+}
+
+// What to tell the user about a failed request that nothing on the page shows, else null.
+// A sign-in that has ended goes to the login page instead.
+export function unshownFailure(evt) {
+    const { status } = responseOf(evt);
+
+    if (status === null || status < 400 || isSignedOut(evt) || isShown(evt)) {
+        return null;
+    }
+
+    return { status, message: status === 422 ? extractErrors(evt).join(' ') : null };
 }
 
 export function resetForm(event) {

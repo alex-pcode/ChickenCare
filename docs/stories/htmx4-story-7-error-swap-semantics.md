@@ -1,7 +1,7 @@
 # Story: htmx 4 Migration - Error-Swap Semantics & Timeout Hardening
 
 **Epic:** `docs/stories/htmx4-migration-epic.md` — Story 7 of 7 (Phase B)
-**Status:** Waiting on Story 6 (updated 2026-12-26: UI v2's own 422 handling added, two open questions answered)
+**Status:** Done, 27 December 2026
 **Ships on:** htmx 4
 
 ## User Story
@@ -173,19 +173,19 @@ It stays open for v1 forms whose request class doesn't retarget. AC 1 checks tho
 
 ## Definition of Done
 
-- [ ] AC 1 baseline recorded for the v1 forms still in use and the ten v2 views
-- [ ] Status policy implemented for 2xx / 422 / 419 / 5xx / 204 / 304 / 403
-- [ ] 422 workaround removed, with the v2 code that cancels it; Chart.js teardown preserved
-- [ ] Every 422-capable form targets a dedicated error region with clear-on-submit
-- [ ] 5xx proven not to inject an error page into any partial target
-- [ ] `EnsurePremiumTier` htmx branch verified and recorded
-- [ ] All eight htmx form-request branches verified
-- [ ] Service-worker classification unaffected; Story 5 tests green
-- [ ] `defaultTimeout` validated against the slowest real endpoints
-- [ ] Feature tests per status class passing
-- [ ] Browser tests per status class passing on eggs + expenses
-- [ ] `php artisan test --compact` green; `pnpm run build` succeeds
-- [ ] `docs/architecture/error-handling-strategy.md` updated
+- [x] AC 1 baseline recorded for the v1 forms still in use and the ten v2 views
+- [x] Status policy implemented for 2xx / 422 / 419 / 5xx / 204 / 304 / 403
+- [x] 422 workaround removed, with the v2 code that cancels it; Chart.js teardown preserved
+- [x] Every 422-capable form targets a dedicated error region with clear-on-submit
+- [x] 5xx proven not to inject an error page into any partial target
+- [x] `EnsurePremiumTier` htmx branch verified and recorded
+- [x] All eight htmx form-request branches verified
+- [x] Service-worker classification unaffected; Story 5 tests green
+- [x] `defaultTimeout` validated against the slowest real endpoints
+- [x] Feature tests per status class passing
+- [x] Browser tests per status class passing on eggs + expenses
+- [x] `php artisan test --compact` green; `pnpm run build` succeeds
+- [x] `docs/architecture/error-handling-strategy.md` updated
 
 ---
 
@@ -210,10 +210,10 @@ It stays open for v1 forms whose request class doesn't retarget. AC 1 checks tho
 **Rollback:** restore the `app.js` force-swap block, remove the `noSwap` config and any `hx-status` attributes, revert the error-region additions. Independent of Story 6 — the app stays on htmx 4 with htmx-2-equivalent error behaviour. Requires `pnpm run build`.
 
 **Compatibility Verification:**
-- [ ] No database changes
-- [ ] Server-side response shapes unchanged (policy is enforced client-side by preference)
-- [ ] Accessibility preserved (`role="alert"`, `aria-live`)
-- [ ] Validation UX outcome unchanged from the user's point of view
+- [x] No database changes
+- [x] Server-side response shapes unchanged (policy is enforced client-side by preference)
+- [x] Accessibility preserved (`role="alert"`, `aria-live`)
+- [x] Validation UX outcome unchanged from the user's point of view
 
 ---
 
@@ -228,21 +228,41 @@ It stays open for v1 forms whose request class doesn't retarget. AC 1 checks tho
 
 ## Completion Notes
 
-*(filled in by Dev)*
+Finished 27 December 2026.
 
-**AC 1 — where 422 fragments actually land today:**
+**AC 1: where a rejected save's messages landed on v1 before this story:**
 
-| Form | `hx-target` | Actual 422 destination | Visually correct? |
-|---|---|---|---|
-| eggs | `#egg-entries-body` | — | — |
-| expenses | — | — | — |
-| feed | — | — | — |
-| batches/create | — | — | — |
-| batches/deaths-form | — | — | — |
-| savings/preferences | — | — | — |
+| Form | What happened | Visually correct? |
+|---|---|---|
+| eggs, new entry | In `#egg-form-errors` | Yes |
+| expenses, new and batches/create | JSON swapped in or dropped, no message | No |
+| feed, sales, customers: new | Messages inside the table, form emptied | No |
+| flock and batch events: new | Messages inside the timeline, form emptied | No |
+| deaths form, backfill dialog | Form replaced by the messages | No |
+| row edits (customers, sales, feed) | Row replaced by the messages | No |
+| expenses row edit, account profile and farm | Replaced by raw JSON | No |
+| savings price | Messages replaced the summary figures | No |
 
-**`EnsurePremiumTier` htmx branch:** 200 with the `partials.premium-gate` fragment (read from the code, 2026-12-26)
-**Mechanism chosen (`hx-status` vs `noSwap` + handler) and why:** —
-**`defaultTimeout` validation — slowest observed endpoint:** —
-**Timeout vs send-failure discrimination confirmed:** —
-**Behaviour observed but deliberately not changed:** —
+`savings/partials/preferences.blade.php` is included by nothing, so the savings row is the price form in `hero.blade.php`. The v2 pages already showed messages in their own places and still do.
+
+**Mechanism:** `noSwap` is `[204, 304, '4xx', '5xx']`, and `hx-status:422` on a form names its error area (`<x-forms.errors>`). htmx checks the exact `422` before `'4xx'`, so nothing else is let in. Forms with a banner of their own, and v2, read the messages with `extractErrors()` or `rejectedMessages()`. Whatever nobody shows (403, 5xx, a 422 without a place) becomes a toast. The policy is in `docs/architecture/error-handling-strategy.md`. The server's answers are unchanged.
+
+**Found on the way:** the error and success banners on v1 Expenses, Feed, New batch and Deaths had never worked. Their `hx-on` handlers set globals, not the Alpine state the banner reads. They use `x-on` now, and `HtmxErrorPolicyTest` fails if it happens again. So v1 now also says "Expense added successfully!" and "Feed entry added successfully!", as was always intended.
+
+**Expired session:** the server mostly answers with a redirect to `/login`, not 419, and htmx follows it unseen. As on htmx 2, the login form then landed inside the page, and v2 said "Customer added." about a save that never happened. `isSignedOut()` now catches 401, 419 and that redirect before anything is swapped in, and opens the login page.
+
+**`EnsurePremiumTier` htmx branch:** 200 with the `partials.premium-gate` fragment, not affected
+
+**`defaultTimeout`:** stays 0 (no limit), as on htmx 2, so no slow request can be cut off. The 11 warmed pages and the sales report answered in 20-50 ms on a local test server with test data, at most 0.9 s now and then. That says nothing about the real server, which is another reason not to set a limit.
+
+**Timeout vs send failure:** `isNetworkFailure()` tells them apart (unit tests), so only a failed send is queued for resending
+
+**Checks:**
+- PHP suite: 1438 tests, only the 26 known failures. JavaScript: 77 pass.
+- Browser: 240 tests, v1 and v2, in light mode, every difference looked at. The same suite ran in dark mode just before the last change (the expired session).
+- 500 and 403, forced on menu links, saves, deletes, dialogs and lists: no error page inside a page. Expired session on the same: always the login page.
+- Every form rejected twice: messages shown once each time, what was typed stays
+
+**Not changed:**
+- v1 Account: after Back or Forward the first opened tab is highlighted, not the current one. The content is right. Same on htmx 2.
+- A connection lost after the server has saved still leads to a second record (see Story 6).

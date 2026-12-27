@@ -7,17 +7,19 @@ import {
     applyHtmxConfig,
     cancelSwap,
     extractErrors,
-    forceSwap,
-    formErrors,
-    holdRejected,
+    goesToErrorArea,
     isNetworkFailure,
+    isSignedOut,
     keepSwapDelay,
     createSubmitGuard,
     onHtmx,
+    prepareErrorArea,
+    rejectedMessages,
     requestHeaders,
     requestOf,
     resetForm,
     responseOf,
+    unshownFailure,
 } from './htmx-adapter.js';
 import { attachCsrfToken } from './htmx-csrf.js';
 import './viability-calculator.js';
@@ -325,10 +327,9 @@ window.ChickenCare.pwa = (() => {
 window.ChickenCare.htmx = {
     cancelSwap,
     extractErrors,
-    formErrors,
-    holdRejected,
     isNetworkFailure,
     onHtmx,
+    rejectedMessages,
     requestHeaders,
     requestOf,
     resetForm,
@@ -751,15 +752,11 @@ if ('requestIdleCallback' in window && document.querySelector('.app-layout')) {
     }, { timeout: 2000 });
 }
 
-// Handle 422 validation errors in HTMX
 onHtmx('beforeSwap', function(evt) {
-    const { status } = responseOf(evt);
-
-    if (status === 422) {
-        forceSwap(evt);
-    } else if (status >= 400) {
-        // Not only the content (see NOT_SWAPPED): cancelling also keeps the address and out-of-band parts
+    // Not only the content (see NOT_SWAPPED): cancelling also keeps the address and out-of-band parts
+    if (responseOf(evt).status >= 400 && !goesToErrorArea(evt)) {
         cancelSwap(evt);
+        return;
     }
 
     // Destroy Chart.js instances inside content about to be removed, so their
@@ -774,7 +771,16 @@ onHtmx('beforeSwap', function(evt) {
 
 const submitGuard = createSubmitGuard();
 
-onHtmx('afterRequest', submitGuard.finished);
+onHtmx('afterRequest', (evt) => {
+    submitGuard.finished(evt);
+
+    // The page's own handlers have run by now, on the elements inside the document
+    const failure = unshownFailure(evt);
+
+    if (failure) {
+        window.dispatchEvent(new CustomEvent('request:failed', { detail: failure }));
+    }
+});
 
 onHtmx('configRequest', (evt) => {
     if (submitGuard.drop(evt)) return;
@@ -785,6 +791,7 @@ onHtmx('configRequest', (evt) => {
 
 onHtmx('beforeRequest', function(evt) {
     submitGuard.started(evt);
+    document.querySelectorAll('[data-form-errors]').forEach((area) => area.replaceChildren());
     window.ChickenCare.skeletons.show(evt);
 });
 
@@ -794,12 +801,19 @@ document.addEventListener('closeModal', function() {
     document.getElementById('modal-container').innerHTML = '';
 });
 
-// Handle session expiry
+// Before anything is swapped in or reported as saved
+onHtmx('beforeResponse', (evt) => {
+    if (isSignedOut(evt)) {
+        evt.preventDefault();
+        window.location.href = '/login';
+    }
+});
+
 onHtmx('responseError', function(evt) {
     window.ChickenCare.skeletons.hideAll();
 
-    if (responseOf(evt).status === 419) {
-        window.location.href = '/login';
+    if (goesToErrorArea(evt)) {
+        prepareErrorArea(evt);
     }
 });
 

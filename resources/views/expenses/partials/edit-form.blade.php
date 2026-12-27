@@ -18,6 +18,7 @@
     <td class="data-table__cell expenses__actions">
         <button type="button" class="btn btn--sm btn--primary"
             hx-put="{{ route('app.expenses.update', $expense) }}"
+            hx-status:422="target:#expense-row-errors swap:innerHTML"
             hx-indicator="#records-spinner"
             hx-include="closest tr"
             hx-target="closest tr"

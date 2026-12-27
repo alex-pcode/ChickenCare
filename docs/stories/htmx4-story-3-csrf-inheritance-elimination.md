@@ -1,7 +1,7 @@
 # Story: htmx 4 Migration - Eliminate CSRF Header Inheritance
 
 **Epic:** `docs/stories/htmx4-migration-epic.md` — Story 3 of 7 (Phase A)
-**Status:** Ready for Dev (updated 2026-12-26: UI v2 included, listener corrected for htmx 4's event shape)
+**Status:** Done, 26 December 2026 (commit `fb92c99`)
 **Ships on:** htmx 2.0.8 (forward-compatible — no dependency change)
 **Severity:** Highest in the epic
 
@@ -176,15 +176,15 @@ The `hx-boost="true"` attribute on the same element is also inherited, but its f
 
 ## Definition of Done
 
-- [ ] `configRequest` listener registered through the Story 2 adapter, assigning only `X-CSRF-TOKEN`
-- [ ] `hx-headers` removed from both layouts; `hx-boost` untouched
-- [ ] `hx-indicator` de-inherited in v1 Expenses, v2 Expenses and v2 Feed
-- [ ] All sites in the AC 5 table verified self-declared (or fixed)
-- [ ] Header-only CSRF feature test passing; no-token 419 test passing
-- [ ] Header-preservation test covering the CRM manual `HX-Target` overrides
-- [ ] Browser pass: every bare-button delete + 1 CRM reports switch
-- [ ] `php artisan test --compact` green
-- [ ] `pnpm run build` succeeds
+- [x] `configRequest` listener registered through the Story 2 adapter, assigning only `X-CSRF-TOKEN`
+- [x] `hx-headers` removed from both layouts; `hx-boost` untouched
+- [x] `hx-indicator` de-inherited in v1 Expenses, v2 Expenses and v2 Feed
+- [x] All sites in the AC 5 table verified self-declared (or fixed)
+- [x] Header-only CSRF feature test passing; no-token 419 test passing
+- [x] Header-preservation test covering the CRM manual `HX-Target` overrides
+- [x] Browser pass: every bare-button delete + 1 CRM reports switch
+- [x] `php artisan test --compact`: no new failures (only the 26 failures known from before the migration)
+- [x] `pnpm run build` succeeds
 
 ---
 
@@ -205,10 +205,10 @@ The `hx-boost="true"` attribute on the same element is also inherited, but its f
 **Rollback:** revert the commit — restores `hx-headers` on `<body>` and removes the listener. No dependency, schema, or migration change. Requires `pnpm run build`.
 
 **Compatibility Verification:**
-- [ ] No HTTP contract change — the same header arrives by a different mechanism
-- [ ] No database changes
-- [ ] No UI changes (the `hx-indicator` move is behaviour-preserving)
-- [ ] Performance impact nil (one lookup and one assignment per request)
+- [x] No HTTP contract change — the same header arrives by a different mechanism
+- [x] No database changes
+- [x] No UI changes (the `hx-indicator` move is behaviour-preserving)
+- [x] Performance impact nil (one lookup and one assignment per request)
 
 ---
 
@@ -219,3 +219,14 @@ The `hx-boost="true"` attribute on the same element is also inherited, but its f
 - [x] No architectural decision outstanding
 - [x] Requirements unambiguous — every site enumerated with file and line
 - [x] Rollback is a single revert
+
+---
+
+## Completion Notes
+
+Finished 26 December 2026.
+
+- **Token:** `resources/js/htmx-csrf.js` adds `X-CSRF-TOKEN` to every htmx request. It reads the meta tag each time and sets only that one header. `hx-headers` is gone from both layouts.
+- **Loading indicator:** v1 Expenses, v2 Expenses and v2 Feed have `hx-indicator` on each link and form that sends a request.
+- **Tests:** `HtmxCsrfHeaderTest` (delete with the token only in the header works, without a token it gets 419) and `htmx-csrf.test.js` (other headers survive, both event shapes).
+- **Browser:** the checks in Stories 6 and 7 record that the header is sent with every save and delete, in v1 and v2.

@@ -13,9 +13,8 @@
 // `data-refreshed` attribute; charts declared with data-v2-chart redraw themselves.
 // `data-refresh-synced` (with an id) is for boards whose own saves already return them whole: they
 // are only fetched again after an offline save was sent, and not while something is being typed there.
-// On these pages a JSON 422 is not swapped into the page, it arrives as a response error.
 
-import { cancelSwap, onHtmx, requestOf, responseOf } from './htmx-adapter.js';
+import { onHtmx, requestOf, responseOf } from './htmx-adapter.js';
 
 const REGIONS = '[data-refresh][id]';
 let latest = 0;
@@ -152,16 +151,6 @@ onHtmx('afterRequest', async (event) => {
         changed.focus({ preventScroll: true });
     }
 });
-
-// The app shows 422 answers by swapping them in, which would put JSON into the page.
-// Listens on window so that it runs after that handler on document.
-onHtmx('beforeSwap', (event) => {
-    const response = responseOf(event);
-
-    if (response.status === 422 && regions().length > 0 && (response.header('Content-Type') ?? '').includes('json')) {
-        cancelSwap(event);
-    }
-}, window);
 
 // For saves made with fetch() rather than htmx: document.dispatchEvent(new CustomEvent('v2:refresh'))
 document.addEventListener('v2:refresh', (event) => {

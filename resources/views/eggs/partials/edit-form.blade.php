@@ -27,6 +27,7 @@
     <td class="data-table__cell egg-counter__actions" data-label="{{ __('eggs.table.columns.actions') }}">
         <button type="button" class="btn btn--sm btn--primary"
             hx-put="{{ route('app.eggs.update', $entry) }}"
+            hx-status:422="target:#egg-row-errors swap:innerHTML"
             hx-include="closest tr"
             hx-target="closest tr"
             hx-swap="outerHTML"

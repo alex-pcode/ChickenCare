@@ -1,7 +1,7 @@
 # Story: htmx 4 Migration - Version Bump & Config Migration
 
 **Epic:** `docs/stories/htmx4-migration-epic.md` — Story 6 of 7 (Phase B)
-**Status:** Done, 27 December 2026
+**Status:** Done, 27 December 2026 (commit `2f3bed3`)
 **Ships on:** htmx 4 (this is the bump)
 
 ## User Story
@@ -20,8 +20,8 @@ npm's `latest` tag still points to 2.0.11 and htmx 4 is under `next`, so ask for
 
 Verify before starting:
 - [x] htmx 4.0 GA published to npm
-- [ ] Stories 1-5 complete and deployed
-- [ ] Story 5's characterization net green on htmx 2.0.8 immediately before the bump
+- [x] Stories 1-5 complete (not deployed separately, they go out with this story)
+- [x] Story 5's characterization net green on htmx 2.0.8 immediately before the bump
 
 ---
 
@@ -222,25 +222,25 @@ Verify before starting:
 
 ## Definition of Done
 
-- [ ] htmx 4 GA in `package.json` + `pnpm-lock.yaml`; no compat extension
-- [ ] Every `upgrade-check` finding fixed or explained
-- [ ] Event map flipped
-- [ ] `htmx:error` consolidation discriminated; offline-queue false-trigger test passing
-- [ ] Story 2's readers and `extractErrors()` verified in a browser
-- [ ] All inline bindings renamed; Alpine bindings browser-verified
-- [ ] Config key migrated; `defaultTimeout` decided with justification
-- [ ] `hx-disabled-elt`, scroll syntax and `v2-history.js` handled
-- [ ] Back verified in v1 and v2, online and offline
-- [ ] `hx-boost:inherited` applied; boosted navigation verified on all 11 routes
-- [ ] `hx-delete` form-inclusion audited across all sites
-- [ ] OOB ordering and all three cross-tab trigger flows verified
-- [ ] `htmx.ajax()` and `HX-Target` (both formats, incl. manual overrides) verified
-- [ ] Story 5's net re-run, every delta triaged in writing
-- [ ] Story 4's guard allowlist updated
-- [ ] Offline queue + service worker + CSRF listener verified end to end
-- [ ] Per-area browser verification complete
-- [ ] Architecture docs (3 files) + `DEPLOY.md` updated
-- [ ] `php artisan test --compact` green; `pnpm run build` succeeds
+- [x] htmx 4 GA in `package.json` + `pnpm-lock.yaml`; no compat extension
+- [x] Every `upgrade-check` finding fixed or explained
+- [x] Event map flipped
+- [x] `htmx:error` consolidation discriminated; offline-queue false-trigger test passing
+- [x] Story 2's readers and `extractErrors()` verified in a browser
+- [x] All inline bindings renamed; Alpine bindings browser-verified
+- [x] Config key migrated; `defaultTimeout` decided with justification
+- [x] `hx-disabled-elt`, scroll syntax and `v2-history.js` handled
+- [x] Back verified in v1 and v2, online and offline
+- [x] `hx-boost:inherited` applied; boosted navigation verified on all 11 routes
+- [x] `hx-delete` form-inclusion audited across all sites
+- [x] OOB ordering and all three cross-tab trigger flows verified
+- [x] `htmx.ajax()` and `HX-Target` (both formats, incl. manual overrides) verified
+- [x] Story 5's net re-run, every delta triaged in writing
+- [x] Story 4's guard allowlist updated
+- [x] Offline queue + service worker + CSRF listener verified end to end
+- [x] Per-area browser verification complete
+- [x] Architecture docs (3 files) + `DEPLOY.md` updated
+- [x] `php artisan test --compact`: no new failures (only the 26 failures known from before the migration); `pnpm run build` succeeds
 
 ---
 
@@ -265,10 +265,10 @@ Verify before starting:
 **Rollback:** revert `package.json` + `pnpm-lock.yaml` to `htmx.org@^2.0.8`, revert the event map, config key, attribute and binding renames, and restore `v2-history.js`. This is simplest as one commit. Because Phase A is version-agnostic, this returns to a fully working state **without** unwinding Stories 1-5. Run `pnpm install && pnpm run build`.
 
 **Compatibility Verification:**
-- [ ] No database changes
-- [ ] Server-side HTTP contract unchanged (Story 1 widened `HX-Target` acceptance; nothing narrowed)
-- [ ] No SCSS or visual design changes
-- [ ] Bundle size delta recorded and acceptable
+- [x] No database changes
+- [x] Server-side HTTP contract unchanged (Story 1 widened `HX-Target` acceptance; nothing narrowed)
+- [x] No SCSS or visual design changes
+- [x] Bundle size delta recorded and acceptable
 
 ---
 
@@ -285,7 +285,7 @@ Verify before starting:
 
 Finished 27 December 2026.
 
-**How it was checked:** 219 browser checks (every area in v1 and v2) ran against the same seeded data on htmx 2.0.8 and on 4.0.2, and every difference was looked at. PHP suite: the same 26 failures as before the migration, no new ones. The browser checks ran in light mode only; no styles changed.
+**How it was checked:** 219 browser checks (every area in v1 and v2) ran against the same seeded data on htmx 2.0.8 and on 4.0.2, and every difference was looked at. PHP suite: the same 26 failures as before the migration, no new ones. The browser checks ran in light mode; dark mode followed with Story 7. No styles changed.
 
 **htmx 4 version used:** 4.0.2, pinned
 
@@ -300,7 +300,7 @@ Finished 27 December 2026.
 - When a field asks again while its last request runs, htmx 4 keeps the first waiting request, not the last. Search, date and report fields now have `hx-sync="this:queue last"`.
 - htmx 4 repeats a queued second submit with the old values. `createSubmitGuard()` drops it.
 - A view transition skips `swap:` delays (`keepSwapDelay()`) and reports the swap only after the fade (`reportSwapsBeforeCrossfadeEnds()`).
-- `noSwap` lists the error codes already in this story, so that errors stay out of the page as on htmx 2. Story 7 replaces the list.
+- `noSwap` lists the error codes already in this story, so that errors stay out of the page as on htmx 2. Story 7 replaced the list.
 - `HX-Trigger` comes after the swap, so a v1 batch dialog was gone before its `modal:close` arrived and left the page unable to scroll. `flockModal` now unlocks when it is removed.
 
 **Alpine bindings (AC 10):** `x-on:htmx:before:request` and the `.window` form work.

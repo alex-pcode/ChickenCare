@@ -32,6 +32,8 @@ return [
     'toast' => [
         'done' => 'Gotovo.',
         'something_went_wrong' => 'Doslo je do greske.',
+        'request_failed' => 'Doslo je do greske. Pokusajte ponovo.',
+        'not_allowed' => 'Nemate dozvolu za to.',
         'updated' => 'Azurirano.',
         'flock_updated' => 'Jato je azurirano.',
     ],

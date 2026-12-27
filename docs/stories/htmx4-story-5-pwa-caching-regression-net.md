@@ -1,7 +1,7 @@
 # Story: htmx 4 Migration - Boosted Navigation & PWA Caching Regression Net
 
 **Epic:** `docs/stories/htmx4-migration-epic.md` — Story 5 of 7 (Phase A)
-**Status:** Ready for Dev (corrected 2026-12-26: storage location, replay outcomes, and what Back sends on htmx 4)
+**Status:** Done, 26 December 2026 (commit `f4a1315`)
 **Ships on:** htmx 2.0.8 (test + documentation only — no production behaviour change)
 
 ## User Story
@@ -163,16 +163,16 @@ This story adds coverage only. It changes no production behaviour, so it can run
 
 ## Definition of Done
 
-- [ ] `BoostedNavigationCacheTest` extended: boosted POST, ETag/Last-Modified removal, `Vary` append semantics
-- [ ] `BinaryFileResponse` / `StreamedResponse` skip path covered
-- [ ] All replay-outcome classification branches covered
-- [ ] `isHtmxFragmentRequest()` / `isAppHtmlRequest()` covered for all header combinations in AC 4
-- [ ] Offline-queue CSRF independence asserted (or Story 3 blocker raised)
-- [ ] `WarmupRoutes` 11-route resolution test added
-- [ ] Back/forward baseline captured in Completion Notes with the htmx 4 delta stated
-- [ ] Back speed recorded for Story 6's decision
-- [ ] `php artisan test --compact` green
-- [ ] `vendor/bin/pint --dirty --format agent` clean
+- [x] `BoostedNavigationCacheTest` extended: boosted POST, ETag/Last-Modified removal, `Vary` append semantics
+- [x] `BinaryFileResponse` / `StreamedResponse` skip path covered
+- [x] All replay-outcome classification branches covered
+- [x] `isHtmxFragmentRequest()` / `isAppHtmlRequest()` covered for all header combinations in AC 4
+- [x] Offline-queue CSRF independence asserted (or Story 3 blocker raised)
+- [x] `WarmupRoutes` 11-route resolution test added
+- [x] Back/forward baseline captured in Completion Notes with the htmx 4 delta stated
+- [x] Back speed recorded for Story 6's decision
+- [x] `php artisan test --compact`: no new failures (only the 26 failures known from before the migration)
+- [x] `vendor/bin/pint --dirty --format agent` clean
 
 ---
 
@@ -189,10 +189,10 @@ This story adds coverage only. It changes no production behaviour, so it can run
 **Rollback:** delete the added tests. No production impact.
 
 **Compatibility Verification:**
-- [ ] No HTTP contract change
-- [ ] No database changes
-- [ ] No UI changes
-- [ ] Performance impact nil (test-only)
+- [x] No HTTP contract change
+- [x] No database changes
+- [x] No UI changes
+- [x] Performance impact nil (test-only)
 
 ---
 
@@ -216,13 +216,15 @@ This story adds coverage only. It changes no production behaviour, so it can run
 
 **Expected htmx 4 delta:** no saved snapshots. Every Back is a full `no-store` request, so it takes as long as the server does.
 
+**What it became:** Story 6 added the official history cache extension, so Back still uses saved copies: 23-35 ms, no request.
+
 **Back while offline (htmx 2.0.8):** the saved snapshot is restored. With the snapshots cleared, the service worker shows "You are offline".
 
 **Behaviour observed but deliberately not fixed:**
 - `app:warmup-routes` sends no login, so every path redirects to `/login`
 - Any boosted GET gets `private, max-age=5`, including a redirect to login. `Http\CacheHeadersTest` still expects `no-store` and fails.
 - The service worker's `/app` check is a bare prefix, so `/application` would match too
-- After a slow menu navigation and then Back, skeletons stay on the page
+- After a slow menu navigation and then Back, skeletons stay on the page (fixed in Story 6)
 - If the connection drops after the server has saved, the offline queue sends the save again and creates a second record
 
 **Production changes required for testability (if any):** none

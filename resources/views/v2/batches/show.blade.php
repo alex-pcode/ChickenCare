@@ -43,8 +43,8 @@
         },
     }"
     x-on:htmx:before:request="if (window.ChickenCare.htmx.requestOf($event).verb !== 'get') $data[which(window.ChickenCare.htmx.requestOf($event).element)] = []"
-    x-on:htmx:before:swap.window="
-        const messages = window.ChickenCare.htmx.holdRejected($event, ({ element }) => $root.contains(element));
+    x-on:htmx:response:error.window="
+        const messages = window.ChickenCare.htmx.rejectedMessages($event, ({ element }) => $root.contains(element));
         if (messages) $data[which(window.ChickenCare.htmx.requestOf($event).element)] = messages;
     "
     x-on:v2:refreshed="if ($event.target.id === 'bv2-facts') limit($event.target.querySelector('[data-current]').dataset.current)">

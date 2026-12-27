@@ -1,7 +1,7 @@
 # Story: htmx 4 Migration - Inheritance Verification Sweep & Regression Guard
 
 **Epic:** `docs/stories/htmx4-migration-epic.md` — Story 4 of 7 (Phase A)
-**Status:** Ready for Dev (updated 2026-12-26: UI v2 added as Area F, `hx-sync` added as a known case)
+**Status:** Done, 26 December 2026 (commit `6c947a3`)
 **Ships on:** htmx 2.0.8 (verification + test-only — no production behaviour change)
 
 ## User Story
@@ -81,33 +81,33 @@ Each area is verified independently and signed off against its named regression 
 
 #### 4. Area A — Eggs & Dashboard
 Files: `eggs/index.blade.php` (11), `eggs/partials/{entry-row (3), edit-form (5), stats (1), stats-refresh (1), backfill-modal (2), delete-confirm-modal (2), duplicate-confirm (3)}`, `dashboard/index.blade.php`, `dashboard/partials/welcome-header.blade.php`
-- [ ] All occurrences verified self-declared
-- [ ] Regression: `php artisan test --compact --filter=EggEntry` and `--filter=Dashboard` green
+- [x] All occurrences verified self-declared
+- [x] Regression: `php artisan test --compact --filter=EggEntry` and `--filter=Dashboard` green
 
 #### 5. Area B — Expenses & Feed
 Files: `expenses/index.blade.php` (4), `expenses/partials/{records-table (12), entry-row (3), edit-form (5), category-summary (2), category-items (6), cost-per-egg-card (2), delete-confirm-modal (2)}`, `feed/index.blade.php` (3), `feed/partials/{records-table (12), entry-row (5), edit-form (5), delete-confirm-modal (2)}`
-- [ ] All occurrences verified self-declared
-- [ ] Note: `expenses/index.blade.php:92` `hx-indicator` is Story 3's fix — confirm it landed, do not re-fix
-- [ ] Regression: `--filter=Expense` and `--filter=FeedInventory` green
+- [x] All occurrences verified self-declared
+- [x] Note: `expenses/index.blade.php:92` `hx-indicator` is Story 3's fix — confirm it landed, do not re-fix
+- [x] Regression: `--filter=Expense` and `--filter=FeedInventory` green
 
 #### 6. Area C — Batches & Flock
 Files: `batches/show.blade.php` (7), `batches/create.blade.php` (1), `batches/partials/{batches-table (11), deaths-history-table (8), event-row (5), death-row (5), event-form (4), death-form (4), deaths-form (3), deaths-section (1), composition-modal (2), laying-date-modal (2)}`, `flock/partials/{event-form (4), event-actions (5)}`
-- [ ] All occurrences verified self-declared
-- [ ] `batches-table.blade.php:27` `hx-sync` fixed (AC 13)
-- [ ] Regression: `--filter=FlockBatch`, `--filter=BatchEvent`, `--filter=DeathRecord`, `--filter=FlockEvent`, `--filter=Viability` green
+- [x] All occurrences verified self-declared
+- [x] `batches-table.blade.php:27` `hx-sync` fixed (AC 13)
+- [x] Regression: `--filter=FlockBatch`, `--filter=BatchEvent`, `--filter=DeathRecord`, `--filter=FlockEvent`, `--filter=Viability` green
 
 #### 7. Area D — CRM, Customers & Sales
 Files: `crm/index.blade.php` (3), `crm/reports.blade.php` (6), `crm/partials/{tab-reports-overview (9), tab-reports-customer (6), tab-reports (6), customers-table (4), tab-customers}`, `customers/index.blade.php` (8), `customers/partials/{entry-row (5), edit-form (5)}`, `sales/index.blade.php` (2), `sales/reports.blade.php` (3), `sales/partials/{entry-row (7), edit-form (5)}`
-- [ ] All occurrences verified self-declared
-- [ ] Verify both manual `HX-Target` override sites (`tab-reports-overview:12`, `tab-reports-customer:6`) sit with their `hx-get` — these interact with Story 1 and Story 3
-- [ ] Regression: `--filter=Crm`, `--filter=Customer`, `--filter=Sale` green
+- [x] All occurrences verified self-declared
+- [x] Verify both manual `HX-Target` override sites (`tab-reports-overview:12`, `tab-reports-customer:6`) sit with their `hx-get` — these interact with Story 1 and Story 3
+- [x] Regression: `--filter=Crm`, `--filter=Customer`, `--filter=Sale` green
 
 #### 8. Area E — Savings, Account & Shared Components
 Files: `savings/partials/{custom-period (8), financial-summary (4), hero (2), preferences (1)}`, `account/index.blade.php` (3), `account/partials/{tab-profile (3), tab-farm (4), tab-billing}`, `components/forms/submit-button.blade.php`, `components/modals/confirm-delete.blade.php` (2), `components/ui/empty-state.blade.php` (1), `layouts/app.blade.php` (2)
-- [ ] All occurrences verified self-declared
-- [ ] `layouts/app.blade.php`: confirm `hx-headers` was removed by Story 3 and `hx-boost` remains as its only allowlist entry
-- [ ] Shared components are consumed by every other area — verify last
-- [ ] Regression: `--filter=Savings`, `--filter=Account`, `--filter=Components`, `--filter=Layout` green
+- [x] All occurrences verified self-declared
+- [x] `layouts/app.blade.php`: confirm `hx-headers` was removed by Story 3 and `hx-boost` remains as its only allowlist entry
+- [x] Shared components are consumed by every other area — verify last
+- [x] Regression: `--filter=Savings`, `--filter=Account`, `--filter=Components`, `--filter=Layout` green
 
 ### Quality Requirements
 
@@ -119,9 +119,9 @@ Files: `savings/partials/{custom-period (8), financial-summary (4), hero (2), pr
 
 #### 14. Area F — UI v2
 Files: everything with `hx-*` under `resources/views/v2/`, `resources/views/components/v2/`, `resources/views/eggs/v2/` and `resources/views/dashboard/v2/`. List them with `grep -rlE 'hx-[a-z]'` rather than from a fixed list, since v2 is still changing.
-- [ ] All occurrences verified self-declared, on the rendered HTML where a component adds the attributes
-- [ ] `v2/layouts/app.blade.php`: `hx-headers` gone, `hx-boost` the only allowlist entry
-- [ ] Regression: `--filter=UiV2`, `--filter=EggsV2`, `--filter=UiVersion` green
+- [x] All occurrences verified self-declared, on the rendered HTML where a component adds the attributes
+- [x] `v2/layouts/app.blade.php`: `hx-headers` gone, `hx-boost` the only allowlist entry
+- [x] Regression: `--filter=UiV2`, `--filter=EggsV2`, `--filter=UiVersion` green
 
 If v1 is retired first, Areas A to E shrink to the shared components, and this area is the main one.
 
@@ -145,12 +145,12 @@ If v1 is retired first, Areas A to E shrink to the shared components, and this a
 
 ## Definition of Done
 
-- [ ] All six area checklists signed off with per-area regression tests green
-- [ ] `tests/Feature/HtmxInheritanceGuardTest.php` added and passing
-- [ ] Guard test proven to detect a deliberately introduced violation
-- [ ] Verification result recorded in Completion Notes (files, occurrences, stragglers per area)
-- [ ] `php artisan test --compact` green
-- [ ] `vendor/bin/pint --dirty --format agent` clean
+- [x] All six area checklists signed off with per-area regression tests green
+- [x] `tests/Feature/HtmxInheritanceGuardTest.php` added and passing
+- [x] Guard test proven to detect a deliberately introduced violation
+- [x] Verification result recorded in Completion Notes (files, occurrences, stragglers per area)
+- [x] `php artisan test --compact`: no new failures (only the 26 failures known from before the migration)
+- [x] `vendor/bin/pint --dirty --format agent` clean
 
 ---
 
@@ -167,10 +167,10 @@ If v1 is retired first, Areas A to E shrink to the shared components, and this a
 **Rollback:** the guard test can be deleted with no production impact. If stragglers were fixed, each is an independent single-file revert.
 
 **Compatibility Verification:**
-- [ ] No HTTP contract change
-- [ ] No database changes
-- [ ] No UI changes expected
-- [ ] Performance impact nil
+- [x] No HTTP contract change
+- [x] No database changes
+- [x] No UI changes expected
+- [x] Performance impact nil
 
 ---
 
@@ -212,4 +212,4 @@ Guard (`tests/Feature/HtmxInheritanceGuardTest.php`):
 - An element containing requesting elements is flagged for every inheritable attribute, not only the six in AC 2.
 - Seven views with `hx-` attributes are included by nothing and are only checked as source: `savings/partials/preferences`, `crm/partials/tab-reports`, `components/modals/confirm-delete`, and `batches/partials/{event-row,death-row}` in both versions.
 
-Not done here: the browser check of quick repeated sorting (AC 13).
+Quick repeated sorting (AC 13) was checked in a browser with Story 7: on the batch list the last click wins, in v1 and v2, as on htmx 2.

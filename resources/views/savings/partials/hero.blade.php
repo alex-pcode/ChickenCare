@@ -30,9 +30,11 @@
             hx-patch="{{ route('app.savings.preferences.update') }}"
             hx-target="#savings-financial-summary"
             hx-swap="innerHTML"
+            hx-status:422="target:#savings-price-errors swap:innerHTML"
         >
             @csrf
             @method('PATCH')
+            <x-forms.errors id="savings-price-errors" />
 
             <div class="savings__preferences-fields">
                 <label class="savings__preferences-label">

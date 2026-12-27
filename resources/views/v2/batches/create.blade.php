@@ -11,7 +11,6 @@
 {{-- A rejected save would be swapped into the form by the app: it becomes an error instead.
     On window, so that it runs after the app's own handler. --}}
 <div class="bf2" id="add-batch-form-container"
-    x-on:htmx:before:swap.window="window.ChickenCare.htmx.holdRejected($event, ({ element }) => $root.contains(element))"
     x-data="{
         errors: [],
         mixes: @js($mixes),

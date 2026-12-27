@@ -8,8 +8,8 @@
      messages instead. The listener is on window so that it has the last word. --}}
 <div class="salesv2"
     x-data="{ success: false, errors: [], rowErrors: [] }"
-    x-on:htmx:before:swap.window="
-        const messages = window.ChickenCare.htmx.holdRejected($event, ({ target }) => $el.contains(target));
+    x-on:htmx:response:error.window="
+        const messages = window.ChickenCare.htmx.rejectedMessages($event, ({ target }) => $el.contains(target));
         if (messages) {
             window.ChickenCare.htmx.requestOf($event).element.closest('#sales-table-container') ? rowErrors = messages : errors = messages;
         }

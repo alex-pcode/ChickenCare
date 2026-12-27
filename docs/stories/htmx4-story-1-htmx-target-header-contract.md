@@ -1,7 +1,7 @@
 # Story: htmx 4 Migration - Request Contract Hardening (`HX-Target` and Back)
 
 **Epic:** `docs/stories/htmx4-migration-epic.md` — Story 1 of 7 (Phase A)
-**Status:** Ready for Dev (updated 2026-12-26: UI v2 call sites and the Back button added)
+**Status:** Done, 26 December 2026 (commit `d0659bb`)
 **Ships on:** htmx 2.0.8 (forward-compatible — no dependency change)
 
 ## User Story
@@ -224,17 +224,17 @@ The helper must handle these inputs correctly:
 
 ## Definition of Done
 
-- [ ] `htmxTargetIs()` added to `HandlesHtmx` with PHPDoc and explicit types
-- [ ] `Request::htmxTargetIs()` macro registered in `AppServiceProvider`, sharing one implementation with the trait
-- [ ] All six call sites migrated (`DashboardController:21`, `CrmController:28-36`, `CrmController:46`, `EggsV2Controller:31`, `backfill-modal:5`)
-- [ ] All ten endpoints return a full page on Back, with tests
-- [ ] Service worker treats a Back request as a page; `SW_VERSION` bumped
-- [ ] Edge-case table fully covered by tests, including `div#foobar` prefix-match and `this` keyword
-- [ ] Both header formats tested at every call site
-- [ ] `--filter=Dashboard` and `--filter=Crm` green; `DeferredFeatureTranslationTest` and `DashboardPerformanceTest` green
-- [ ] `vendor/bin/pint --dirty --format agent` clean
-- [ ] No Blade view modified except `backfill-modal`
-- [ ] `laravel-best-practices` skill applied
+- [x] `htmxTargetIs()` added to `HandlesHtmx` with PHPDoc and explicit types
+- [x] `Request::htmxTargetIs()` macro registered in `AppServiceProvider`, sharing one implementation with the trait
+- [x] All six call sites migrated (`DashboardController:21`, `CrmController:28-36`, `CrmController:46`, `EggsV2Controller:31`, `backfill-modal:5`)
+- [x] All ten endpoints return a full page on Back, with tests
+- [x] Service worker treats a Back request as a page; `SW_VERSION` bumped
+- [x] Edge-case table fully covered by tests, including `div#foobar` prefix-match and `this` keyword
+- [x] Both header formats tested at every call site
+- [x] `--filter=Dashboard` and `--filter=Crm` green; `DeferredFeatureTranslationTest` and `DashboardPerformanceTest` green
+- [x] `vendor/bin/pint --dirty --format agent` clean
+- [x] No Blade view modified except `backfill-modal`
+- [x] `laravel-best-practices` skill applied
 
 ---
 
@@ -247,10 +247,10 @@ The helper must handle these inputs correctly:
 **Rollback:** single-commit git revert. No schema or dependency change. `SW_VERSION` must be bumped again, not reverted, so browsers replace the worker. Reverting restores the `===` comparisons and the app continues working on htmx 2.0.8.
 
 **Compatibility Verification:**
-- [ ] No breaking change to any HTTP contract — the server accepts strictly more than before
-- [ ] No database changes
-- [ ] No UI changes
-- [ ] Performance impact nil (one extra header-array read and a string split per htmx request)
+- [x] No breaking change to any HTTP contract — the server accepts strictly more than before
+- [x] No database changes
+- [x] No UI changes
+- [x] Performance impact nil (one extra header-array read and a string split per htmx request)
 
 ---
 
@@ -263,3 +263,15 @@ The helper must handle these inputs correctly:
 - [x] Requirements unambiguous — exact files, lines, and an exhaustive edge-case table
 - [x] Success criteria testable
 - [x] Rollback is a single revert
+
+---
+
+## Completion Notes
+
+Finished 26 December 2026.
+
+- **Helpers:** `htmxTargetIs()` and `isHistoryRestore()` are in `HandlesHtmx` and as `Request` macros. Both use `app/Support/HtmxHeaders.php`, so there is one implementation.
+- **Call sites:** the five controller checks and `v2/eggs/partials/backfill-modal.blade.php` use the helper.
+- **Back:** all ten endpoints answer with a full page. The service worker treats such a request as a page (`SW_VERSION` `2026-12-26-2`).
+- **Tests:** `HandlesHtmxTest` (every header in the edge-case table), `HtmxRequestContractTest` (Back on each endpoint, v1 and v2), plus both header formats in the dashboard, CRM, Eggs v2 and account tests.
+- **Later:** `EnsurePremiumTier` answers Back with a full page too since Story 6.

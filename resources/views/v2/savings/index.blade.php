@@ -4,14 +4,13 @@
 
 @section('content')
 {{--
-    A rejected request (422) is listed beside what was being changed instead of being swapped
-    in. On window, so it runs after the app's handler that would swap it.
+    A rejected request (422) is listed beside what was being changed.
 --}}
 <div class="sv2"
     x-data="{ priceErrors: [], periodErrors: [] }"
     x-on:htmx:before:request="priceErrors = []; periodErrors = []"
-    x-on:htmx:before:swap.window="
-        const list = window.ChickenCare.htmx.holdRejected($event, ({ element }) => $root.contains(element));
+    x-on:htmx:response:error.window="
+        const list = window.ChickenCare.htmx.rejectedMessages($event, ({ element }) => $root.contains(element));
         if (list) {
             if (window.ChickenCare.htmx.requestOf($event).element.closest('#savings-price-form')) { priceErrors = list; } else { periodErrors = list; }
         }

@@ -25,9 +25,9 @@
             hx-swap="afterbegin"
             data-offline-queue="expenses"
             :hx-headers='json_encode(["Accept" => "application/json"])'
-            hx-on::before:request="submitting = true; errors = []; success = false"
-            hx-on::finally:request="submitting = false; if (window.ChickenCare.htmx.responseOf(event).ok) { success = true; window.ChickenCare.htmx.resetForm(event); setTimeout(() => success = false, 3000); }"
-            hx-on::response:error="if (window.ChickenCare.htmx.responseOf(event).status !== 422) errors = window.ChickenCare.htmx.extractErrors(event)"
+            x-on:htmx:before:request="submitting = true; errors = []; success = false"
+            x-on:htmx:finally:request="submitting = false; if (window.ChickenCare.htmx.responseOf($event).ok) { success = true; window.ChickenCare.htmx.resetForm($event); setTimeout(() => success = false, 3000); }"
+            x-on:htmx:response:error="errors = window.ChickenCare.htmx.extractErrors($event)"
         >
             <x-forms.form-row :cols="3">
                 <x-forms.date-input name="date" :label="__('expenses.form.fields.date')" :value="now()->format('Y-m-d')" :max="now()->format('Y-m-d')" required />
@@ -97,6 +97,7 @@
                     <path style="opacity: 0.75;" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
             </div>
+            <x-forms.errors id="expense-row-errors" />
             @include('expenses.partials.records-table', ['expenses' => $expenses, 'sort' => $sort, 'dir' => $dir])
         </section>
     @endif

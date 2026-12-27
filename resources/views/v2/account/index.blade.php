@@ -25,7 +25,6 @@
     x-on:account-preferences-updated.window="show('success', @js(__('account.messages.preferences_updated')))"
     x-on:account-password-reset-sent.window="show('success', @js(__('account.messages.password_reset_sent')))"
     x-on:account-password-reset-failed.window="show('error', $event.detail?.message || @js(__('account.messages.password_reset_failed')))"
-    x-on:htmx:before:swap.window="window.ChickenCare.htmx.holdRejected($event, ({ target }) => target?.id === 'account-tab-content')"
     x-on:htmx:before:request="errors = []; banner = null"
     x-on:htmx:response:error="if (window.ChickenCare.htmx.responseOf($event).status === 422) { errors = window.ChickenCare.htmx.extractErrors($event); }">
     <x-v2.tabs :label="__('account.page.tabs_aria_label')">

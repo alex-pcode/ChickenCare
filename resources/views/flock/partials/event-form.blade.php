@@ -19,9 +19,11 @@
     @endif
     hx-target="#events-timeline"
     hx-swap="innerHTML"
+    hx-status:422="target:#flock-event-errors swap:innerHTML"
     hx-on::finally:request="if(window.ChickenCare.htmx.responseOf(event).ok && !{{ $isEdit ? 'true' : 'false' }}) { this.reset(); }"
 >
     @csrf
+    <x-forms.errors id="flock-event-errors" />
     @if($isEdit)
         @method('PUT')
     @endif

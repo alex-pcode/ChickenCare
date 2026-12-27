@@ -6,6 +6,7 @@
     <div class="egg-counter__duplicate-confirm-actions">
         <button type="button" class="btn btn--sm btn--primary"
             hx-post="{{ route('app.eggs.store') }}"
+            hx-status:422="target:#egg-form-errors swap:innerHTML"
             hx-target="#egg-entries-body"
             hx-swap="afterbegin"
             hx-vals='@json(array_merge($formData, ["confirm_update" => 1]))'

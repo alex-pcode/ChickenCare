@@ -101,10 +101,11 @@
           hx-post="{{ route('app.eggs.store') }}"
           hx-target="#egg-entries-body"
           hx-swap="afterbegin"
+          hx-status:422="target:#egg-form-errors swap:innerHTML"
           data-offline-queue="eggs"
           x-data="{ detailed: false, submitting: false, success: false }"
-          x-on:htmx:before:request="submitting = true; success = false; $el.querySelector('#egg-form-errors')?.replaceChildren()"
-          x-on:htmx:finally:request="if (window.ChickenCare.htmx.responseOf($event).ok) { let c = $el.querySelector('[name=count]').value; submitting = false; success = true; setTimeout(() => success = false, 3000); logEggs(c); $el.reset(); detailed = false; }" @endif
+          x-on:htmx:before:request="submitting = true; success = false"
+          x-on:htmx:finally:request="submitting = false; if (window.ChickenCare.htmx.responseOf($event).ok) { let c = $el.querySelector('[name=count]').value; success = true; setTimeout(() => success = false, 3000); logEggs(c); $el.reset(); detailed = false; }" @endif
           class="egg-counter__form">
         @if (! $skel) @csrf @endif
 
@@ -112,7 +113,7 @@
             @if ($skel) <x-ui.skel block="title" /> @else {{ __('eggs.form.title') }} @endif
         </h3>
 
-        <div id="egg-form-errors"></div>
+        <x-forms.errors id="egg-form-errors" />
 
         <div class="egg-counter__field-row">
             <x-forms.input name="date" type="date" :label="__('eggs.form.date_label')" :value="now()->format('Y-m-d')" :required="true" :loading="$skel" />
@@ -195,6 +196,7 @@
         </h2>
     @endunless
 
+        <x-forms.errors id="egg-row-errors" />
         <div class="data-table-wrapper">
             <table class="data-table {{ $isEmpty ? '' : 'data-table--striped' }}">
                 @unless ($isEmpty)

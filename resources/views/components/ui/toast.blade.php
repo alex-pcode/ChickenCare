@@ -11,6 +11,7 @@
          }
      }"
      @toast:success.window="show($event.detail?.value ?? $event.detail?.message ?? @js(__('ui.toast.done')), 'success')"
+     x-on:request:failed.window="show($event.detail.message ?? ($event.detail.status === 403 ? @js(__('ui.toast.not_allowed')) : @js(__('ui.toast.request_failed'))), 'error')"
      @toast:error.window="show($event.detail?.value ?? $event.detail?.message ?? @js(__('ui.toast.something_went_wrong')), 'error')"
      @flock:success.window="show($event.detail?.value ?? $event.detail?.message ?? @js(__('ui.toast.updated')), 'success')"
      @flock:error.window="show($event.detail?.value ?? $event.detail?.message ?? @js(__('ui.toast.something_went_wrong')), 'error')"

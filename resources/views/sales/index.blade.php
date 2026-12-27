@@ -10,7 +10,9 @@
         hx-post="{{ route('app.sales.store') }}"
         hx-target="#sales-body"
         hx-swap="afterbegin"
+        hx-status:422="target:#sale-form-errors swap:innerHTML"
         hx-on::finally:request="if(window.ChickenCare.htmx.responseOf(event).ok) this.reset()">
+        <x-forms.errors id="sale-form-errors" />
 
         <x-forms.form-row :cols="2">
             <x-forms.date-input name="sale_date" label="Date" :value="today()->format('Y-m-d')" required />
@@ -52,6 +54,8 @@
             icon="🥚"
         />
     @else
+        <x-forms.errors id="sale-row-errors" />
+
         <div id="sales-table-container">
             @include('sales.partials.table', ['sales' => $sales])
         </div>

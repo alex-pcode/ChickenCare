@@ -50,6 +50,7 @@
           hx-target="#dashboard-v2"
           hx-swap="outerHTML"
           hx-disable="find .dv2-btn"
+          hx-status:422="target:#dv2-logger-errors swap:innerHTML"
           data-offline-queue="eggs">
         @csrf
         <input type="hidden" name="date" value="{{ $today['date'] }}" :value="day.date">

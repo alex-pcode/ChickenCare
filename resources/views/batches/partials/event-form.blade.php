@@ -16,8 +16,10 @@
         @endif
         hx-target="#tab-content"
         hx-swap="innerHTML"
+        hx-status:422="target:#event-form-errors swap:innerHTML"
     >
         @csrf
+        <x-forms.errors id="event-form-errors" />
         @if($isEdit)
             @method('PUT')
         @endif

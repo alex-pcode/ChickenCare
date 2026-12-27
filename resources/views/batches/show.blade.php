@@ -162,9 +162,11 @@
                 hx-post="{{ route('app.batches.events.store', $batch) }}"
                 hx-target="#batch-timeline-events"
                 hx-swap="afterbegin"
-                hx-on::before:request="submitting = true"
-                hx-on::finally:request="submitting = false; if (window.ChickenCare.htmx.responseOf(event).ok) { window.ChickenCare.htmx.resetForm(event); }">
+                hx-status:422="target:#batch-event-errors swap:innerHTML"
+                x-on:htmx:before:request="submitting = true"
+                x-on:htmx:finally:request="submitting = false; if (window.ChickenCare.htmx.responseOf($event).ok) { window.ChickenCare.htmx.resetForm($event); }">
                 @csrf
+                <x-forms.errors id="batch-event-errors" />
 
                 <div class="batches__form-grid">
                     <div class="batches__form-field">

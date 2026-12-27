@@ -30,6 +30,7 @@
     <td class="data-table__cell sales__actions">
         <button type="button" class="btn btn--sm btn--primary"
             hx-put="{{ route('app.sales.update', $sale) }}"
+            hx-status:422="target:#sale-row-errors swap:innerHTML"
             hx-include="closest tr"
             hx-target="closest tr"
             hx-swap="outerHTML"

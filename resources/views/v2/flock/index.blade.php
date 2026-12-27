@@ -27,8 +27,7 @@
 <div class="fv2"
     x-data="{ errors: [] }"
     x-on:htmx:before:request="errors = []"
-    x-on:htmx:before:swap.window="window.ChickenCare.htmx.holdRejected($event, ({ element }) => $root.contains(element))"
-    x-on:htmx:response:error="if (window.ChickenCare.htmx.responseOf($event).status === 422) { errors = window.ChickenCare.htmx.formErrors($event) }">
+    x-on:htmx:response:error="if (window.ChickenCare.htmx.responseOf($event).status === 422) { errors = window.ChickenCare.htmx.extractErrors($event) }">
     {{-- Only the text and figures refresh, so the illustration doesn't replay its entrance --}}
     <x-v2.panel :title="$title" image="images/chickens-on-a-farm.webp" :alt="__('flock.hero.image_alt')">
         <span id="fv2-status" data-refresh>

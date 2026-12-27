@@ -1,7 +1,7 @@
 # Story: htmx 4 Migration - htmx Event & Transport Adapter Layer
 
 **Epic:** `docs/stories/htmx4-migration-epic.md` — Story 2 of 7 (Phase A)
-**Status:** Ready for Dev (rewritten 2026-12-26 after the re-audit: UI v2 included, event shapes checked against the htmx 4.0.2 source)
+**Status:** Done, 26 December 2026 (commit `9f0ecc0`)
 **Ships on:** htmx 2.0.8 (forward-compatible — no dependency change)
 
 ## User Story
@@ -237,14 +237,14 @@ Story 6 renames these. Paths are relative to `resources/views/`.
 
 ## Definition of Done
 
-- [ ] `htmx-adapter.js` created, exposed on `window.ChickenCare.htmx`, and unit tested with both event shapes
-- [ ] All 14 JavaScript listeners migrated
-- [ ] All reads in views migrated, with one shared helper for the 422 handling
-- [ ] `extractErrors()` and the submit buttons work with both shapes
-- [ ] Guard in place (AC 13)
-- [ ] `afterRequest` order finding recorded for Story 6
-- [ ] Browser verification complete
-- [ ] No new test failures; `pnpm run build` succeeds
+- [x] `htmx-adapter.js` created, exposed on `window.ChickenCare.htmx`, and unit tested with both event shapes
+- [x] All 14 JavaScript listeners migrated
+- [x] All reads in views migrated, with one shared helper for the 422 handling
+- [x] `extractErrors()` and the submit buttons work with both shapes
+- [x] Guard in place (AC 13)
+- [x] `afterRequest` order finding recorded for Story 6
+- [x] Browser verification complete
+- [x] No new test failures; `pnpm run build` succeeds
 
 ---
 
@@ -268,3 +268,15 @@ Story 6 renames these. Paths are relative to `resources/views/`.
 - [x] No architectural decision outstanding
 - [x] Every call site listed with file and line
 - [x] Rollback is a single revert
+
+---
+
+## Completion Notes
+
+Finished 26 December 2026.
+
+- **Adapter:** `resources/js/htmx-adapter.js`, on `window.ChickenCare.htmx`, unit tested with both event shapes. The scripts and views read htmx events only through it.
+- **Guards:** `htmx-adapter.test.js` for the scripts, `HtmxAdapterGuardTest` for the views.
+- **422 on v2:** the repeated code became one helper, `holdRejected()`. Story 7 replaced it with `rejectedMessages()`.
+- **Service worker tests:** `service-worker.test.js` is in this commit and belongs to Story 5.
+- **`afterRequest` order (AC 9):** on htmx 4 `htmx:after:request` comes before the swap and is skipped when the send fails, so Story 6 maps `afterRequest` to `htmx:finally:request`.

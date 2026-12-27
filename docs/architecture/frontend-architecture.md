@@ -243,25 +243,23 @@ The app runs on **htmx 4** (`htmx.org` 4.x with its `hx-history-cache` extension
 // resources/js/app.js
 import htmx from 'htmx.org';
 import Alpine from 'alpinejs';
-import { applyHtmxConfig, cancelSwap, forceSwap, onHtmx, responseOf } from './htmx-adapter.js';
+import { applyHtmxConfig, cancelSwap, goesToErrorArea, isSignedOut, onHtmx, responseOf } from './htmx-adapter.js';
 
 window.htmx = htmx;
 applyHtmxConfig(htmx);   // view transitions, no timeout, error answers not swapped
 window.Alpine = Alpine;
 
 onHtmx('beforeSwap', (evt) => {
-    const { status } = responseOf(evt);
-
-    if (status === 422) {
-        forceSwap(evt);      // validation messages go into the page and count as handled
-    } else if (status >= 400) {
-        cancelSwap(evt);     // nothing from an error page is shown or pushed to history
+    // Error answers stay out of the page, except messages for a form's own error area
+    if (responseOf(evt).status >= 400 && !goesToErrorArea(evt)) {
+        cancelSwap(evt);
     }
 });
 
-// Handle session expiry
-onHtmx('responseError', (evt) => {
-    if (responseOf(evt).status === 419) {
+// The sign-in has ended: before anything is swapped in or reported as saved
+onHtmx('beforeResponse', (evt) => {
+    if (isSignedOut(evt)) {
+        evt.preventDefault();
         window.location.href = '/login';
     }
 });

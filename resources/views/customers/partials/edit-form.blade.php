@@ -16,6 +16,7 @@
     <td class="data-table__cell crm__actions">
         <button type="button" class="btn btn--sm btn--primary"
             hx-put="{{ route('app.customers.update', $customer) }}"
+            hx-status:422="target:#customer-row-errors swap:innerHTML"
             hx-include="closest tr"
             hx-target="closest tr"
             hx-swap="outerHTML"

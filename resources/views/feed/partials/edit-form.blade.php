@@ -31,6 +31,7 @@
     <td class="data-table__cell feed__actions">
         <button type="button" class="btn btn--sm btn--primary"
             hx-put="{{ route('app.feed.update', $feed) }}"
+            hx-status:422="target:#feed-row-errors swap:innerHTML"
             hx-include="closest tr"
             hx-target="closest tr"
             hx-swap="outerHTML"

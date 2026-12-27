@@ -19,8 +19,10 @@
         @endif
         hx-target="#tab-content"
         hx-swap="innerHTML"
+        hx-status:422="target:#death-form-errors swap:innerHTML"
     >
         @csrf
+        <x-forms.errors id="death-form-errors" />
         @if($isEdit)
             @method('PUT')
         @endif

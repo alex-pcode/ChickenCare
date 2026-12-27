@@ -4,19 +4,13 @@
 
 Migrate ChickenCare from `htmx.org@2.0.8` to htmx 4 with **zero production downtime**, by doing all forward-compatible hardening on htmx 2.0.8 first and then bumping the dependency in one small step.
 
-## Status (26 December 2026)
+## Status
 
-**Still relevant, not started, no longer blocked.** htmx 4.0.0 came out on 28 August 2026 and is now at 4.0.2. The epic was written against `4.0.0-beta6`, before UI v2 existed. It has been checked again against the 4.0.2 source and the current code, and all seven stories are updated. See *Re-audit* below.
+**Done, 27 December 2026.** The app runs on htmx 4.0.2, v1 and v2. All seven stories are finished, each with its own commit on `ui-ux-and-features`. Not deployed yet: `DEPLOY.md` says what a release needs.
 
-**There is no rush.** npm still installs 2.x by default (2.0.11), reportedly until early 2027, and 2.x is reported to stay supported.
+Decided: start before v2 is the default, keep and migrate v1, and keep Back instant with the official history cache extension. That extension comes with the htmx package.
 
-### Waiting for your decision
-
-| Question | Recommendation |
-|---|---|
-| When to start? | After v2 is the default. Story 1 can go sooner: it is small, stands alone, and fixes a Back button bug that already exists. Story 3 has to wait for Story 2's adapter. |
-| Is v1 retired before Story 2? | Preferably. It removes 23 of the 65 inline bindings and up to 59 of the views to check. |
-| Slower Back after the bump? | Decide in Story 6, once Story 5 has measured it. htmx 4 always asks the server again. An official extension brings the saved copies back. |
+What was found and left as it is, is at the end of the notes in Stories 6 and 7.
 
 ## Epic Description
 
@@ -178,12 +172,12 @@ Story 2 ──> Story 3 ──> Story 4 ┘
 
 ## Compatibility Requirements
 
-- [ ] Stories 1-5 introduce **no** behavioural change under htmx 2.0.8 — each is independently deployable
-- [ ] No database schema changes at any point
-- [ ] No new runtime dependency until Story 6 (version bump only — no compat extension, no new packages)
-- [ ] Server-side htmx contract preserved: `HX-Request` detection and the `HX-Trigger` / `HX-Redirect` response headers are unchanged in htmx 4 and must not be touched. Story 1 only *widens* what `HX-Target` accepts.
-- [ ] PWA / service worker / offline queue behaviour preserved; Story 5 provides the regression net
-- [ ] SCSS and visual design untouched by this epic
+- [x] Stories 1-5 introduce **no** behavioural change under htmx 2.0.8 — each is independently deployable
+- [x] No database schema changes at any point
+- [x] No new runtime dependency until Story 6 (version bump only — no compat extension, no new packages)
+- [x] Server-side htmx contract preserved: `HX-Request` detection and the `HX-Trigger` / `HX-Redirect` response headers are unchanged in htmx 4 and must not be touched. Story 1 only *widens* what `HX-Target` accepts.
+- [x] PWA / service worker / offline queue behaviour preserved; Story 5 provides the regression net
+- [x] SCSS and visual design untouched by this epic
 
 ## Risk Mitigation
 
@@ -211,17 +205,17 @@ Story 2 ──> Story 3 ──> Story 4 ┘
 
 ## Definition of Done
 
-- [ ] All seven stories completed with acceptance criteria met
-- [ ] Every `upgrade-check` finding fixed or explained
-- [ ] `HtmxInheritanceGuardTest` passing with `hx-boost:inherited` on the layouts as the only allowlist entries
-- [ ] No new test failures (`php artisan test --compact`) after each Phase A story and after Story 6
-- [ ] Every change has programmatic test coverage per project rule — no verification-script-only validation
-- [ ] Per-feature-area browser verification (Chrome DevTools CLI, light + dark): create, edit, delete, modal, paginated/sorted table
-- [ ] PWA verified post-bump: offline queue, service worker caching, boosted navigation, back/forward navigation
-- [ ] `docs/architecture/frontend-architecture.md`, `docs/architecture/error-handling-strategy.md`, `docs/architecture/security-and-performance.md` updated — all three document htmx 2 event names
-- [ ] `DEPLOY.md` updated with the htmx 4 asset-rebuild note
-- [ ] `vendor/bin/pint --dirty --format agent` clean for every PHP change
-- [ ] `laravel-best-practices` skill applied to all PHP changes
+- [x] All seven stories completed with acceptance criteria met
+- [x] Every `upgrade-check` finding fixed or explained
+- [x] `HtmxInheritanceGuardTest` passing with `hx-boost:inherited` on the layouts as the only allowlist entries
+- [x] No new test failures (`php artisan test --compact`) after each Phase A story and after Story 6
+- [x] Every change has programmatic test coverage per project rule — no verification-script-only validation
+- [x] Per-feature-area browser verification (Chrome DevTools CLI, light + dark): create, edit, delete, modal, paginated/sorted table
+- [x] PWA verified post-bump: offline queue, service worker caching, boosted navigation, back/forward navigation
+- [x] `docs/architecture/frontend-architecture.md`, `docs/architecture/error-handling-strategy.md`, `docs/architecture/security-and-performance.md` updated — all three document htmx 2 event names
+- [x] `DEPLOY.md` updated with the htmx 4 asset-rebuild note
+- [x] `vendor/bin/pint --dirty --format agent` clean for every PHP change
+- [x] `laravel-best-practices` skill applied to all PHP changes
 
 ## Technical Notes
 

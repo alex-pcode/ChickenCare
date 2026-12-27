@@ -48,7 +48,9 @@
         hx-post="{{ route('app.customers.store') }}"
         hx-target="#customers-body"
         hx-swap="afterbegin"
+        hx-status:422="target:#customer-form-errors swap:innerHTML"
         hx-on::finally:request="if(window.ChickenCare.htmx.responseOf(event).ok) this.reset()">
+        <x-forms.errors id="customer-form-errors" />
 
         <x-forms.form-row :cols="2">
             <x-forms.input name="name" label="Name" required placeholder="Customer name" />
@@ -62,6 +64,8 @@
             </div>
         </x-forms.form-row>
     </x-forms.form-card>
+
+    <x-forms.errors id="customer-row-errors" />
 
     <div id="customers-table-container">
         @if($customers->isEmpty())

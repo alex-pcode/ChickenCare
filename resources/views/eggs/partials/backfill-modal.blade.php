@@ -17,8 +17,10 @@
 
         <form hx-post="{{ route('app.eggs.backfill') }}"
               hx-target="#backfill-modal"
-              hx-swap="innerHTML">
+              hx-swap="innerHTML"
+              hx-status:422="target:#backfill-errors swap:innerHTML">
             @csrf
+            <x-forms.errors id="backfill-errors" />
 
             <div class="egg-counter__backfill-row">
                 <div class="form-group">

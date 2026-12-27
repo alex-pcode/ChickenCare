@@ -8,16 +8,18 @@ import {
     applyHtmxConfig,
     cancelSwap,
     extractErrors,
-    forceSwap,
-    formErrors,
-    holdRejected,
+    goesToErrorArea,
     isNetworkFailure,
+    isSignedOut,
     keepSwapDelay,
     onHtmx,
+    prepareErrorArea,
+    rejectedMessages,
     requestHeaders,
     requestOf,
     resetForm,
     responseOf,
+    unshownFailure,
 } from './htmx-adapter.js';
 
 // The two shapes, as htmx 2.0.8 and 4.0.2 build them
@@ -134,32 +136,34 @@ test('responseOf gives a null status, never undefined, without a response', () =
 });
 
 // Story 7 fixes this; until then a v1 form can clear itself on a rejected save
-test('on htmx 2 a force-swapped 422 counts as successful, unless the swap is cancelled after', () => {
-    const event = htmx2({ xhr: xhr(422) }, 'htmx:beforeSwap');
-    // htmx 2.0.8 sets this once the beforeSwap listeners have run
-    const verdict = () => responseOf({ detail: { ...event.detail, successful: !event.detail.isError } }).ok;
-
-    forceSwap(event);
-    assert.equal(event.detail.shouldSwap, true);
-    assert.equal(verdict(), true);
-
-    cancelSwap(event);
-    assert.equal(event.detail.shouldSwap, false);
-    assert.equal(verdict(), false);
-});
-
-test('cancelSwap prevents the default on htmx 4, and forceSwap leaves it alone', () => {
-    const forced = htmx4({ response: response(422) }, 'htmx:before:swap');
-    forceSwap(forced);
-    assert.equal(forced.defaultPrevented, false);
-    // The verdict afterRequest reads, which comes after the swap: as on htmx 2
-    assert.equal(responseOf(forced).ok, true);
-    cancelSwap(forced);
-    assert.equal(responseOf(forced).ok, false);
-
+test('cancelSwap prevents the default on htmx 4', () => {
     const cancelled = htmx4({ response: response(422) }, 'htmx:before:swap');
     cancelSwap(cancelled);
     assert.equal(cancelled.defaultPrevented, true);
+    assert.equal(responseOf(cancelled).ok, false);
+});
+
+test('a sign-in that has ended is never a successful answer', (t) => {
+    globalThis.document = { querySelector: () => ({}) };
+    t.after(() => delete globalThis.document);
+    const make = (status, raw = {}) => htmx4({ response: { ...response(status), raw } });
+    const login = { redirected: true, url: 'https://example.test/login' };
+
+    for (const evt of [make(419), make(401), make(200, login), make(405, login)]) {
+        assert.equal(isSignedOut(evt), true);
+        assert.equal(responseOf(evt).ok, false);
+        assert.equal(unshownFailure(evt), null);
+    }
+
+    assert.equal(isSignedOut(make(200, { redirected: true, url: 'https://example.test/app' })), false);
+    assert.equal(isSignedOut(make(200)), false);
+    assert.equal(isSignedOut(htmx4({})), false);
+
+    // A wrong password on the login page itself also ends on /login
+    const loginPage = { querySelector: () => null };
+    assert.equal(isSignedOut(make(200, login), loginPage), false);
+    assert.equal(isSignedOut(make(401), loginPage), false);
+    assert.equal(isSignedOut(make(419), loginPage), true);
 });
 
 test('requestHeaders returns the live headers in both shapes', () => {
@@ -195,6 +199,16 @@ test('isNetworkFailure tells them apart on htmx 4', () => {
     assert.equal(isNetworkFailure({ type: 'htmx:error', detail: { error: new Error('x') } }), false);
 });
 
+// Node has no DOM: one message per line of the body stands in for the .form-error elements
+function withLines(t) {
+    globalThis.DOMParser = class {
+        parseFromString(html) {
+            return { querySelectorAll: () => html.split('\n').filter(Boolean).map((textContent) => ({ textContent })) };
+        }
+    };
+    t.after(() => delete globalThis.DOMParser);
+}
+
 test('extractErrors takes an XHR or an event of either shape', () => {
     const body = JSON.stringify({ errors: { count: ['Too many.'], date: ['Required.'] } });
     const headers = { 'Content-Type': 'application/json' };
@@ -205,44 +219,83 @@ test('extractErrors takes an XHR or an event of either shape', () => {
     assert.deepEqual(extractErrors(htmx4({ response: response(422, headers), text: body })), expected);
 });
 
-test('extractErrors falls back to the message, then to a general one', () => {
+test('extractErrors reads the lines of an HTML answer', (t) => {
+    withLines(t);
+
+    assert.deepEqual(extractErrors(htmx4({ response: response(422), text: 'One\nTwo' })), ['One', 'Two']);
+});
+
+test('extractErrors falls back to the message, then to a general one', (t) => {
+    withLines(t);
     const headers = { 'Content-Type': 'application/json' };
     const fallback = ['An unexpected error occurred.'];
 
     assert.deepEqual(extractErrors(xhr(403, '{"message":"Not yours."}', headers)), ['Not yours.']);
     assert.deepEqual(extractErrors(xhr(500, '{', headers)), fallback);
-    assert.deepEqual(extractErrors(xhr(500, '<p>no</p>')), fallback);
+    assert.deepEqual(extractErrors(xhr(500, '')), fallback);
     assert.deepEqual(extractErrors(htmx4({})), fallback);
     assert.deepEqual(extractErrors(undefined), fallback);
 });
 
-test('holdRejected keeps only its own 422 out of the page and returns its messages', (t) => {
-    // Node has no DOM: one message per line of the body stands in for the .form-error elements
-    globalThis.DOMParser = class {
-        parseFromString(html) {
-            return { querySelectorAll: () => html.split('\n').map((textContent) => ({ textContent })) };
-        }
-    };
-    t.after(() => delete globalThis.DOMParser);
-
+test('rejectedMessages returns the messages of its own 422 only', (t) => {
+    withLines(t);
     const element = {};
-    const events = {
-        htmx2: (status) => htmx2({ xhr: xhr(status, 'One\nTwo'), config: { elt: element } }, 'htmx:beforeSwap'),
-        htmx4: (status) => htmx4({ sourceElement: element, response: response(status), text: 'One\nTwo' }, 'htmx:before:swap'),
+    const make = (status) => htmx4({ sourceElement: element, response: response(status), text: 'One\nTwo' }, 'htmx:response:error');
+
+    assert.deepEqual(rejectedMessages(make(422), (request) => request.element === element), ['One', 'Two']);
+    assert.equal(rejectedMessages(make(422), () => false), null);
+    assert.equal(rejectedMessages(make(500), () => true), null);
+});
+
+test('only a 422 of a form that names an error area goes there', () => {
+    const element = (names) => ({ hasAttribute: (name) => names.includes(name) });
+    const goes = (names, status) => goesToErrorArea(htmx4({ sourceElement: element(names), response: response(status) }));
+
+    assert.equal(goes(['hx-status:422'], 422), true);
+    assert.equal(goes([], 422), false);
+    assert.equal(goes(['hx-status:422'], 500), false);
+    assert.equal(goes(['hx-status:422'], 200), false);
+});
+
+test('a JSON answer becomes lines of text for the error area, an HTML one is left alone', (t) => {
+    withLines(t);
+    const made = [];
+    globalThis.document = {
+        createElement: () => {
+            const node = { attributes: {}, children: [], setAttribute(name, value) { this.attributes[name] = value; }, append(child) { this.children.push(child); }, outerHTML: 'AREA' };
+            made.push(node);
+
+            return node;
+        },
     };
-    const cancelled = (event) => event.defaultPrevented === true || event.detail.shouldSwap === false;
+    t.after(() => delete globalThis.document);
 
-    for (const make of Object.values(events)) {
-        const mine = make(422);
-        assert.deepEqual(holdRejected(mine, (request) => request.element === element), ['One', 'Two']);
-        assert.deepEqual(formErrors(mine), ['One', 'Two']);
-        assert.equal(cancelled(mine), true);
+    const html = htmx4({ response: response(422), text: 'One' });
+    prepareErrorArea(html);
+    assert.equal(html.detail.ctx.text, 'One');
 
-        for (const [event, isMine] of [[make(422), () => false], [make(200), () => true]]) {
-            assert.equal(holdRejected(event, isMine), null);
-            assert.equal(cancelled(event), false);
-        }
-    }
+    const json = htmx4({ response: response(422, { 'Content-Type': 'application/json' }), text: '{"errors":{"a":["<b>One</b>"]}}' });
+    prepareErrorArea(json);
+    assert.equal(json.detail.ctx.text, 'AREA');
+    assert.deepEqual(made[0].attributes, { role: 'alert', 'aria-live': 'assertive' });
+    // As text, so that nothing in a message can become markup
+    assert.equal(made[1].textContent, '<b>One</b>');
+});
+
+test('a failure that no page shows is reported, once shown it is not', (t) => {
+    withLines(t);
+    const failure = (status, text = '') => unshownFailure(htmx4({ response: response(status), text }));
+
+    assert.deepEqual(failure(500), { status: 500, message: null });
+    assert.deepEqual(failure(403), { status: 403, message: null });
+    assert.deepEqual(failure(422, 'One\nTwo'), { status: 422, message: 'One Two' });
+    // 419 goes to the login page
+    for (const status of [200, 204, 419]) assert.equal(failure(status), null);
+    assert.equal(unshownFailure(htmx4({})), null);
+
+    const shown = htmx4({ response: response(500) });
+    extractErrors(shown);
+    assert.equal(unshownFailure(shown), null);
 });
 
 test('resetForm resets the form that made the request, else the one the event is on', () => {
@@ -264,13 +317,13 @@ test('applyHtmxConfig keeps htmx 4 to what htmx 2 did', () => {
     assert.deepEqual(htmx.config, { transitions: true, defaultTimeout: 0, noSwap: NOT_SWAPPED });
 });
 
-test('every error answer but 422 stays out of the page', () => {
+test('every error answer stays out of the page unless its form says otherwise', () => {
     // How htmx 4 matches: the status, then "40x", then "4xx"
     const kept = (status) => [`${status}`, `${`${status}`.slice(0, 2)}x`, `${`${status}`[0]}xx`]
         .some((pattern) => NOT_SWAPPED.map(String).includes(pattern));
 
     for (let status = 400; status < 600; status++) {
-        assert.equal(kept(status), status !== 422, `${status}`);
+        assert.equal(kept(status), true, `${status}`);
     }
 
     assert.equal(kept(200), false);

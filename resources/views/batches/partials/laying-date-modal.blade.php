@@ -43,9 +43,11 @@
                 hx-patch="{{ route('app.batches.laying-date', $batch) }}"
                 hx-target="closest [role='dialog']"
                 hx-swap="outerHTML"
+                hx-status:422="target:#laying-date-errors swap:innerHTML"
                 id="laying-date-form">
                 @csrf
                 @method('PATCH')
+                <x-forms.errors id="laying-date-errors" />
 
                 <div class="form-group">
                     <label class="form-group__label" for="actual_laying_start_date">Laying Start Date</label>
