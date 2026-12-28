@@ -846,6 +846,8 @@ $stamp: #a82513;
             h3 { font-size: clamp(2rem, 3.6vw, 3rem); }
             p { margin: 0; color: #cfcaf5; }
         }
+
+        .lv2-shot { background: none; }
     }
 
     &--expenses { grid-column: span 6; background: var(--tint); }
@@ -885,19 +887,6 @@ $stamp: #a82513;
     &:hover { transform: scale(1.015); }
 
     img { display: block; width: 100%; }
-
-    &--tiles { border-radius: 0; background: none; }
-}
-
-.lv2-tiles {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.75rem;
-
-    &--three { grid-template-columns: repeat(3, 1fr); }
-    &--four { grid-template-columns: repeat(4, 1fr); }
-
-    img { border-radius: $radius-lg; }
 }
 
 // ---------- Lists with egg bullets ----------
@@ -1179,6 +1168,10 @@ $stamp: #a82513;
     .lv2-card--expenses, .lv2-card--flock, .lv2-card--feed, .lv2-card--sales { grid-column: 1 / -1; }
     .lv2-card--savings .lv2-card__copy { grid-template-columns: 1fr; }
 
+    // One card per row: the coop is as tall as the words, so it stays off the table
+    .lv2-card__coop { width: 34%; }
+    .lv2-card--flock .lv2-card__copy { min-height: 30vw; padding-right: 36%; }
+
     // Picture on the left, words on the right
     .lv2-problems__grid { display: grid; grid-template: none / minmax(0, 1fr); row-gap: 2.5rem; }
     .lv2-problem {
@@ -1300,15 +1293,13 @@ $stamp: #a82513;
     .lv2-keeper { grid-row: auto; grid-template-rows: none; img { height: 15rem; margin-top: 2rem; } }
     .lv2-card { border-radius: 1.5rem; }
 
-    .lv2-card--flock .lv2-card__copy { padding: 0; }
+    .lv2-card--flock .lv2-card__copy { min-height: 0; padding: 0; }
 
     .lv2-card__coop {
         position: static;
         width: 13rem;
         margin: -0.25rem auto -0.75rem;
     }
-
-    .lv2-tiles--four { grid-template-columns: repeat(2, 1fr); }
 
     .lv2-plan {
         grid-template-rows: auto;

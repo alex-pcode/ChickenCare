@@ -27,10 +27,10 @@
                 <img src="{{ asset('images/v2/hen-notes-sm.webp') }}" alt="" width="159" height="240">
                 <img src="{{ asset('images/v2/hen-happy-sm.webp') }}" alt="" width="149" height="240">
             </div>
-            <img class="lv2-app__screen" src="{{ asset('images/v2/app-dashboard.webp') }}" alt="ChickenCare dashboard with egg totals, daily average and a 30-day production chart" width="1490" height="690" fetchpriority="high">
+            <img class="lv2-app__screen" src="{{ asset('images/v2/app-dashboard.webp') }}" alt="ChickenCare dashboard with this week's eggs, the month's balance, the flock and today's egg count" width="1860" height="835" fetchpriority="high">
         </div>
         <div class="lv2-app__phone">
-            <img src="{{ asset('images/v2/app-phone.webp') }}" alt="ChickenCare savings screen on a phone: 1,272 eggs, $381.60 saved, $322.49 invested, $59.11 net savings" width="361" height="783">
+            <img src="{{ asset('images/v2/app-phone.webp') }}" alt="ChickenCare savings screen on a phone: 1,830 eggs, $640.50 saved, $323.00 invested, $317.50 net savings" width="702" height="1519">
         </div>
     </div>
 </section>

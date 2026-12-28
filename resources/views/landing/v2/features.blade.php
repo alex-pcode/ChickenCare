@@ -1,10 +1,10 @@
 @php
     $shots = [
-        'savings' => ['title' => 'Savings', 'desktop' => asset('screenshots/savings%20desktop.webp'), 'mobile' => asset('screenshots/savings%20mobile.webp')],
-        'expenses' => ['title' => 'Expenses', 'desktop' => asset('screenshots/expenses%20desktop.webp'), 'mobile' => asset('screenshots/expenses%20mobile.webp')],
-        'feed' => ['title' => 'Feed', 'desktop' => asset('screenshots/feed%20desktop.webp'), 'mobile' => asset('screenshots/feed%20mobile.webp')],
-        'flock' => ['title' => 'Flock', 'desktop' => asset('screenshots/flock%20desktop.webp'), 'mobile' => asset('screenshots/flock%20mobile.webp')],
-        'sales' => ['title' => 'Sales', 'desktop' => asset('screenshots/crm%20desktop.webp'), 'mobile' => asset('screenshots/crm%20mobile.webp')],
+        'savings' => ['title' => 'Savings', 'desktop' => asset('images/v2/full-savings-desktop.webp'), 'mobile' => asset('images/v2/full-savings-mobile.webp')],
+        'expenses' => ['title' => 'Expenses', 'desktop' => asset('images/v2/full-expenses-desktop.webp'), 'mobile' => asset('images/v2/full-expenses-mobile.webp')],
+        'feed' => ['title' => 'Feed', 'desktop' => asset('images/v2/full-feed-desktop.webp'), 'mobile' => asset('images/v2/full-feed-mobile.webp')],
+        'flock' => ['title' => 'Flock', 'desktop' => asset('images/v2/full-flock-desktop.webp'), 'mobile' => asset('images/v2/full-flock-mobile.webp')],
+        'sales' => ['title' => 'Sales', 'desktop' => asset('images/v2/full-sales-desktop.webp'), 'mobile' => asset('images/v2/full-sales-mobile.webp')],
     ];
     $open = fn (string $key): string => '$dispatch(\'open-fullscreen\', { src: window.innerWidth < 768 ? \''.$shots[$key]['mobile'].'\' : \''.$shots[$key]['desktop'].'\', alt: \''.$shots[$key]['title'].' screen in ChickenCare\', title: \''.$shots[$key]['title'].'\' })';
 @endphp
@@ -19,15 +19,11 @@
                     <h3>Were they worth it?</h3>
                     <p>What your eggs would have cost at the shop, minus what you spent. One honest number, good or bad.</p>
                 </div>
-                <button type="button" class="lv2-shot lv2-shot--tiles" @click="{{ $open('savings') }}" aria-label="Open the full Savings screen">
-                    <span class="lv2-tiles lv2-tiles--four" role="img" aria-label="Example: 1,272 eggs, $381.60 saved, $322.49 invested, $59.11 net savings">
-                        @foreach (range(1, 4) as $tile)
-                            <picture>
-                                <source media="(max-width: 767px)" srcset="{{ asset("images/v2/tile-savings-{$tile}-sm.webp") }}" width="228" height="139">
-                                <img src="{{ asset("images/v2/tile-savings-{$tile}.webp") }}" alt="" width="367" height="139" loading="lazy">
-                            </picture>
-                        @endforeach
-                    </span>
+                <button type="button" class="lv2-shot" @click="{{ $open('savings') }}" aria-label="Open the full Savings screen">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="{{ asset('images/v2/shot-savings-sm.webp') }}" width="640" height="627">
+                        <img src="{{ asset('images/v2/shot-savings.webp') }}" alt="One month of savings: 1,830 eggs worth $640.50, $323.00 spent, $317.50 net savings" width="1752" height="303" loading="lazy">
+                    </picture>
                 </button>
             </article>
 
@@ -38,8 +34,8 @@
                 </div>
                 <button type="button" class="lv2-shot" @click="{{ $open('expenses') }}" aria-label="Open the full Expenses screen">
                     <picture>
-                        <source media="(max-width: 767px)" srcset="{{ asset('images/v2/shot-expenses-sm.webp') }}" width="420" height="250">
-                        <img src="{{ asset('images/v2/shot-expenses.webp') }}" alt="Expenses split into start-up, equipment, birds and feed" width="784" height="472" loading="lazy">
+                        <source media="(max-width: 767px)" srcset="{{ asset('images/v2/shot-expenses-sm.webp') }}" width="640" height="817">
+                        <img src="{{ asset('images/v2/shot-expenses.webp') }}" alt="Expenses by category: feed $4,213.75, start-up $2,713.00, birds $1,448.00, supplies $1,276.60" width="1108" height="761" loading="lazy">
                     </picture>
                 </button>
             </article>
@@ -50,12 +46,11 @@
                     <h3>Who's laying, who's loafing</h3>
                     <p>Birds in batches by breed and age, with health checks and vaccinations on one timeline.</p>
                 </div>
-                <button type="button" class="lv2-shot lv2-shot--tiles" @click="{{ $open('flock') }}" aria-label="Open the full Flock screen">
-                    <span class="lv2-tiles lv2-tiles--three" role="img" aria-label="Example: 7 laying, 14 not laying, 1 brooding">
-                        @foreach (range(1, 3) as $tile)
-                            <img src="{{ asset("images/v2/tile-flock-{$tile}.webp") }}" alt="" width="196" height="139" loading="lazy">
-                        @endforeach
-                    </span>
+                <button type="button" class="lv2-shot" @click="{{ $open('flock') }}" aria-label="Open the full Flock screen">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="{{ asset('images/v2/shot-flock-sm.webp') }}" width="640" height="503">
+                        <img src="{{ asset('images/v2/shot-flock.webp') }}" alt="Batches of birds with breed, count and laying status" width="1200" height="485" loading="lazy">
+                    </picture>
                 </button>
             </article>
 
@@ -66,8 +61,8 @@
                 </div>
                 <button type="button" class="lv2-shot" @click="{{ $open('feed') }}" aria-label="Open the full Feed screen">
                     <picture>
-                        <source media="(max-width: 767px)" srcset="{{ asset('images/v2/shot-feed-sm.webp') }}" width="330" height="220">
-                        <img src="{{ asset('images/v2/shot-feed.webp') }}" alt="Feed cost chart. June 2025: $0.36 per bird, $9.00 total, 19 birds" width="570" height="308" loading="lazy">
+                        <source media="(max-width: 767px)" srcset="{{ asset('images/v2/shot-feed-sm.webp') }}" width="640" height="557">
+                        <img src="{{ asset('images/v2/shot-feed.webp') }}" alt="Chart of feed cost per bird, total cost and flock size for each month of 2026" width="1286" height="565" loading="lazy">
                     </picture>
                 </button>
             </article>
@@ -77,12 +72,11 @@
                     <h3>Who's buying</h3>
                     <p>Customers, sales and the eggs you gave away because they're neighbours.</p>
                 </div>
-                <button type="button" class="lv2-shot lv2-shot--tiles" @click="{{ $open('sales') }}" aria-label="Open the full Sales screen">
-                    <span class="lv2-tiles" role="img" aria-label="Example: 3 customers, 6 sales, $8.57 revenue, 32 eggs sold">
-                        @foreach (range(1, 4) as $tile)
-                            <img src="{{ asset("images/v2/tile-sales-{$tile}.webp") }}" alt="" width="236" height="138" loading="lazy">
-                        @endforeach
-                    </span>
+                <button type="button" class="lv2-shot" @click="{{ $open('sales') }}" aria-label="Open the full Sales screen">
+                    <picture>
+                        <source media="(max-width: 767px)" srcset="{{ asset('images/v2/shot-sales-sm.webp') }}" width="640" height="676">
+                        <img src="{{ asset('images/v2/shot-sales.webp') }}" alt="Top customers by revenue, from Corner Street Bakery with $3,105.60 to Laura Bennett with $405.00" width="1108" height="558" loading="lazy">
+                    </picture>
                 </button>
             </article>
         </div>
