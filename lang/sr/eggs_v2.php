@@ -80,9 +80,9 @@ return [
     'goal' => [
         'monthly' => 'Cilj za :month',
         'set' => 'Cilj za :year.: :goal jaja',
-        'quarter' => 'Četvrtina puta je iza vaš!',
+        'quarter' => 'Četvrtina puta je iza vas!',
         'half' => 'Na pola puta ste!',
-        'three_quarters' => 'Tri četvrtine su iza vaš!',
+        'three_quarters' => 'Tri četvrtine su iza vas!',
     ],
     'mix' => [
         'heading' => 'Veličine i boje',

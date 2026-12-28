@@ -80,6 +80,50 @@
 
     &__auth { display: flex; gap: 0.75rem; }
 
+    // The theme and the other language, as on the homepage
+    &__theme {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 2.75rem;
+        height: 2.75rem;
+        margin-inline: -0.75rem;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        cursor: pointer;
+        opacity: 0.65;
+        transition: opacity 160ms, color 160ms;
+
+        &:hover, &:focus-visible { color: var(--link); opacity: 1; }
+
+        &-sun { display: none; }
+        .dark &-sun { display: inline; }
+        .dark &-moon { display: none; }
+    }
+
+    &__flag {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 2.75rem;
+        height: 2.75rem;
+        margin-left: -0.75rem;
+
+        img {
+            display: block;
+            width: 1.875rem;
+            height: 1.25rem;
+            border-radius: 0.25rem;
+            box-shadow: 0 0 0 1.5px var(--line);
+            opacity: 0.65;
+            transition: opacity 160ms, box-shadow 160ms;
+        }
+
+        &:hover img, &:focus-visible img { box-shadow: 0 0 0 2px var(--link); opacity: 1; }
+    }
+
     &__toggle {
         display: none;
         place-items: center;
@@ -92,11 +136,16 @@
         cursor: pointer;
     }
 
-    @media (max-width: 52rem) {
-        &__toggle { display: grid; }
+    @media (max-width: 58rem) {
+        column-gap: 0.5rem;
+
+        &__theme { margin-inline: auto 0; }
+        &__flag { margin-left: -0.5rem; }
+        &__toggle { display: grid; order: 1; }
 
         &__menu {
             display: none;
+            order: 2;
             flex: 0 0 100%;
             flex-direction: column;
             align-items: stretch;
@@ -111,6 +160,10 @@
 
         &__auth { flex-direction: column; }
     }
+}
+
+@media (max-width: 350px) {
+    .ui-v2 .pv2-nav .pv2-brand span { display: none; }
 }
 
 .ui-v2 .pv2-footer {

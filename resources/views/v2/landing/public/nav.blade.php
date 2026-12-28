@@ -27,4 +27,7 @@
             @endauth
         </div>
     </div>
+
+    @include('landing.v2.theme', ['class' => 'pv2-nav__theme'])
+    @include('landing.v2.language', ['flag' => 'pv2-nav__flag'])
 </header>

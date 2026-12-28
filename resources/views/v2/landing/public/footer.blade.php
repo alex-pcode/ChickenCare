@@ -9,6 +9,7 @@
         <a href="{{ route('landing') }}#pricing">{{ __('ui_v2.public.nav.pricing') }}</a>
         <a href="{{ route('costs') }}">{{ __('ui_v2.public.nav.costs') }}</a>
         <a href="{{ route('privacy') }}">{{ __('ui_v2.public.nav.privacy') }}</a>
+        @include('landing.v2.language')
     </nav>
 
     <p>&copy; {{ date('Y') }} ChickenCare</p>

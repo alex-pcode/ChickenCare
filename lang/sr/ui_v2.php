@@ -233,10 +233,10 @@ return [
         ],
         'bridge' => [
             'title' => 'Kalkulator može samo da proceni. Prave brojke daće vam vaše koke.',
-            'sub' => 'Koke nekad nose slabije, a cena hrane se menja. Beležite šta se dešava u vašem dvorištu, a ChickenCare računa umesto vaš.',
+            'sub' => 'Koke nekad nose slabije, a cena hrane se menja. Beležite šta se dešava u vašem dvorištu, a ChickenCare računa umesto vas.',
             'rows' => [
                 'eggs' => ['title' => 'Jaja', 'text' => 'Upišite koliko ste jaja sakupili svakog dana. Ovaj deo je besplatan.', 'guess' => 'Naša procena'],
-                'feed' => ['title' => 'Hrana', 'text' => 'Unesite svaki džak koji kupite i vidite koliko vaš ptica zaista košta.', 'guess' => 'Naša procena'],
+                'feed' => ['title' => 'Hrana', 'text' => 'Unesite svaki džak koji kupite i vidite koliko vas ptica zaista košta.', 'guess' => 'Naša procena'],
                 'payback' => ['title' => 'Kada se isplati', 'text' => 'Vidite koliko još jaja treba da pokrije sve što ste potrošili.', 'guess' => 'Naša procena'],
             ],
             'next' => 'Počnite besplatno, od jaja. Ostalo dodajte kad poželite.',
@@ -275,7 +275,7 @@ return [
         ],
         'cta' => [
             'title' => 'Prestanite da nagađate.',
-            'message' => 'Upišite nekoliko jaja. Upišite nekoliko džakova hrane. Za mesec dana znaćete koliko vaš jato zaista košta. Ne zato da bi koke morale da zarade za život — svaka u vašem dvorištu je jedna spasena iz kaveza. Nego zato što je znati uvek bolje nego nagađati.',
+            'message' => 'Upišite nekoliko jaja. Upišite nekoliko džakova hrane. Za mesec dana znaćete koliko vas jato zaista košta. Ne zato da bi koke morale da zarade za život — svaka u vašem dvorištu je jedna spasena iz kaveza. Nego zato što je znati uvek bolje nego nagađati.',
             'action' => 'Počnite besplatno',
             'note' => 'Kartica nije potrebna · Pređite na viši paket ili kupite doživotno kad budete spremni',
         ],
@@ -465,7 +465,7 @@ return [
         'hint_typical' => [
             'birds' => 'Računajte samo nove nosilje, ne i one koje već imate.',
             'laying' => 'Koliko jaja možete da očekujete. Zavisi od starosti, rase i godišnjeg doba.',
-            'feed' => 'Toliko će vaš svakog meseca koštati hrana za nove ptice.',
+            'feed' => 'Toliko će vas svakog meseca koštati hrana za nove ptice.',
         ],
         'start' => [
             'chick' => ['title' => 'Pilići', 'when' => 'Imate toplo mesto za njih. Oko polovine mogu biti petlovi.'],
@@ -484,7 +484,7 @@ return [
         'birds_fact' => 'Ukupno biste imali: :hens, oko :eggs.',
         'start_fact' => ':birds: ukupno :amount.',
         'paid_on' => 'Toliko ste platili (:date).',
-        'laid_after' => 'Do prvih jaja kod vaš: :time.',
+        'laid_after' => 'Do prvih jaja kod vas: :time.',
         'space' => ':birds: oko :inside m² više u kokošinjcu i :outside m² više napolju.',
         'space_inside' => 0.4,
         'space_outside' => 1,
@@ -524,11 +524,11 @@ return [
             'extra_unsold' => 'U poslednjih 30 dana niste upisali nijedno prodato jaje. Ko će ova pojesti ili kupiti?',
             'cover' => 'Jaja koja pokrivaju njihovu hranu',
             'cover_text' => 'Sve što snesu preko toga je vaše.',
-            'cover_short' => 'Neće sneti toliko, pa bi vaš koštale više nego što donose.',
+            'cover_short' => 'Neće sneti toliko, pa bi vas koštale više nego što donose.',
             'first' => 'Prva jaja od novih',
             'first_now' => 'Odmah',
             'first_later' => 'Čekanje: :time',
-            'first_own' => 'Toliko je kod vaš trajalo do sada.',
+            'first_own' => 'Toliko je kod vas trajalo do sada.',
             'first_typical' => [
                 'chick' => 'Pilići prvo moraju da porastu. Većina pronese sa 5 do 6 meseci.',
                 'juvenile' => 'Većina kokošaka pronese sa 5 do 6 meseci.',

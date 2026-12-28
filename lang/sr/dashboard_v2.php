@@ -127,7 +127,7 @@ return [
         'empty' => 'Ovde će se pojaviti prodaja, troškovi i događaji u jatu.',
     ],
     'premium' => [
-        'heading' => 'Koliko vaš zaista košta jedno jaje?',
+        'heading' => 'Koliko vas zaista košta jedno jaje?',
         'text' => 'Uz Premium pratite prodaju, troškove i jato, a ovde vidite da li je mesec u plusu ili minusu.',
         'link' => 'Pogledaj Premium',
     ],

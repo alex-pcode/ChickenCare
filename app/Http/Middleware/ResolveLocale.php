@@ -5,10 +5,14 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Cookie;
 use Symfony\Component\HttpFoundation\Response;
 
 class ResolveLocale
 {
+    /** Pages for visitors, with their own language switch */
+    private const PUBLIC_ROUTES = ['landing', 'landing.v2', 'costs', 'privacy'];
+
     /**
      * Handle an incoming request.
      *
@@ -16,7 +20,14 @@ class ResolveLocale
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $locale = $this->resolveLocale($request);
+        // ?lang= switches the language, as ?ui= does the interface, and is remembered
+        $requested = $request->isMethod('GET') ? $this->validLocale($request->query('lang')) : null;
+
+        if ($requested !== null) {
+            Cookie::queue(cookie()->forever(config('app.locale_cookie', 'chickencare_locale'), $requested));
+        }
+
+        $locale = $requested ?? $this->resolveLocale($request);
 
         App::setLocale($locale);
         $request->setLocale($locale);
@@ -37,19 +48,28 @@ class ResolveLocale
             $fallbackLocale = 'en';
         }
 
+        $chosen = $request->cookie(config('app.locale_cookie', 'chickencare_locale'));
+
+        // The cookie holds the last language picked, on these pages or in the account
         $candidates = [
+            $request->routeIs(...self::PUBLIC_ROUTES) ? $chosen : null,
             $request->user()?->locale,
             $request->hasSession() ? $request->session()->get('locale') : null,
-            $request->cookie(config('app.locale_cookie', 'chickencare_locale')),
+            $chosen,
         ];
 
         foreach ($candidates as $candidate) {
-            if (is_string($candidate) && in_array($candidate, $supportedLocales, true)) {
+            if ($this->validLocale($candidate) !== null) {
                 return $candidate;
             }
         }
 
         return $fallbackLocale;
+    }
+
+    private function validLocale(mixed $locale): ?string
+    {
+        return is_string($locale) && in_array($locale, $this->supportedLocales(), true) ? $locale : null;
     }
 
     /**

@@ -1,18 +1,21 @@
 const MOODS = [
-    { upTo: 0.7, image: 'coin', verdict: 'Your hens are undercutting the shop.' },
-    { upTo: 1.1, image: 'happy', verdict: 'About what a shop egg costs. Tastes better.' },
-    { upTo: 2.5, image: 'shrug', verdict: 'Dearer than the shop. Still worth it.' },
-    { upTo: Infinity, image: 'wallet', verdict: "That's a luxury egg. Maybe frame it." },
+    { upTo: 0.7, image: 'coin' },
+    { upTo: 1.1, image: 'happy' },
+    { upTo: 2.5, image: 'shrug' },
+    { upTo: Infinity, image: 'wallet' },
 ];
 
 /**
  * State for the v2 homepage. All cost maths is delegated to viabilityCalculator,
- * so this page can never disagree with the full calculator on /costs.
+ * so this page can never disagree with the full calculator on /costs. `text` is
+ * `js` from the landing.php language file: the words that change while the page is used.
  */
-window.landingV2 = function landingV2(defaults, options) {
+window.landingV2 = function landingV2(defaults, options, text) {
     const engine = window.viabilityCalculator(defaults, { js: options });
+    const plurals = new Intl.PluralRules(text.locale);
 
     return {
+        text,
         menuOpen: false,
 
         hens: defaults.birdCount,
@@ -63,11 +66,17 @@ window.landingV2 = function landingV2(defaults, options) {
         get mood() {
             const ratio = this.estimate.costPerEgg / defaults.eggPrice;
 
-            return MOODS.find(({ upTo }) => ratio <= upTo);
+            const { image } = MOODS.find(({ upTo }) => ratio <= upTo);
+
+            return { image, verdict: text.moods[image] };
         },
 
         get henLabel() {
-            return this.hens === 1 ? '1 hen' : `${this.hens} hens`;
+            return this.counted(text.hens, this.hens);
+        },
+
+        counted(forms, count) {
+            return (forms[plurals.select(count)] ?? forms.other).replace(':count', count);
         },
 
         get eggsToday() {

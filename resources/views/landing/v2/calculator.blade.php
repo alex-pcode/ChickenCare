@@ -5,22 +5,21 @@
 <section class="lv2-calc" x-intersect.once.margin.-200px="calcSeen = true" :class="{ 'is-ready': calcSeen }">
     <div class="lv2-calc__main">
         <div class="lv2-calc__copy">
-            <h2>What does your egg cost?</h2>
-            <p class="lv2-calc__lead">A rough guess, before you log a thing.</p>
+            <h2>{{ __('landing.calculator.title') }}</h2>
+            <p class="lv2-calc__lead">{{ __('landing.calculator.lead') }}</p>
 
             <p class="lv2-sentence">
-                I spent
-                <select x-model.number="setup" @change="touched = true" aria-label="Setup cost">
-                    <option value="50">$50 on a hand-me-down coop</option>
-                    <option value="200" selected>$200 on a basic coop</option>
-                    <option value="500">$500 on a proper coop</option>
-                    <option value="1000">$1,000 on a hen palace</option>
+                {{ __('landing.calculator.spent') }}
+                <select x-model.number="setup" @change="touched = true" aria-label="{{ __('landing.calculator.setup_label') }}">
+                    @foreach (__('landing.calculator.setup') as $cost => $label)
+                        <option value="{{ $cost }}" @selected($cost === 200)>{{ $label }}</option>
+                    @endforeach
                 </select>
-                and <span x-text="hens === 1 ? 'my one hen gets' : `my ${hens} hens get`">my 5 hens get</span>
-                <select x-model="feed" @change="touched = true" aria-label="Feed">
-                    <option value="budget">scraps and free range.</option>
-                    <option value="standard" selected>standard layer feed.</option>
-                    <option value="premium">organic feed and treats.</option>
+                {{ __('landing.calculator.and') }} <span x-text="counted(text.hens_get, hens)">{{ str_replace(':count', '5', __('landing.js.hens_get.other')) }}</span>
+                <select x-model="feed" @change="touched = true" aria-label="{{ __('landing.calculator.feed_label') }}">
+                    @foreach (__('landing.calculator.feed') as $feed => $label)
+                        <option value="{{ $feed }}" @selected($feed === 'standard')>{{ $label }}</option>
+                    @endforeach
                 </select>
             </p>
         </div>
@@ -34,9 +33,9 @@
 
             <div class="lv2-egg lv2-calc__egg">
                 <p class="lv2-stamp" x-ref="stamp" aria-live="polite" aria-atomic="true">
-                    <span class="lv2-stamp__label">Year one</span>
+                    <span class="lv2-stamp__label">{{ __('landing.calculator.year_one') }}</span>
                     <strong x-text="price">&nbsp;</strong>
-                    <span class="lv2-stamp__label">per egg</span>
+                    <span class="lv2-stamp__label">{{ __('landing.calculator.per_egg') }}</span>
                 </p>
             </div>
 
@@ -60,16 +59,16 @@
             </div>
             <p class="lv2-perch__hint" :class="{ 'is-done': dragged }" :style="`--i: ${hens - 1}`" style="--i: 4" aria-hidden="true">
                 <svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M44 6 C26 6, 12 14, 8 33"/><path d="M2 24 L8 34 L18 28"/></svg>
-                Drag the egg to add hens
+                {{ __('landing.calculator.drag') }}
             </p>
             <div class="lv2-perch__beam" aria-hidden="true"></div>
-            <input type="range" min="1" max="12" step="1" x-model.number="hens" @input="dragged = touched = true" aria-label="Number of hens" :aria-valuetext="henLabel">
+            <input type="range" min="1" max="12" step="1" x-model.number="hens" @input="dragged = touched = true" aria-label="{{ __('landing.calculator.hens_label') }}" :aria-valuetext="henLabel">
         </div>
 
         <div class="lv2-perch__foot">
             <p>
-                <span x-text="total">$410</span> in setup and feed, over <span x-text="estimate.eggs.toLocaleString('en-US')">1,320</span> eggs. An estimate from averages.
-                <a href="{{ route('costs') }}">See the full calculator</a>
+                <span x-text="total">$410</span> {{ __('landing.calculator.total_note') }} <span x-text="estimate.eggs.toLocaleString('en-US')">1320</span> {{ __('landing.calculator.eggs_note') }}
+                <a href="{{ route('costs') }}">{{ __('landing.calculator.full') }}</a>
             </p>
         </div>
     </div>

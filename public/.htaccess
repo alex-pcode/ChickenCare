@@ -26,7 +26,7 @@ AddType application/javascript .js
     RewriteRule ^ - [E=cc_immutable_asset:1]
 
     # Unhashed public assets stay on a short, revalidated browser cache.
-    RewriteCond %{REQUEST_URI} ^/(?:images|screenshots|fonts)/.+$ [NC]
+    RewriteCond %{REQUEST_URI} ^/(?:images|screenshots|fonts|videos)/.+$ [NC]
     RewriteRule ^ - [E=cc_public_media:1]
 
     RewriteCond %{REQUEST_URI} ^/(?:favicon\.ico|robots\.txt|manifest\.webmanifest)$ [NC]
