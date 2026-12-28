@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Customer;
+use App\Models\EggEntry;
 use App\Models\Sale;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -306,6 +307,33 @@ class UiV2CrmTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder(['crmr-panel', 'Green Bakery', 'crmr-nav', 'id="crmr-view-customer"', 'aria-current="true"'], false);
         $this->assertSame(1, substr_count($chosen->getContent(), 'class="crmr-nav"'));
+    }
+
+    public function test_production_figures_say_which_months_they_add_up(): void
+    {
+        $user = User::factory()->premium()->create();
+        $customer = $this->customer($user, 'Green Bakery');
+        foreach (['2025-12-10' => 1000, '2026-02-10' => 300, '2026-06-10' => 50] as $date => $eggs) {
+            EggEntry::factory()->for($user)->create(['date' => $date, 'count' => $eggs]);
+            $this->sale($user, $customer, ['sale_date' => $date]);
+        }
+
+        $periods = [
+            [['period' => 'all'], 350, 'last 6 months'],
+            [['period' => 'year'], 350, 'this year'],
+            [['period' => 'month'], 50, 'this month'],
+            [['period' => 'custom', 'from' => '2026-02-01', 'to' => '2026-02-28'], 300, 'in this period'],
+        ];
+
+        foreach (['v2', 'v1'] as $version) {
+            foreach ($periods as [$query, $produced, $label]) {
+                $this->actingAs($user)->withCookie('chickencare_ui', $version)
+                    ->get(route('app.crm.reports', $query))
+                    ->assertOk()
+                    ->assertViewHas('productionPeriod', $label)
+                    ->assertSeeTextInOrder([__('crm.reports.production_vs_sales'), __('crm.reports.produced'), (string) $produced, $label, __('crm.reports.sold'), $label]);
+            }
+        }
     }
 
     public function test_reports_per_customer_states(): void

@@ -163,7 +163,7 @@ class CrmReportsService
     public function productionPipeline(User $user, string $period = 'month', ?string $from = null, ?string $to = null): array
     {
         return Cache::remember(
-            $this->cacheKey($user, sprintf('production_pipeline_%s_%s_%s', $period, $from ?? 'null', $to ?? 'null')),
+            $this->cacheKey($user, sprintf('production_totals_%s_%s_%s', $period, $from ?? 'null', $to ?? 'null')),
             now()->addMinutes(5),
             function () use ($user, $period, $from, $to) {
                 [$rangeStart, $rangeEnd, $monthCount] = $this->resolveChartRange($period, $from, $to, 6);
@@ -204,8 +204,8 @@ class CrmReportsService
                 $sellThroughRate = $totalProduced > 0 ? round(($totalSold / $totalProduced) * 100, 1) : 0;
 
                 return [
-                    'thisMonthProduced' => $totalProduced,
-                    'thisMonthSold' => $totalSold,
+                    'totalProduced' => $totalProduced,
+                    'totalSold' => $totalSold,
                     'sellThroughRate' => $sellThroughRate,
                     'chart' => $chartData,
                 ];

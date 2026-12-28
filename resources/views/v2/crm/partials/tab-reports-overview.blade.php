@@ -77,8 +77,8 @@
 
             <x-v2.card class="crmr-chartcard" :title="__('crm.reports.production_vs_sales')">
                 <dl class="v2-figures crmr-figures">
-                    <x-v2.figure :label="__('crm.reports.produced')" :value="$productionPipeline['thisMonthProduced']" :unit="__('crm.reports.this_month')" />
-                    <x-v2.figure :label="__('crm.reports.sold')" :value="$productionPipeline['thisMonthSold']" :unit="__('crm.reports.this_month')" />
+                    <x-v2.figure :label="__('crm.reports.produced')" :value="$productionPipeline['totalProduced']" :unit="$productionPeriod" />
+                    <x-v2.figure :label="__('crm.reports.sold')" :value="$productionPipeline['totalSold']" :unit="$productionPeriod" />
                     <x-v2.figure :label="__('crm.reports.sell_through')" :value="$productionPipeline['sellThroughRate'].'%'" :unit="__('crm.reports.of_production')" />
                 </dl>
                 <h3 class="crmr-subtitle">{{ __('crm.reports.monthly_produced_vs_sold') }}</h3>

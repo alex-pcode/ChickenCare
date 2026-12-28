@@ -146,6 +146,12 @@ class CrmController extends Controller
             $data['revenueOverview'] = $reportsService->revenueOverview($user, $period, $from, $to);
             $data['customerAnalytics'] = $reportsService->customerAnalytics($user, $period, $from, $to);
             $data['productionPipeline'] = $reportsService->productionPipeline($user, $period, $from, $to);
+            $data['productionPeriod'] = match ($period) {
+                'month' => __('crm.reports.this_month'),
+                'year' => __('crm.reports.this_year'),
+                'custom' => __('crm.reports.in_this_period'),
+                default => __('crm.reports.last_months', ['count' => count($data['productionPipeline']['chart'])]),
+            };
             $data['revenueTrend'] = $reportsService->revenueTrend($user, $period, $from, $to);
             $data['recentSales'] = $reportsService->recentSales($user, $period, $from, $to);
         }

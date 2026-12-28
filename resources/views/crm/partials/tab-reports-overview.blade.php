@@ -236,15 +236,15 @@
         <div class="crm-reports__kpi-grid crm-reports__kpi-grid--3">
             <x-ui.stat-card
                 :title="__('crm.reports.produced')"
-                :total="$productionPipeline['thisMonthProduced'] ?? 0"
-                :label="__('crm.reports.this_month')"
+                :total="$productionPipeline['totalProduced'] ?? 0"
+                :label="$productionPeriod"
                 icon="🥚"
                 variant="corner-gradient"
             />
             <x-ui.stat-card
                 :title="__('crm.reports.sold')"
-                :total="$productionPipeline['thisMonthSold'] ?? 0"
-                :label="__('crm.reports.this_month')"
+                :total="$productionPipeline['totalSold'] ?? 0"
+                :label="$productionPeriod"
                 icon="📦"
                 variant="corner-gradient"
             />
