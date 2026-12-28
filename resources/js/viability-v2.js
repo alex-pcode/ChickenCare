@@ -53,6 +53,11 @@ window.viabilityV2 = function viabilityV2(defaults, translations, words) {
             return words.eggs_a_week.replace(':count', number.format(Math.round(perBird * (this.birdCount || 0))));
         },
 
+        // Whole eggs, except for a few hens, where rounding would hide too much
+        eggsADay(weekly) {
+            return number.format(weekly >= 14 ? Math.round(weekly / 7) : weekly / 7);
+        },
+
         priceRange(low, high) {
             return `${this.money(low)}–${this.money(high)}`;
         },
@@ -62,7 +67,13 @@ window.viabilityV2 = function viabilityV2(defaults, translations, words) {
         },
 
         get eggsText() {
-            return this.showResults ? words.about_eggs.replace(':eggs', this.eggsAWeek(this.selectedProduction.eggsPerBirdPerWeek)) : '';
+            if (!this.showResults) {
+                return '';
+            }
+
+            const perBird = this.selectedProduction.eggsPerBirdPerWeek;
+
+            return words.about_eggs.replace(':eggs', this.eggsAWeek(perBird)).replace(':day', this.eggsADay(perBird * this.birdCount));
         },
 
         get birdCostText() {
@@ -101,7 +112,7 @@ window.viabilityV2 = function viabilityV2(defaults, translations, words) {
             return {
                 once: text.once_text,
                 monthly: text.monthly_text.replace(':birds', this.birdsLabel).replace(':amount', this.exact((r.monthlyFeedCost * 12) / 365)),
-                eggs: text.eggs_text.replace(':day', number.format(weekly >= 14 ? Math.round(weekly / 7) : weekly / 7)).replace(':dozens', number.format(weekly / 12)),
+                eggs: text.eggs_text.replace(':day', this.eggsADay(weekly)).replace(':dozens', number.format(weekly / 12)),
                 budget: text.budget_text,
                 first: r.layingDelayMonths > 0
                     ? text.first_later_text.replace(':amount', this.money(r.nonLayingFeedCost))

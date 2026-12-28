@@ -145,6 +145,14 @@ class UiV2ViabilityTest extends TestCase
             ->assertSee(__('viability.results.not_viable_title'));
     }
 
+    public function test_the_first_question_gives_the_eggs_a_week_and_a_day(): void
+    {
+        $this->withCookie('chickencare_ui', 'v2');
+
+        $this->get(route('costs').'?lang=sr')->assertOk()->assertSee('To je oko :eggs (:day dnevno).', false);
+        $this->get(route('costs').'?lang=en')->assertOk()->assertSee('about :eggs (:day a day).', false);
+    }
+
     public function test_public_costs_page_uses_the_v2_calculator(): void
     {
         $this->withCookie('chickencare_ui', 'v2')->get(route('costs'))->assertOk()

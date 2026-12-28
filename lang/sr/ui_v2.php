@@ -605,7 +605,7 @@ return [
             ],
         ],
         'eggs_a_week' => ':count jaja nedeljno',
-        'about_eggs' => 'To je oko :eggs.',
+        'about_eggs' => 'To je oko :eggs (:day dnevno).',
         'each' => ':price po komadu',
         'bird_cost' => 'Samo kupovina (:birds) košta oko :price.',
         'a_dozen' => 'To je :price za tuce.',

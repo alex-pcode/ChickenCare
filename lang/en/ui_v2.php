@@ -605,7 +605,7 @@ return [
             ],
         ],
         'eggs_a_week' => ':count eggs a week',
-        'about_eggs' => "That's about :eggs.",
+        'about_eggs' => "That's about :eggs (:day a day).",
         'each' => ':price each',
         'bird_cost' => 'Buying :birds costs about :price.',
         'a_dozen' => "That's :price a dozen.",
